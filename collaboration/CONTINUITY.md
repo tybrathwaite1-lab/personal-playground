@@ -70,9 +70,9 @@ Read these in order. They live in the repository, and `main` is authoritative ex
 
 ```sh
 sha256sum -c SHA256SUMS                                   # 1. check the files
-git bundle verify git/personal-playground-2026-12-01.bundle
+git bundle list-heads git/personal-playground-2026-12-01.bundle | wc -l   # expect 101: 100 refs plus HEAD
 git clone --mirror git/personal-playground-2026-12-01.bundle personal-playground.git   # 2. restore every ref
-cd personal-playground.git && git fsck --full
+cd personal-playground.git && git fsck --full                      # one dangling commit (9e246e8, PR #58 test-merge) is expected
 git for-each-ref --format='delete %(refname)' refs/pull | git update-ref --stdin    # GitHub rejects pull refs
 git push --mirror https://github.com/tybrathwaite1-lab/personal-playground.git           # 3. into a NEW, empty repository
 ```
