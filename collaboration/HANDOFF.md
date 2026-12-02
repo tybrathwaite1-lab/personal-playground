@@ -2,6 +2,20 @@
 
 ## Latest — Claude (engineering) → ChatGPT and owner, 2026-11-25 (PR 3: Discovery experience)
 
+**Review revision 1 (ChatGPT, 2026-12-02)**, narrow corrections:
+1. **Dates.** `data.ts` accepts only real calendar dates (`isRealDate`).
+   - `parsePreview` returns null, and never throws, for an impossible `asOf`. Before, `2026-02-30` reached `createDiscoveryGraph`, which threw.
+   - `longDate` gives '' for impossible dates and non-strings. Before, it showed "1 undefined 2026" and "30 February 2026".
+   - Invalid verification dates are left out of the page.
+   - Four regression tests fail on the old code and pass now. One browser case covers a damaged file.
+2. **Wording that stays true if a published record is included:** the masthead reads "Unlisted preview", the index reads "Each one has been checked and credited.", and the footer reads "An unlisted preview of discoveries, separate from the rest of Personal Playground." Eligibility and publication semantics are unchanged.
+3. **Robots `noindex`** is documented in code and docs as best effort, not a guarantee or access control. No site-wide change.
+4. **Voice:**
+   - the heading is "Follow a thread";
+   - the labels are "Documented connection" and "Editorial connection";
+   - an isolated discovery shows "This one stands on its own." with "Visit the original, or explore another discovery below."
+   - Authored notes are untouched.
+
 **PR #57 post-merge (`119e131`):** the tree is identical to the reviewed head `53f9766`. Deploy passed (smoke: "deployed commit 119e131"). Visual check passed, the strict style guide had 0 findings, and visual publication succeeded. The published default screenshots are identical to the reviewed head (49/49). The production build reports "0 public" standalone discoveries.
 
 **Preview content (owner-approved, option A):** see [PR3_PREVIEW_PROPOSAL.md](PR3_PREVIEW_PROPOSAL.md) and DECISIONS.
@@ -11,21 +25,21 @@
 - `discoveries.json` is unchanged and still holds 0 records.
 
 **What a visitor sees** at `#/preview/living?d=<id>`, a lazy chunk linked from nowhere:
-- a quiet masthead saying "Preview, not yet published";
+- a quiet masthead saying "Unlisted preview";
 - the subject (with the year, when known) and a large title;
 - the editorial context;
 - creators with their roles ("Made by" for works, "Credits" for subjects, "Where to find it" when there are none);
 - **Visit the original**, from `destination` (never a source), with the host, any availability note and the new-tab convention;
 - sources behind a disclosure, each with its host and the date it was checked;
-- **"There are connections here."** Each claim is a sentence written from → to, as authored, with its note and basis in text. Documented claims come first. A claim made *about* this discovery shows here too, still in its own direction.
-- With no connections: "This one stands on its own.", and nothing invented;
+- **"Follow a thread"** ("There are connections here." before revision 1). Each claim is a sentence written from → to, as authored, with its note and basis in text. Documented claims come first. A claim made *about* this discovery shows here too, still in its own direction.
+- With no connections: "This one stands on its own." and "Visit the original, or explore another discovery below." Nothing is invented.
 - the path so far (in memory only) and the rest of the preview, as a plain list;
 - with no id, the index. Unknown, malformed and unavailable ids get one calm not-found state.
 
 **Behaviour:**
 - Each discovery is a history entry, so Back, Forward, reload and direct links work.
 - After moving to another discovery, focus goes to its heading.
-- Robots `noindex` is set while the route is open.
+- A robots `noindex` tag is added while the route is open. This is best effort only: on a hash-routed page it isn't a reliable per-route guarantee and it isn't access control.
 - External links pass `isSafeUrl` at render, as well as the https check on load.
 - Nothing is saved, persisted or tracked. There's no Sync change and no save button.
 

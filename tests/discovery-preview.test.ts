@@ -11,7 +11,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { previewDiscoveryFile, previewEligible, publicDiscoveryFile, type DiscoveryRecord } from '../src/discovery/index.ts';
-import { connections, href, ID_PATTERN, longDate, lookup, parsePreview, PREVIEW_FILE } from '../src/preview/living/data.ts';
+import { connections, href, ID_PATTERN, isRealDate, longDate, lookup, parsePreview, PREVIEW_FILE } from '../src/preview/living/data.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const TODAY = '2026-11-25';
@@ -200,7 +200,54 @@ test('connections: both directions, each claim exactly as authored (from → to)
 test('links and dates', () => {
   assert.equal(href('jazz-kissa'), '#/preview/living?d=jazz-kissa');
   assert.equal(longDate('2026-11-25'), '25 November 2026');
+  assert.equal(longDate('2024-02-29'), '29 February 2024', 'a real leap day');
   assert.equal(longDate('nope'), '');
+});
+
+// Review revision 1: real calendar dates, and nothing in the date path may throw.
+const IMPOSSIBLE = ['2026-02-30', '2026-13-01', '2026-00-10', '2026-04-31', '2025-02-29', '2026-11-25T00:00:00Z', ' 2026-11-25', '26-11-25', ''];
+const NOT_STRINGS: unknown[] = [undefined, null, 20261125, true, {}, [], new Date('2026-11-25')];
+
+test('isRealDate accepts only real YYYY-MM-DD calendar dates', () => {
+  assert.equal(isRealDate('2026-11-25'), true);
+  assert.equal(isRealDate('2024-02-29'), true);
+  for (const v of [...IMPOSSIBLE, ...NOT_STRINGS]) assert.equal(isRealDate(v), false, String(v));
+});
+
+test('longDate leaves out impossible dates and unexpected runtime values instead of misreporting or throwing', () => {
+  // Before the fix, '2026-13-01' gave "1 undefined 2026" and '2026-02-30' gave "30 February 2026".
+  for (const v of [...IMPOSSIBLE, ...NOT_STRINGS]) assert.equal(longDate(v), '', String(v));
+});
+
+test('parsePreview returns null (never throws) when asOf is not a real date', () => {
+  // Before the fix, '2026-02-30' passed the format check and createDiscoveryGraph threw a RangeError.
+  for (const asOf of [...IMPOSSIBLE, ...NOT_STRINGS]) {
+    assert.doesNotThrow(() => parsePreview({ preview: true, asOf, discoveries: [record()] }), String(asOf));
+    assert.equal(parsePreview({ preview: true, asOf, discoveries: [record()] }), null, String(asOf));
+  }
+  assert.equal(parsePreview({ preview: true, asOf: '2024-02-29', discoveries: [record()] })?.list.length, 1);
+});
+
+test('verification dates that are not real dates are dropped from what the page shows, not the record', () => {
+  const p = parsePreview(
+    fileWith([
+      record({
+        destination: { url: 'https://example.org/work', label: 'The work', verifiedAt: '2026-02-30' },
+        sources: [
+          { label: 'impossible', url: 'https://example.org/a', kind: 'read', verifiedAt: '2026-13-01' },
+          { label: 'missing', url: 'https://example.org/b', kind: 'read' } as never,
+          { label: 'fine', url: 'https://example.org/c', kind: 'read', verifiedAt: '2026-11-20' },
+        ],
+      }),
+    ]),
+  )!;
+  const r = p.get('sample-a')!;
+  assert.equal(r.destination.verifiedAt, '');
+  assert.deepEqual(r.sources.map((s) => [s.label, s.verifiedAt, longDate(s.verifiedAt)]), [
+    ['impossible', '', ''],
+    ['missing', '', ''],
+    ['fine', '2026-11-20', '20 November 2026'],
+  ]);
 });
 
 // ─── Isolation ───────────────────────────────────────────────────────

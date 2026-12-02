@@ -30,6 +30,12 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const https = (v: unknown): v is string => text(v) && v.startsWith('https://') && isSafeUrl(v);
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
+/** A real calendar date in YYYY-MM-DD form (so 2026-02-30 and 2026-13-01 are not), whatever the input's type. */
+export function isRealDate(v: unknown): v is string {
+  if (typeof v !== 'string' || !YMD.test(v)) return false;
+  const d = new Date(`${v}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
 
 function parseRecord(r: unknown): PreviewRecord | null {
   if (!isObj(r) || !text(r.id) || !ID_PATTERN.test(r.id) || !text(r.title) || !text(r.subject) || !text(r.context)) return null;
@@ -53,25 +59,34 @@ function parseRecord(r: unknown): PreviewRecord | null {
     destination: {
       url: d.url,
       label: d.label,
-      verifiedAt: text(d.verifiedAt) ? d.verifiedAt : '',
+      verifiedAt: isRealDate(d.verifiedAt) ? d.verifiedAt : '',
       ...((d.availability === 'intermittent' || d.availability === 'javascript-required') && { availability: d.availability }),
     },
-    sources: sources.map((s) => ({ label: s.label, url: s.url, kind: s.kind, verifiedAt: s.verifiedAt })),
+    sources: sources.map((s) => ({ label: s.label, url: s.url, kind: s.kind, verifiedAt: isRealDate(s.verifiedAt) ? s.verifiedAt : '' })),
     ...(related.length > 0 && { related: related.map((x) => ({ to: x.to, relation: x.relation, note: x.note, basis: x.basis })) }),
     ...(text(r.image) && { image: r.image }),
   };
 }
 
-/** The preview from the file's JSON, or null if it isn't a preview file at all. */
+/**
+ * The preview from the file's JSON, or null if it isn't a usable preview file: not a preview
+ * file at all, no list, or an `asOf` that isn't a real date. Never throws, so a damaged file
+ * shows the page's "didn't load" state instead of an error.
+ */
 export function parsePreview(raw: unknown): Preview | null {
-  if (!isObj(raw) || raw.preview !== true || typeof raw.asOf !== 'string' || !YMD.test(raw.asOf) || !Array.isArray(raw.discoveries)) return null;
+  if (!isObj(raw) || raw.preview !== true || !isRealDate(raw.asOf) || !Array.isArray(raw.discoveries)) return null;
   const asOf = raw.asOf;
   const byId = new Map<string, PreviewRecord>();
   for (const r of raw.discoveries.map(parseRecord)) if (r && !byId.has(r.id)) byId.set(r.id, r);
   const list = [...byId.values()];
   // The graph only knows published records: in this in-memory copy, every preview record is one.
   const records = list.map((r) => ({ ...r, status: 'published', publishDate: asOf }) as DiscoveryRecord);
-  const graph = createDiscoveryGraph({ editions: [], nodes: [], discoveries: records }, { today: asOf });
+  let graph: DiscoveryGraph;
+  try {
+    graph = createDiscoveryGraph({ editions: [], nodes: [], discoveries: records }, { today: asOf });
+  } catch {
+    return null; // asOf is checked above; this is a last line of defence, not an expected path
+  }
   return { asOf, list, get: (id) => byId.get(id), graph };
 }
 
@@ -107,9 +122,12 @@ export function connections(preview: Preview, id: string): Connection[] {
 
 export const href = (id: string) => `#/preview/living?d=${encodeURIComponent(id)}`;
 
-/** "25 November 2026" from YYYY-MM-DD, without the clock or the locale's time zone. */
-export function longDate(ymd: string): string {
-  if (!YMD.test(ymd)) return '';
+/**
+ * "25 November 2026" from a real YYYY-MM-DD date, without the clock or the locale's time zone.
+ * Anything else (an impossible date, another format, a non-string) gives '' so the date is left out.
+ */
+export function longDate(ymd: unknown): string {
+  if (!isRealDate(ymd)) return '';
   const [y, m, d] = ymd.split('-').map(Number);
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   return `${d} ${months[m - 1]} ${y}`;

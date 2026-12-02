@@ -36,8 +36,8 @@ Add a second generated file beside the public one, with its own rules.
 - The preview builds its graph from an in-memory copy in which eligible records count as available. The source files are never touched.
 
 **What visitors see**
-- The route is `#/preview/living?d=<id>`: lazy-loaded, linked from nowhere, kept out of the entry bundle, and robots-noindex while open.
-- A quiet line on the page says the discovery is a preview and not yet published.
+- The route is `#/preview/living?d=<id>`: lazy-loaded, linked from nowhere and kept out of the entry bundle. While it's open, a robots `noindex` tag is added. That's best effort only: on a hash route a script-added tag isn't a reliable per-route guarantee, and it isn't access control.
+- A quiet line on the page says it's an unlisted preview. The wording ("Unlisted preview") stays accurate if an available published record is ever included.
 
 **What it means**
 - Anyone with the URL can read these ten records. Both the deployed file and the repository are public, and the records already sit in the public repository.

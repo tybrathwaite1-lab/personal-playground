@@ -291,7 +291,7 @@ The Playground has a recognisable editorial perspective without restricting itse
 
 **Engineering choices in PR 3, for review:**
 - **Route:** `#/preview/living?d=<id>`, as the assessment proposed (D-E). Each discovery is a history entry. With no `d`, the page shows the preview's index. Unknown, malformed and unavailable ids share one calm "There's no discovery here" state, so it never reveals whether a draft exists.
-- **Relationship labels:** "Documented connection" and "Editorial association, not a documented link", in text. Documented claims are listed first.
+- **Relationship labels:** "Documented connection" and "Editorial connection" (changed in review revision 1), in text and distinguished visually. Documented claims are listed first. The section heading is "Follow a thread".
 - **Claims read as authored.** Each one is written as a sentence from → to, whichever page it appears on, so it is never reversed.
 - **Not built:** "Keep this" (My Finds is PR 6) and "Look closer". No record has a deeper-observation field, and inventing copy would break the content rules. Both remain owner decisions.
 - **Image-free by design.** With no licensed image, the title carries the page at full size, with no placeholder. A registry image, when a record names one, leads the page with its credit.

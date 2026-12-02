@@ -663,6 +663,8 @@ const LIVING_STATES: { name: string; d: string | null; widths: number[]; look?: 
   { name: 'edgerton', d: 'edgerton-high-speed-photography', widths: [390, 1280], view: 'found' },
   { name: 'obra-dinn', d: 'return-of-the-obra-dinn', widths: [390, 1280], view: 'found' },
   { name: 'strandbeest', d: 'strandbeest', widths: [390, 1280], view: 'found' },
+  // A discovery with more than one connection, one made by it and one made about it.
+  { name: 'sixty-0625', d: 'mauricio-lopez-60625', widths: [390, 1280], view: 'found' },
   { name: 'onyeabor', d: 'william-onyeabor', widths: [360, 390, 768, 1280], view: 'found' },
   { name: 'index', d: null, widths: [390, 1280], view: 'index' },
   { name: 'not-found', d: 'seed-erosion-blocks', widths: [390], view: 'missing' },
@@ -868,7 +870,7 @@ async function bundle() {
     newsreaderFiles: assets.filter((f) => /newsreader/i.test(f)),
     prototypeChunks: prototype,
     // PR 3: the discovery preview stays out of the entry bundle.
-    entryContainsLiving: /There are connections here\.|living-discovery|data\/preview\/living\.json/.test(entryText),
+    entryContainsLiving: /Follow a thread|Editorial connection|living-discovery|data\/preview\/living\.json/.test(entryText),
     livingChunks: living,
   };
 }

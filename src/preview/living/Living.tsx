@@ -36,7 +36,10 @@ export default function Living({ params }: { params: URLSearchParams }) {
     };
   }, []);
 
-  // Keep unlisted pages out of search results while this route is open.
+  // Best effort only: ask search engines not to index this route while it's open. A robots tag
+  // added by script on a hash route is not a reliable per-route guarantee (crawlers may not run
+  // scripts, and the hash isn't a separate URL to them), and it is not access control. The
+  // preview and its data file are public to anyone with the URL.
   useEffect(() => {
     const meta = document.createElement('meta');
     meta.name = 'robots';
@@ -79,7 +82,7 @@ export default function Living({ params }: { params: URLSearchParams }) {
         <a href="#/" className="living-wordmark">
           Personal Playground
         </a>
-        <p className="living-status">Preview, not yet published</p>
+        <p className="living-status">Unlisted preview</p>
       </header>
       <main id="main" tabIndex={-1} className="living-main" data-living-view={load.state === 'ready' ? view!.kind : load.state}>
         {load.state === 'loading' && (
@@ -100,7 +103,7 @@ export default function Living({ params }: { params: URLSearchParams }) {
             <h1 ref={heading} tabIndex={-1}>
               Discoveries in preview
             </h1>
-            <p>Each one has been checked and credited, and none is published yet. Open any of them.</p>
+            <p>Each one has been checked and credited. Open any of them.</p>
             <Index preview={load.preview} />
           </section>
         )}
@@ -121,7 +124,7 @@ export default function Living({ params }: { params: URLSearchParams }) {
         )}
       </main>
       <footer className="living-footer">
-        <p>A preview of discoveries that have been verified but not published. Nothing you do here is saved or tracked.</p>
+        <p>An unlisted preview of discoveries, separate from the rest of Personal Playground. Nothing you do here is saved or tracked.</p>
       </footer>
     </div>
   );
@@ -214,7 +217,7 @@ function Discovery({ record: r, preview, heading }: { record: PreviewRecord; pre
       <section className="living-connections" aria-labelledby="living-connections-h" data-connections={links.length}>
         {links.length > 0 ? (
           <>
-            <h2 id="living-connections-h">There are connections here.</h2>
+            <h2 id="living-connections-h">Follow a thread</h2>
             <ul>
               {links.map((c) => (
                 <ConnectionItem key={`${c.claim.from}|${c.claim.to}|${c.claim.relation}|${c.claim.basis}`} c={c} current={r.id} />
@@ -224,7 +227,7 @@ function Discovery({ record: r, preview, heading }: { record: PreviewRecord; pre
         ) : (
           <>
             <h2 id="living-connections-h">This one stands on its own.</h2>
-            <p className="living-aside">Nothing in the preview connects to it yet, and we don't invent connections. Follow it to the original instead, or try another discovery below.</p>
+            <p className="living-aside">Visit the original, or explore another discovery below.</p>
           </>
         )}
       </section>
@@ -247,7 +250,7 @@ function ConnectionItem({ c, current }: { c: Connection; current: string }) {
         {name(c.from)} {c.claim.relation} {name(c.to)}.
       </p>
       <p className="living-note">{c.claim.note}</p>
-      <p className="living-basis">{c.claim.basis === 'fact' ? 'Documented connection' : 'Editorial association, not a documented link'}</p>
+      <p className="living-basis">{c.claim.basis === 'fact' ? 'Documented connection' : 'Editorial connection'}</p>
     </li>
   );
 }

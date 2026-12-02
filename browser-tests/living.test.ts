@@ -51,7 +51,10 @@ for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as c
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
     const text = await page.locator('main').innerText();
     for (const s of ['Japanese jazz kissa', 'Philip Arneill', 'Photographer and creator, Tokyo Jazz Joints', 'James Catchpole', 'Collaborator and podcast co-host, Tokyo Jazz Joints']) assert.ok(text.includes(s), s);
-    assert.match(await page.locator('.living-status').innerText(), /Preview, not yet published/);
+    // Wording that stays true if a published record is ever included (review revision 1).
+    assert.equal(await page.locator('.living-status').innerText(), 'Unlisted preview');
+    assert.equal(await page.locator('.living-footer').innerText(), 'An unlisted preview of discoveries, separate from the rest of Personal Playground. Nothing you do here is saved or tracked.');
+    assert.doesNotMatch(await page.locator('body').innerText(), /not (yet )?published|none is published/i);
 
     // The original destination is its own field, never the first source.
     const visit = page.getByRole('link', { name: /^Visit the original/ });
@@ -74,11 +77,11 @@ for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as c
 
     // One connection, as authored, with its explanation and its basis in words.
     const conn = page.locator('.living-connections');
-    assert.equal(await conn.locator('h2').innerText(), 'There are connections here.');
+    assert.equal(await conn.locator('h2').innerText(), 'Follow a thread');
     assert.equal(await conn.locator('li').count(), 1);
     assert.equal((await conn.locator('.living-claim').innerText()).replace(/\s+/g, ' '), 'Japanese jazz kissa shares a focus on listening with 60625.');
     assert.match(await conn.locator('.living-note').innerText(), /^In both, listening itself becomes the experience/);
-    assert.equal(await conn.locator('.living-basis').innerText(), 'Editorial association, not a documented link');
+    assert.equal(await conn.locator('.living-basis').innerText(), 'Editorial connection');
     assert.equal(await conn.getByRole('link', { name: '60625: The sounds of shared walls' }).getAttribute('href'), '#/preview/living?d=mauricio-lopez-60625');
 
     // No save control (My Finds is a later PR), no counters, no outside requests.
@@ -126,6 +129,7 @@ test('a discovery with no connections says so plainly and invents none', scenari
   assert.equal(await h1(page), 'The man who made his own sound');
   const conn = page.locator('.living-connections');
   assert.equal(await conn.locator('h2').innerText(), 'This one stands on its own.');
+  assert.equal(await conn.locator('p').innerText(), 'Visit the original, or explore another discovery below.');
   assert.equal(await conn.locator('li').count(), 0);
   assert.equal(await conn.locator('a').count(), 0);
   assert.equal(await conn.getAttribute('data-connections'), '0');
@@ -146,6 +150,7 @@ test('no id shows the preview index; missing, malformed and unavailable ids show
   await open(P);
   await ready(page, 'index');
   assert.equal(await h1(page), 'Discoveries in preview');
+  assert.equal(await page.locator('main section > p').first().innerText(), 'Each one has been checked and credited. Open any of them.');
   const index = page.locator('.living-index a');
   assert.equal(await index.count(), 10);
   assert.ok((await index.allInnerTexts()).every((t) => !/SEED/.test(t)));
@@ -226,6 +231,14 @@ test('unsafe links in the preview file never become clickable; a failed load say
   await ready(page, 'error');
   assert.equal(await h1(page), "The preview didn't load");
   assert.match(await page.locator('main').innerText(), /Check your connection, then reload the page\./);
+
+  // A damaged file whose asOf isn't a real date: the same calm state, and no page error (the
+  // scenario fails on any uncaught error). Before review revision 1, createDiscoveryGraph threw.
+  await page.unroute(PREVIEW_DATA);
+  await page.route(PREVIEW_DATA, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ preview: true, asOf: '2026-02-30', discoveries: [sample()] }) }));
+  await reload();
+  await ready(page, 'error');
+  assert.equal(await h1(page), "The preview didn't load");
 }));
 
 test('isolation: the preview reads only its own file, saves nothing, and leaves the app and its navigation unchanged', scenario(
