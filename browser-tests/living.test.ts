@@ -38,6 +38,11 @@ const sample = (over: Record<string, unknown> = {}) => ({
   sources: [{ label: 'A sample source', url: 'https://example.org/source', kind: 'reference', verifiedAt: '2026-11-25' }],
   ...over,
 });
+/** A 1×1 PNG for every editorial image request, so image tests don't depend on the build's photo fetch. */
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+async function stubImages(page: Page) {
+  await page.route(/\/images\/editorial\/.+\.webp$/, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }));
+}
 async function serve(page: Page, discoveries: unknown[]) {
   await page.route(PREVIEW_DATA, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ preview: true, asOf: '2026-11-25', discoveries }) }));
 }
@@ -190,27 +195,28 @@ test('the keyboard: skip link first, connections and the original reachable, Ent
   assert.match(await page.locator('.living-credits').innerText(), /This site goes offline at times, by design\./);
 }));
 
-test('optional imagery: a licensed registry image is shown with its credit; an unknown one is simply absent', scenario({}, async ({ page, open }) => {
+test('optional imagery: a subject photo is shown with its caption and credit; a mood photo or unknown id is simply absent', scenario({}, async ({ page, open }) => {
   // Image ids come from the editorial registry (src/data/images.ts); the record names one.
-  const imageId = await (async () => {
+  const { subjectId, moodId } = await (async () => {
     const { IMAGES } = await import('../src/data/images.ts');
-    return IMAGES[0].id;
+    return { subjectId: IMAGES.find((i) => i.kind === 'subject')!.id, moodId: IMAGES.find((i) => i.kind === 'illustrative')!.id };
   })();
-  await serve(page, [sample({ id: 'with-image', image: imageId }), sample({ id: 'unknown-image', image: 'not-in-the-registry' }), sample()]);
+  await stubImages(page);
+  await serve(page, [sample({ id: 'with-image', image: subjectId }), sample({ id: 'mood-image', image: moodId }), sample({ id: 'unknown-image', image: 'not-in-the-registry' }), sample()]);
   await open(`${P}?d=with-image`);
   await ready(page, 'found');
   assert.equal(await page.locator('article').getAttribute('data-composition'), 'image');
   const img = page.locator('.living-figure img');
   assert.ok((await img.getAttribute('alt'))!.length > 0, 'alt text from the registry');
-  assert.match((await img.getAttribute('src'))!, new RegExp(`${BASE}images/editorial/${imageId}-1200\\.webp$`));
-  assert.match(await page.locator('.living-figure figcaption').innerText(), /Wikimedia Commons/i);
-  await open(`${P}?d=unknown-image`);
-  await ready(page, 'found');
-  assert.equal(await page.locator('article').getAttribute('data-composition'), 'type');
-  assert.equal(await page.locator('figure, img').count(), 0, 'no placeholder');
-  await open(`${P}?d=sample-one`);
-  await ready(page, 'found');
-  assert.equal(await page.locator('figure, img').count(), 0);
+  assert.match((await img.getAttribute('src'))!, new RegExp(`${BASE}images/editorial/${subjectId}-1200\\.webp$`));
+  assert.match(await page.locator('.living-figure figcaption').innerText(), /^Photo: .+Wikimedia Commons/is);
+  // A mood photo never stands in for a discovery's subject (Visual Discovery I).
+  for (const d of ['mood-image', 'unknown-image', 'sample-one']) {
+    await open(`${P}?d=${d}`);
+    await ready(page, 'found');
+    assert.equal(await page.locator('article').getAttribute('data-composition'), 'type', d);
+    assert.equal(await page.locator('figure, img').count(), 0, `${d}: no placeholder`);
+  }
 }));
 
 test('unsafe links in the preview file never become clickable; a failed load says what to do', scenario({}, async ({ page, open, reload }) => {

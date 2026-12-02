@@ -2,7 +2,17 @@
 
 Every photograph in Personal Playground is free-licensed and comes from **Wikimedia Commons**. Photos are downloaded and converted to WebP during the build (`scripts/images/fetch.ts`) and served from the app itself. This file is generated from `src/data/images.ts` by `npx tsx scripts/images/credits.ts`.
 
-Changes made: resized to 600 and 1200 px wide, converted to WebP, and shown with a slight desaturation filter in the app. CC BY-SA photos remain under their original license.
+Changes made: resized to 600 and 1200 px wide (never enlarged), converted to WebP, and shown with a slight desaturation filter and a crop to the layout's aspect ratio in the app. These resized copies are adaptations: CC BY-SA photos and their copies remain under their original license (share-alike), and each caption names the photographer, links the licence and links the Commons file page.
+
+## Subject and example photos
+
+The person, work or place an entry is about (**"Photo: …"**), or an authentic example of its subject (**"Example: …"**). Each is shown only where an entry names it, never as a substitute for anything else. The caption says what and when the photo shows.
+
+| Caption | Photographer | License | Source |
+|---|---|---|---|
+| Photo: Madlib performing at the Echoplex, Los Angeles, 28 March 2014 | Carl Pocket | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Commons file page](https://commons.wikimedia.org/wiki/File:MadlibMarch2014Echo_(cropped).jpg), cropped by a Commons contributor from [the original](https://commons.wikimedia.org/wiki/File:MadlibMarch2014Echo.jpg) |
+| Example: Game Center Mikado, a retro arcade in Takadanobaba, Tokyo, September 2024 | Asanagi | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Commons file page](https://commons.wikimedia.org/wiki/File:Takadanobaba_Game_Center_Mikado_front_2024-09-05.jpg) |
+| Photo: Nakagin Capsule Tower, Tokyo, in November 2018, before it was dismantled in 2022 | Kakidai | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons file page](https://commons.wikimedia.org/wiki/File:2018_Nakagin_Capsule_Tower_02_cropped.jpg), cropped by a Commons contributor from [the original](https://commons.wikimedia.org/wiki/File:2018_Nakagin_Capsule_Tower_02.jpg) |
 
 ## Photos of actual local places
 
@@ -61,5 +71,5 @@ Mood photos labelled **"Illustrative photo"** in the app. None of them claims to
 
 1. Find a candidate on Wikimedia Commons (or run the image scout: push to the `image-scout` branch with search terms in `scripts/images/briefs.txt`; contact sheets land on `image-scout-results`).
 2. Check the license is CC0, public domain, CC BY or CC BY-SA (no NC/ND), and the photo doesn't mainly reproduce someone else's artwork.
-3. Add an entry to `src/data/images.ts` with the original file URL, the Commons page, the credit, license, alt text and the subjects/tags it illustrates. Use `kind: 'venue'` and `place` only for a photo of that exact place.
+3. Add an entry to `src/data/images.ts` with the original file URL, the Commons page, the credit, license, alt text and the subjects/tags it illustrates. Use `kind: 'venue'` and `place` only for a photo of that exact local place. A photo of the actual person, work or place an entry is about is `kind: 'subject'`, and an authentic example of its subject is `kind: 'contextual'`; both need `depicts` (what the photo shows, where and when), have no subjects or tags, and are used only through an entry's explicit `image`. Check the underlying rights too: artworks, murals or posters that dominate the frame.
 4. Run `npx tsx scripts/images/credits.ts` to update this file. The next build fetches and converts the image.

@@ -1,0 +1,105 @@
+/**
+ * Visual Discovery I (authentic imagery), in a real browser:
+ *  - Madlib, a non-lead Drop item, shows its explicitly named subject photo with an accurate
+ *    caption, photographer and licence links; the other non-lead items stay type-only.
+ *  - An explicit image that fails to load leaves nothing behind: no placeholder, no substitute.
+ *  - The game centers and Nakagin discoveries show their photos near the headline with "Example"
+ *    and "Photo" captions; jazz kissa (omitted after rights review) and Onyeabor stay type-only;
+ *    a failed photo falls back to the type-only composition.
+ * Image files are stubbed with a 1×1 PNG so the tests don't depend on the build's photo fetch.
+ */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Page } from 'playwright-core';
+import { browserSuite, MOBILE, scenario } from './helpers/harness.ts';
+
+browserSuite();
+
+/** Saturday 28 November 2026: issue 3, "Anatomy of a Beat" (with Madlib), is current. */
+const ISSUE_3 = '2026-11-28T15:00:00-05:00';
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+async function stubImages(page: Page, fail: RegExp | null = null) {
+  await page.route(/\/images\/editorial\/.+\.webp$/, (r) => (fail && fail.test(r.request().url()) ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })));
+}
+const madlib = (page: Page) => page.locator('section[aria-labelledby="drop-madlib-shades-of-blue"]');
+const text = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as const) {
+  test(`Madlib, a non-lead Drop item, shows its subject photo with an accurate caption (${label})`, scenario({ viewport, time: ISSUE_3 }, async ({ page, open }) => {
+    await stubImages(page);
+    await open('drop');
+    await madlib(page).waitFor();
+    const fig = madlib(page).locator('figure');
+    assert.equal(await fig.count(), 1);
+    const img = fig.locator('img');
+    assert.match((await img.getAttribute('src'))!, /\/images\/editorial\/img-madlib-echoplex-2014-1200\.webp$/);
+    assert.equal(await img.getAttribute('alt'), 'Madlib on stage in headphones, looking down at the equipment in front of him');
+    assert.equal(await img.getAttribute('loading'), 'lazy', 'below the fold: lazy');
+    // The figure sits in a fixed-ratio box, so it can't shift the layout when it loads.
+    assert.equal(await fig.locator('div').first().evaluate((d) => (d as HTMLElement).style.aspectRatio), '16 / 9');
+    const caption = text(await fig.locator('figcaption').innerText());
+    assert.equal(caption.toLowerCase(), 'photo: madlib performing at the echoplex, los angeles, 28 march 2014 · carl pocket / cc by-sa 2.0 / wikimedia commons');
+    assert.doesNotMatch(caption, /2003|blue note|session/i, 'a 2014 concert photo, not the album sessions');
+    // Photographer → the Commons file page; licence → its deed.
+    const links = fig.locator('figcaption a');
+    assert.deepEqual(await links.evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')])), [
+      ['Carl Pocket', 'https://commons.wikimedia.org/wiki/File:MadlibMarch2014Echo_(cropped).jpg'],
+      ['CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0/'],
+    ]);
+    // Creator credit for the work itself is unchanged and separate from the photo credit.
+    assert.match(await madlib(page).innerText(), /Shades of Blue/);
+    // The issue's lead keeps its photo; the other four non-lead items stay type-only.
+    const figures = await page.locator('main section[aria-labelledby^="drop-"] figure').evaluateAll((fs) => fs.map((f) => f.closest('section')!.getAttribute('aria-labelledby')));
+    assert.deepEqual(figures, ['drop-nujabes-champloo', 'drop-madlib-shades-of-blue']);
+    const ov = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(ov <= 0, 'no horizontal overflow');
+  }));
+}
+
+test('an explicit image that fails to load leaves no placeholder and no substitute', scenario({ time: ISSUE_3 }, async ({ page, open }) => {
+  await stubImages(page, /img-madlib-echoplex-2014/);
+  await open('drop');
+  await madlib(page).waitFor();
+  await page.locator('section[aria-labelledby="drop-madlib-shades-of-blue"]').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => !document.querySelector('section[aria-labelledby="drop-madlib-shades-of-blue"] figure'), undefined, { timeout: 5000 });
+  assert.equal(await madlib(page).locator('figure, img, [role="presentation"]').count(), 0);
+  assert.equal(await madlib(page).locator('h2, h3').first().innerText().then((t) => /Shades of Blue/i.test(t)), true, 'the item itself is intact');
+  // The lead (an illustrative photo) is unaffected.
+  assert.equal(await page.locator('section[aria-labelledby="drop-nujabes-champloo"] figure img').count(), 1);
+}));
+
+test('discoveries: game centers (example) and Nakagin (historical photo) beside their headlines; others stay type-only', scenario({}, async ({ page, open }) => {
+  await stubImages(page);
+  const view = (d: string) => page.waitForFunction((id) => document.querySelector('main')?.getAttribute('data-living-view') === 'found' && document.querySelector('article')?.getAttribute('data-discovery') === id, d);
+  await open('preview/living?d=japanese-game-centers');
+  await view('japanese-game-centers');
+  assert.equal(await page.locator('article').getAttribute('data-composition'), 'image');
+  assert.match((await page.locator('.living-figure img').getAttribute('src'))!, /img-mikado-takadanobaba-2024-1200\.webp$/);
+  assert.equal(text(await page.locator('.living-figure figcaption').innerText()).toLowerCase(), 'example: game center mikado, a retro arcade in takadanobaba, tokyo, september 2024 · asanagi / cc0 / wikimedia commons');
+  // Image credit (the photographer) is separate from the discovery's own credits and destination.
+  assert.equal(await page.locator('#living-credits-h').innerText(), 'Where to find it');
+  // Desktop: the photo sits beside the headline, in the same row.
+  const [h, f] = await Promise.all([page.locator('.living-head').boundingBox(), page.locator('.living-figure').boundingBox()]);
+  assert.ok(h && f && f.x > h.x + h.width - 1 && f.y < h.y + h.height, `photo beside the title: ${JSON.stringify({ h, f })}`);
+
+  await open('preview/living?d=nakagin-capsule-tower');
+  await view('nakagin-capsule-tower');
+  const cap = text(await page.locator('.living-figure figcaption').innerText());
+  assert.equal(cap.toLowerCase(), 'photo: nakagin capsule tower, tokyo, in november 2018, before it was dismantled in 2022 · kakidai / cc by-sa 4.0 / wikimedia commons');
+  assert.match(await page.locator('.living-figure img').getAttribute('alt').then(String), /Nakagin Capsule Tower/);
+
+  for (const d of ['jazz-kissa', 'william-onyeabor']) {
+    await open(`preview/living?d=${d}`);
+    await view(d);
+    assert.equal(await page.locator('article').getAttribute('data-composition'), 'type', d);
+    assert.equal(await page.locator('main figure, main img').count(), 0, `${d}: intentionally type-only`);
+  }
+}));
+
+test('a discovery photo that fails to load falls back to the type-only composition', scenario({ viewport: MOBILE }, async ({ page, open }) => {
+  await stubImages(page, /img-nakagin-tower-2018/);
+  await open('preview/living?d=nakagin-capsule-tower');
+  await page.waitForFunction(() => document.querySelector('article')?.getAttribute('data-composition') === 'type', undefined, { timeout: 5000 });
+  assert.equal(await page.locator('main figure, main img').count(), 0);
+  assert.equal(await page.locator('main h1').innerText(), 'Tomorrow, imagined yesterday');
+}));

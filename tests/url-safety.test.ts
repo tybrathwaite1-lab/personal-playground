@@ -88,6 +88,7 @@ const BUILDERS = new Set(['href', 'directionsLink', 'mapsLink', 'placeHref']);
  */
 const REVIEWED: Record<string, string> = {
   'src/components/EditorialImage.tsx: meta.sourceUrl': 'bundled: editorial image credits in src/data/images.ts',
+  'src/components/EditorialImage.tsx: LICENSE_URLS[meta.license]': 'bundled: the licence deed URLs, a constant map over the approved licences (src/data/imageLicenses.ts)',
   'src/pages/Drop.tsx: s.url': 'bundled: Drop sources, https-only per the Drop validator',
   'src/pages/Drop.tsx: c.url': 'bundled: Drop items, https-only per the Drop validator',
   'src/pages/Pulse.tsx: s.homepage': 'bundled: Pulse source list (src/data/pulseSources.ts) mirrored into pulse.json by CI',

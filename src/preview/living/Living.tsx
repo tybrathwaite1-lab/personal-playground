@@ -131,7 +131,11 @@ export default function Living({ params }: { params: URLSearchParams }) {
 }
 
 function Discovery({ record: r, preview, heading }: { record: PreviewRecord; preview: Preview; heading: RefObject<HTMLHeadingElement> }) {
-  const image = r.image ? IMAGES.find((i) => i.id === r.image && isPermittedImageLicense(i.license)) : undefined;
+  // Only a photo of the subject itself, or an authentic example of it, and only while it loads:
+  // if it fails, the page falls back to its type-only composition (no placeholder).
+  const [failed, setFailed] = useState(false);
+  const meta = r.image ? IMAGES.find((i) => i.id === r.image && (i.kind === 'subject' || i.kind === 'contextual') && isPermittedImageLicense(i.license)) : undefined;
+  const image = failed ? undefined : meta;
   const links = connections(preview, r.id);
   const base = `${import.meta.env.BASE_URL}images/editorial/`;
   return (
@@ -141,9 +145,10 @@ function Discovery({ record: r, preview, heading }: { record: PreviewRecord; pre
           <img
             src={`${base}${image.id}-1200.webp`}
             srcSet={`${base}${image.id}-600.webp 600w, ${base}${image.id}-1200.webp 1200w`}
-            sizes="(min-width: 960px) 60vw, 100vw"
+            sizes="(min-width: 960px) 34vw, 100vw"
             alt={image.alt}
             decoding="async"
+            onError={() => setFailed(true)}
             style={{ objectPosition: image.focus ?? 'center' }}
           />
           <Credit meta={image} />

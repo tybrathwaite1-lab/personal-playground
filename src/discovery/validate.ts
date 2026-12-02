@@ -29,7 +29,7 @@ export const MAX_CONTEXT = 700;
 /** What a record is checked against: the image registry, and (optionally) the date for "not in the future". */
 export interface RecordCheckContext {
   /** Image registry entries by id (src/data/images.ts). */
-  images: ReadonlyMap<string, { license?: unknown; credit?: unknown; sourceUrl?: unknown; alt?: unknown }>;
+  images: ReadonlyMap<string, { kind?: unknown; license?: unknown; credit?: unknown; sourceUrl?: unknown; alt?: unknown }>;
   /** YYYY-MM-DD; when given, verification dates may not be later than it. */
   today?: string;
 }
@@ -111,13 +111,17 @@ export function validateDiscoveryRecord(raw: unknown, ctx: RecordCheckContext, p
     }
   }
 
-  // Optional image: must be in the registry with its rights recorded. No image is fine.
+  // Optional image: must be in the registry with its rights recorded, and show the subject (or an
+  // authentic example of it). No image is fine.
   if (r.image !== undefined) {
     const img = typeof r.image === 'string' ? ctx.images.get(r.image) : undefined;
     if (!img) err(`${p}.image`, `"${String(r.image)}" is not in the image registry`);
     else {
       if (!isPermittedImageLicense(img.license)) err(`${p}.image`, `licence "${String(img.license)}" is not in the approved open-licence policy`);
       if (!str(img.credit) || !isHttpsUrl(img.sourceUrl) || !str(img.alt)) err(`${p}.image`, 'registry entry lacks credit, https source or alt text');
+      // A discovery's image shows its subject, or an authentic example of it: never a mood photo
+      // or a local venue standing in for it (Visual Discovery I).
+      if (img.kind !== 'subject' && img.kind !== 'contextual') err(`${p}.image`, `"${String(r.image)}" is a ${String(img.kind)} photo; a discovery's image must be a subject or contextual photo`);
     }
   }
 

@@ -295,3 +295,38 @@ The Playground has a recognisable editorial perspective without restricting itse
 - **Claims read as authored.** Each one is written as a sentence from → to, whichever page it appears on, so it is never reversed.
 - **Not built:** "Keep this" (My Finds is PR 6) and "Look closer". No record has a deeper-observation field, and inventing copy would break the content rules. Both remain owner decisions.
 - **Image-free by design.** With no licensed image, the title carries the page at full size, with no placeholder. A registry image, when a record names one, leads the page with its credit.
+
+## 2026-12-02 — Visual Discovery I: authentic imagery (owner-approved direction; PR in review)
+
+**Direction recorded:** Creative Blueprint V2 §18 (North Star, creative principles, ownership and curation, cultural and local discovery, kinds of imagery). Earlier principles are preserved.
+
+**Image classification.** The registry (`src/data/images.ts`) now distinguishes:
+- `subject`: the actual person, work, object or place, captioned "Photo: <depicts>";
+- `contextual`: an authentic example of a broader subject, captioned "Example: <depicts>";
+- `venue`: a named local place, captioned "Photo: <place>". Unchanged.
+- `illustrative`: the atmospheric kind, captioned "Illustrative photo". Unchanged.
+
+**Rules for subject and contextual photos:**
+- They carry `depicts`, which says what the photograph shows, where and when, not what the entry is about.
+- They have no subjects or tags, so they're used only where an entry names them explicitly (a Drop item's or a discovery's `image`). Nothing infers them from a tag.
+- People and artworks are never registered as venues.
+- A discovery's image must be a subject or contextual photo; the validator refuses mood and venue photos.
+- An explicit image that is missing or fails to load leaves nothing behind: no placeholder, no tag-matched substitute.
+
+**Captions** now link the licence deed as well as the Commons file page, for every image, with the same visible text.
+
+**Integrated after re-verification:**
+- Madlib (subject, Carl Pocket, CC BY-SA 2.0);
+- Game Center Mikado for Japanese game centers (contextual, Asanagi, CC0);
+- Nakagin Capsule Tower (subject and historical, Kakidai, CC BY-SA 4.0; Japan's freedom of panorama covers buildings).
+
+**Omitted:** Chigusa, for the jazz kissa. A large painted mural by an unidentified artist dominates its upper floors, and Commons' Japan rules allow freedom of panorama for buildings only, not artworks. It isn't cleared confidently, and no substitute was added. Record in [VISUAL_DISCOVERY_I.md](VISUAL_DISCOVERY_I.md).
+
+**Deferred:**
+- Edgerton's *Milk Drop Coronet* and the 1963 portrait;
+- Strandbeest photographs;
+- other Mikado or Nakagin photographs;
+- anything permission-based.
+
+Creator-authorised imagery is a promising future policy, not authorised now. The Living Constellation is on hold until the visual improvements are evaluated. Related-discovery thumbnails and a thumbnail variant belong to Visual Discovery II.
+

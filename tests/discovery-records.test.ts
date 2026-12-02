@@ -98,8 +98,8 @@ test('relations: Drop rules, no self-links, and duplicates (including conflictin
 });
 
 test('imagery is optional, but when present it must be in the registry with its rights recorded', () => {
-  const real = IMAGES[0];
-  assert.deepEqual(errs(record({ image: real.id })), [], 'a registered, licensed image');
+  const real = IMAGES.find((i) => i.kind === 'subject')!;
+  assert.deepEqual(errs(record({ image: real.id })), [], 'a registered, licensed subject photo');
   assert.ok(errs(record({ image: 'img-not-registered' })).some((e) => /is not in the image registry/.test(e)));
   const thin = new Map([['img-thin', { license: 'CC BY 4.0', credit: '', sourceUrl: 'https://commons.wikimedia.org/x', alt: 'A' }]]);
   assert.ok(validateDiscoveryRecord(record({ image: 'img-thin' }), { images: thin }).errors.some((e) => /lacks credit, https source or alt text/.test(e.message)));
@@ -107,9 +107,22 @@ test('imagery is optional, but when present it must be in the registry with its 
   for (const i of IMAGES) assert.ok(isPermittedImageLicense(i.license), i.id);
 });
 
+test('a discovery image shows its subject or an example of it, never a mood or venue photo (Visual Discovery I)', () => {
+  const complete = { credit: 'A. Photographer', license: 'CC BY 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:X.jpg', alt: 'A photo' };
+  for (const kind of ['subject', 'contextual']) assert.deepEqual(validateDiscoveryRecord(record({ image: 'img-x' }), { images: new Map([['img-x', { ...complete, kind }]]) }).errors, [], kind);
+  for (const kind of ['illustrative', 'venue', undefined, 'atmospheric']) {
+    const e = validateDiscoveryRecord(record({ image: 'img-x' }), { images: new Map([['img-x', { ...complete, kind }]]) }).errors.map((x) => x.message);
+    assert.ok(e.some((m) => /must be a subject or contextual photo/.test(m)), `${String(kind)}: ${JSON.stringify(e)}`);
+  }
+  // The real registry: an illustrative photo is refused, the integrated subject photos are accepted.
+  const illustrative = IMAGES.find((i) => i.kind === 'illustrative')!;
+  assert.ok(errs(record({ image: illustrative.id })).some((m) => /must be a subject or contextual photo/.test(m)));
+  for (const id of ['img-mikado-takadanobaba-2024', 'img-nakagin-tower-2018']) assert.deepEqual(errs(record({ image: id })), [], id);
+});
+
 test('image licences: the approved open-licence policy is enforced, not just present', () => {
   // Complete metadata, licence outside the policy: rejected (review finding 2).
-  const complete = { credit: 'A. Photographer', sourceUrl: 'https://commons.wikimedia.org/wiki/File:X.jpg', alt: 'A photo' };
+  const complete = { kind: 'subject', credit: 'A. Photographer', sourceUrl: 'https://commons.wikimedia.org/wiki/File:X.jpg', alt: 'A photo' };
   const disallowed = ['All rights reserved', 'CC BY-NC 4.0', 'CC BY-ND 4.0', 'CC BY-NC-SA 4.0', 'Fair use', 'cc by 4.0', 'CC BY 4.0 ', 'GPL', '', 42, undefined];
   for (const license of disallowed) {
     const images = new Map([['img-x', { ...complete, license }]]);
@@ -234,7 +247,9 @@ test('Edition 001 shortlist: eleven records, all valid, none published; each fil
     assert.deepEqual(v.warnings, [], file);
     assert.equal(file, `${raw.id}.json`);
     assert.notEqual(raw.status, 'published', `${raw.id}: publication is a separate owner decision`);
-    assert.equal(raw.image, undefined, `${raw.id}: no image is cleared yet`);
+    // Images cleared so far (Visual Discovery I, 2026-12-02); every other record stays image-free.
+    const cleared: Record<string, string> = { 'japanese-game-centers': 'img-mikado-takadanobaba-2024', 'nakagin-capsule-tower': 'img-nakagin-tower-2018' };
+    assert.equal(raw.image, cleared[raw.id], `${raw.id}: only cleared images`);
   }
   assert.deepEqual(real.filter((r) => r.raw.status === 'draft').map((r) => r.raw.id), ['seed-erosion-blocks'], 'the one unresolved record stays a draft');
   const lib = validateDiscoveryLibrary(real.map((r) => r.raw), { itemIds: editions.flatMap((e) => e.items.map((i) => i.id)), nodeIds: nodes.map((n) => n.id) });
