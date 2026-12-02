@@ -765,7 +765,9 @@ const VD_STATES = [
   ...VD_BASE,
   ...Object.keys(VD_LOOKS).flatMap((look) => VD_BASE.filter((b) => ['drop-madlib', 'game-centers', 'nakagin'].includes(b.name)).map((b) => ({ ...b, name: `${b.name}-${look}`, look }))),
 ];
-const CLS_SHIM = `window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch {}`;
+// Total layout shift, and the part whose shifted elements are an image or sit inside a figure
+// (the shift an image itself causes). Load-time shifts from fonts and data are in the total only.
+const CLS_SHIM = `window.__cls = 0; window.__clsImg = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (e.hadRecentInput) continue; window.__cls += e.value; if ((e.sources || []).some((s) => s.node && s.node.nodeType === 1 && (s.node.nodeName === 'IMG' || s.node.nodeName === 'FIGURE' || s.node.closest('figure')))) window.__clsImg += e.value; } }).observe({ type: 'layout-shift', buffered: true }); } catch {}`;
 interface VdImage {
   file: string;
   loading: string | null;
@@ -779,6 +781,7 @@ interface VdResult {
   width: number;
   images: VdImage[];
   cls: number;
+  clsImage: number;
   overflowPx: number;
   offenders: string[];
   pageErrors: string[];
@@ -825,7 +828,10 @@ async function visualDiscoveryChecks(browser: Browser, origin: string, blocked: 
           caption: (i.closest('figure')?.querySelector('figcaption')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
         }));
       }, st.target ?? null);
-      const cls = await page.evaluate(() => Math.round(((window as unknown as { __cls?: number }).__cls ?? 0) * 1000) / 1000);
+      const { cls, clsImage } = await page.evaluate(() => {
+        const w = window as unknown as { __cls?: number; __clsImg?: number };
+        return { cls: Math.round((w.__cls ?? 0) * 1000) / 1000, clsImage: Math.round((w.__clsImg ?? 0) * 1000) / 1000 };
+      });
       const axe = (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.map((v) => ({
         id: v.id,
         impact: v.impact ?? null,
@@ -839,7 +845,7 @@ async function visualDiscoveryChecks(browser: Browser, origin: string, blocked: 
         files.push(`visual-discovery/${st.name}-${width}.jpg`);
         await page.screenshot({ path: join(OUT, files[1]), type: 'jpeg', quality: 72, fullPage: true });
       }
-      out.push({ state: st.name, width, images, cls, overflowPx, offenders, pageErrors: errors, axe, files });
+      out.push({ state: st.name, width, images, cls, clsImage, overflowPx, offenders, pageErrors: errors, axe, files });
       await ctx.close();
     }
   return out;
@@ -1025,13 +1031,13 @@ function markdown(r: Awaited<ReturnType<typeof run>>) {
     );
   L.push('');
   L.push('## Visual Discovery I: authentic imagery', '');
-  L.push(`States are captured with the clock at ${VD_TIME}, when Drop issue 3 (with Madlib) is current. Layout shift (CLS) above 0.1 counts as a finding.`, '');
+  L.push(`States are captured with the clock at ${VD_TIME}, when Drop issue 3 (with Madlib) is current. CLS is the page's total layout shift during load (fonts, data and images; reported for comparison with the before run). "From images" is the part whose shifted elements are an image or inside a figure: any of that above 0.01 counts as a finding.`, '');
   L.push('Processed image weights (dist/images/editorial):', '');
   for (const w of r.vdWeights) L.push(`- \`${w.file}\`: ${w.bytes === null ? 'not present' : `${w.bytes.toLocaleString('en-US')} bytes (${(w.bytes / 1024).toFixed(1)} KB)`}`);
   L.push('');
   for (const x of r.visualDiscovery)
     L.push(
-      `- ${!x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length && x.cls <= 0.1 ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.images.length ? x.images.map((i) => `\`${i.file}\` (${i.complete ? 'loaded' : 'NOT LOADED'}, loading=${i.loading ?? 'auto'}, natural ${i.natural}, shown ${i.rendered}${i.caption ? `, caption "${i.caption}"` : ''})`).join('; ') : 'no images'}; CLS ${x.cls}; axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
+      `- ${!x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length && x.clsImage <= 0.01 ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.images.length ? x.images.map((i) => `\`${i.file}\` (${i.complete ? 'loaded' : 'NOT LOADED'}, loading=${i.loading ?? 'auto'}, natural ${i.natural}, shown ${i.rendered}${i.caption ? `, caption "${i.caption}"` : ''})`).join('; ') : 'no images'}; CLS ${x.cls} (from images ${x.clsImage}); axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
     );
   L.push('');
   L.push('## Shell atmospheres (Creative Slice 03, Phase 3.3)', '');
@@ -1103,7 +1109,7 @@ async function run() {
       (!b.entryDeclaresNewsreader || b.newsreaderFiles.length !== 3 ? 1 : 0) +
       shell.reduce((n, x) => n + (x.applied ? 0 : 1) + (x.serifOk ? 0 : 1) + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
       living.reduce((n, x) => n + x.broken.length + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
-      visualDiscovery.reduce((n, x) => n + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length + (x.cls > 0.1 ? 1 : 0), 0) +
+      visualDiscovery.reduce((n, x) => n + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length + (x.clsImage > 0.01 ? 1 : 0), 0) +
       (b.entryContainsLiving || !b.livingChunks.length ? 1 : 0) +
       (fontOk ? 0 : 1);
     return { branch: opt('branch') ?? 'local', commit: opt('commit') ?? 'local', findings, widths, reducedMotion: motion, cover, atmospheres, prototype, shell, living, visualDiscovery, vdWeights, home, bundle: b, blockedHosts: [...blocked].sort() };

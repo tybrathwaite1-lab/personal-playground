@@ -445,25 +445,31 @@ html:not([data-look='studio']) .living-context::first-line {
     align-self: start;
     padding-top: 0.35rem;
   }
-  /* With a photo (Visual Discovery I): the title on the left, the photo beside it on the right,
-     like a magazine opener; the credits column continues under the photo. */
+  /* With a photo (Visual Discovery I): the title and the introduction on the left, the photo
+     beside them on the right, like a magazine opener; credits continue under the photo. */
+  .living-discovery[data-composition='image'] {
+    /* Row 1 hugs the title; the photo's extra height goes to row 2, under the introduction. */
+    grid-template-rows: auto 1fr;
+  }
   .living-discovery[data-composition='image'] .living-head {
     grid-column: 1;
     grid-row: 1;
-    align-self: end;
+    align-self: start;
   }
   .living-discovery[data-composition='image'] .living-figure {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
   }
   .living-discovery[data-composition='image'] .living-figure img {
     aspect-ratio: 4 / 5;
   }
   .living-discovery[data-composition='image'] .living-context {
     grid-row: 2;
+    align-self: start;
   }
   .living-discovery[data-composition='image'] .living-credits {
-    grid-row: 2 / span 2;
+    grid-row: 3 / span 2;
   }
   .living-connections {
     grid-column: 1;

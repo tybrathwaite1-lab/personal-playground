@@ -145,7 +145,7 @@ export function DropItemCard({ item, lead, onThread }: { item: DropItem; lead?: 
     <section aria-labelledby={`drop-${item.id}`} className={`${dismissed ? 'opacity-50' : ''} ${lead ? 'grid grid-cols-1 gap-6 lg:grid-cols-[3fr_4fr]' : ''}`}>
       {/* An explicit `image` names one photo: shown on any item, lead or not, and if it's missing
           or fails to load nothing replaces it (no placeholder, no tag-matched substitute). */}
-      {(lead || item.image) && <EditorialImage subject={item.image ?? item.id} fallbackTags={item.tags} hideWhenMissing={Boolean(item.image)} ratio={lead ? '4/5' : '16/9'} priority={lead} />}
+      {(lead || item.image) && <EditorialImage subject={item.image ?? item.id} fallbackTags={item.tags} hideWhenMissing={Boolean(item.image)} ratio={lead ? '4/5' : '16/9'} className={lead ? '' : 'mb-5'} priority={lead} />}
       <div>
         <p className="label flex flex-wrap items-center gap-x-2">
           <span className="text-rust">{meta.name}</span>
