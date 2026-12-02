@@ -105,6 +105,8 @@ test('discoveries: game centers (example) and Nakagin (historical photo) beside 
  * ratio), so any layout that sized itself from the image would move. The headings, text and next
  * sections around it must be exactly where they were, and the page must record no layout shift
  * while the photo arrives.
+ * The held response is always released when a test ends (in `finally`), so a failed assertion or
+ * navigation can't leave a request hanging into the context's teardown.
  */
 const PORTRAIT = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#7a5c3c"/></svg>');
 async function holdImage(page: Page, id: string) {
@@ -119,6 +121,7 @@ async function holdImage(page: Page, id: string) {
     }
     await r.fulfill({ status: 200, contentType: 'image/svg+xml', body: PORTRAIT });
   });
+  // `release` is idempotent: calling it again (as cleanup does) is harmless.
   return { release, wasRequested };
 }
 async function boxes(page: Page, selectors: string[]) {
@@ -139,51 +142,69 @@ const shiftsSince = (page: Page) => page.evaluate(() => (window as unknown as { 
 for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as const) {
   test(`Madlib's photo arriving late does not move the Drop around it (${label})`, scenario({ viewport, time: ISSUE_3 }, async ({ page, open }) => {
     const held = await holdImage(page, 'img-madlib-echoplex-2014');
-    await open('drop');
-    await madlib(page).waitFor();
-    await madlib(page).scrollIntoViewIfNeeded(); // lazy: the request starts once it's near the viewport
-    await held.wasRequested;
-    const img = madlib(page).locator('figure img');
-    assert.equal(await img.evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0), false, 'still held');
-    const watch = [
-      'section[aria-labelledby="drop-madlib-shades-of-blue"] figure',
-      '#drop-madlib-shades-of-blue',
-      'section[aria-labelledby="drop-madlib-shades-of-blue"] p',
-      'section[aria-labelledby="drop-madlib-shades-of-blue"] + section',
-      'main section[aria-labelledby^="drop-"]:last-of-type',
-    ];
-    await page.evaluate(() => document.fonts.ready); // isolate the photo from late web fonts
-    await page.waitForTimeout(250);
-    await page.evaluate(SHIFT_LOG);
-    const before = await boxes(page, watch);
-    held.release();
-    await img.evaluate((i) => (i as HTMLImageElement).decode());
-    await page.waitForTimeout(250);
-    // Loaded, as the 3:4 portrait (srcset scales the reported natural size by density, so check the ratio).
-    const [nw, nh] = await img.evaluate((i) => [(i as HTMLImageElement).naturalWidth, (i as HTMLImageElement).naturalHeight]);
-    assert.ok(nw > 0 && Math.abs(nh / nw - 4 / 3) < 0.01, `the held photo did load as a portrait: ${nw}×${nh}`);
-    assert.deepEqual(await boxes(page, watch), before, 'nothing around the photo moved when it loaded');
-    assert.deepEqual(await shiftsSince(page), [], 'no layout shift while the photo arrived');
+    // Navigation is not awaited until the photo is released (see the discovery test below): the
+    // photo is lazy, but if it were near the viewport at load, the load event could wait on it.
+    const opening = open('drop');
+    opening.catch(() => undefined); // awaited below; this only stops an early rejection going unhandled
+    try {
+      await madlib(page).waitFor();
+      await madlib(page).scrollIntoViewIfNeeded(); // lazy: the request starts once it's near the viewport
+      await Promise.race([held.wasRequested, opening.then(() => held.wasRequested)]);
+      const img = madlib(page).locator('figure img');
+      assert.equal(await img.evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0), false, 'still held');
+      const watch = [
+        'section[aria-labelledby="drop-madlib-shades-of-blue"] figure',
+        '#drop-madlib-shades-of-blue',
+        'section[aria-labelledby="drop-madlib-shades-of-blue"] p',
+        'section[aria-labelledby="drop-madlib-shades-of-blue"] + section',
+        'main section[aria-labelledby^="drop-"]:last-of-type',
+      ];
+      await page.evaluate(() => document.fonts.ready); // isolate the photo from late web fonts
+      await page.waitForTimeout(250);
+      await page.evaluate(SHIFT_LOG);
+      const before = await boxes(page, watch);
+      held.release();
+      await img.evaluate((i) => (i as HTMLImageElement).decode());
+      await page.waitForTimeout(250);
+      // Loaded, as the 3:4 portrait (srcset scales the reported natural size by density, so check the ratio).
+      const [nw, nh] = await img.evaluate((i) => [(i as HTMLImageElement).naturalWidth, (i as HTMLImageElement).naturalHeight]);
+      assert.ok(nw > 0 && Math.abs(nh / nw - 4 / 3) < 0.01, `the held photo did load as a portrait: ${nw}×${nh}`);
+      await opening;
+      assert.deepEqual(await boxes(page, watch), before, 'nothing around the photo moved when it loaded');
+      assert.deepEqual(await shiftsSince(page), [], 'no layout shift while the photo arrived');
+    } finally {
+      held.release();
+    }
   }));
 
   test(`a discovery photo arriving late does not move the headline or text (${label})`, scenario({ viewport }, async ({ page, open }) => {
     const held = await holdImage(page, 'img-nakagin-tower-2018');
-    await open('preview/living?d=nakagin-capsule-tower');
-    await held.wasRequested;
-    await page.locator('article[data-composition="image"] .living-figure img').waitFor();
-    const watch = ['.living-figure', '.living-head', '#living-title', '.living-context', '.living-credits', '.living-connections'];
-    await page.evaluate(() => document.fonts.ready); // isolate the photo from late web fonts
-    await page.waitForTimeout(250);
-    await page.evaluate(SHIFT_LOG);
-    const before = await boxes(page, watch);
-    held.release();
-    await page.locator('.living-figure img').evaluate((i) => (i as HTMLImageElement).decode());
-    await page.waitForTimeout(250);
-    assert.equal(await page.locator('article').getAttribute('data-composition'), 'image');
-    const [nw, nh] = await page.locator('.living-figure img').evaluate((i) => [(i as HTMLImageElement).naturalWidth, (i as HTMLImageElement).naturalHeight]);
-    assert.ok(nw > 0 && Math.abs(nh / nw - 4 / 3) < 0.01, `the held photo did load as a portrait: ${nw}×${nh}`);
-    assert.deepEqual(await boxes(page, watch), before, 'nothing moved when the photo loaded');
-    assert.deepEqual(await shiftsSince(page), [], 'no layout shift while the photo arrived');
+    // The discovery photo loads eagerly, so the page's load event can wait on the held response:
+    // navigation is started but not awaited until after the photo is released. Either order of
+    // "photo requested" and "navigation done" is handled; a navigation failure still fails the test.
+    const opening = open('preview/living?d=nakagin-capsule-tower');
+    opening.catch(() => undefined); // awaited below; this only stops an early rejection going unhandled
+    try {
+      await Promise.race([held.wasRequested, opening.then(() => held.wasRequested)]);
+      await page.locator('article[data-composition="image"] .living-figure img').waitFor();
+      assert.equal(await page.locator('.living-figure img').evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0), false, 'still held');
+      const watch = ['.living-figure', '.living-head', '#living-title', '.living-context', '.living-credits', '.living-connections'];
+      await page.evaluate(() => document.fonts.ready); // isolate the photo from late web fonts
+      await page.waitForTimeout(250);
+      await page.evaluate(SHIFT_LOG);
+      const before = await boxes(page, watch);
+      held.release();
+      await page.locator('.living-figure img').evaluate((i) => (i as HTMLImageElement).decode());
+      await page.waitForTimeout(250);
+      assert.equal(await page.locator('article').getAttribute('data-composition'), 'image');
+      const [nw, nh] = await page.locator('.living-figure img').evaluate((i) => [(i as HTMLImageElement).naturalWidth, (i as HTMLImageElement).naturalHeight]);
+      assert.ok(nw > 0 && Math.abs(nh / nw - 4 / 3) < 0.01, `the held photo did load as a portrait: ${nw}×${nh}`);
+      await opening;
+      assert.deepEqual(await boxes(page, watch), before, 'nothing moved when the photo loaded');
+      assert.deepEqual(await shiftsSince(page), [], 'no layout shift while the photo arrived');
+    } finally {
+      held.release();
+    }
   }));
 }
 
