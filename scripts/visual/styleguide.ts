@@ -747,8 +747,11 @@ async function livingChecks(browser: Browser, origin: string, blocked: Set<strin
 /**
  * Visual Discovery I: authentic imagery. Madlib inside the full Drop issue (the clock is set to
  * a day when issue 3, "Anatomy of a Beat", is current), the discoveries that receive an image,
- * an unchanged type-only discovery, and the same in each atmosphere. Each state records what
- * images it shows (caption, loading, sizes), cumulative layout shift, axe, overflow and errors.
+ * an unchanged type-only discovery, and the same in each atmosphere. Each state is checked
+ * against an explicit expectation (VD_EXPECT: the photo, loaded, with its exact caption, or no
+ * image at all), and records loading and sizes, total layout shift and figure shift (see
+ * CLS_SHIM), axe, overflow and errors. Expectation mismatches, axe violations, overflow, page
+ * errors and figure shift above 0.01 are findings.
  * The processed WebP weights of the integrated images are read from dist.
  */
 const VD_TIME = '2026-11-28T15:00:00-05:00';
@@ -762,12 +765,45 @@ const VD_BASE: { name: string; hash: string; target?: string; look?: string }[] 
   { name: 'onyeabor-type-only', hash: '#/preview/living?d=william-onyeabor' },
 ];
 const VD_STATES = [
-  ...VD_BASE,
-  ...Object.keys(VD_LOOKS).flatMap((look) => VD_BASE.filter((b) => ['drop-madlib', 'game-centers', 'nakagin'].includes(b.name)).map((b) => ({ ...b, name: `${b.name}-${look}`, look }))),
+  ...VD_BASE.map((b) => ({ ...b, base: b.name })),
+  ...Object.keys(VD_LOOKS).flatMap((look) => VD_BASE.filter((b) => ['drop-madlib', 'game-centers', 'nakagin'].includes(b.name)).map((b) => ({ ...b, base: b.name, name: `${b.name}-${look}`, look }))),
 ];
-// Total layout shift, and the part whose shifted elements are an image or sit inside a figure
-// (the shift an image itself causes). Load-time shifts from fonts and data are in the total only.
-const CLS_SHIM = `window.__cls = 0; window.__clsImg = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (e.hadRecentInput) continue; window.__cls += e.value; if ((e.sources || []).some((s) => s.node && s.node.nodeType === 1 && (s.node.nodeName === 'IMG' || s.node.nodeName === 'FIGURE' || s.node.closest('figure')))) window.__clsImg += e.value; } }).observe({ type: 'layout-shift', buffered: true }); } catch {}`;
+// Two layout-shift measures, both reported:
+//  - cls: the page's total cumulative layout shift during load (fonts, data, images; anything).
+//  - figureShift: the part of that total from shift entries in which an affected (moved) element
+//    is an <img>, a <figure> or something inside a figure. This identifies WHICH elements moved,
+//    not WHY: a figure pushed down by a late web font counts here too, and an image that pushes
+//    text below it would only count if the figure itself also moved. It is an "a photo or its
+//    caption moved" signal, not proof of the cause. That an image loading does not move the
+//    content around it is tested deterministically, with a held image response, in
+//    browser-tests/visual-discovery.test.ts.
+const CLS_SHIM = `window.__cls = 0; window.__clsFigure = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (e.hadRecentInput) continue; window.__cls += e.value; if ((e.sources || []).some((s) => s.node && s.node.nodeType === 1 && (s.node.nodeName === 'IMG' || s.node.nodeName === 'FIGURE' || s.node.closest('figure')))) window.__clsFigure += e.value; } }).observe({ type: 'layout-shift', buffered: true }); } catch {}`;
+/**
+ * What each state must show. `image` states must show exactly this photo (either processed width),
+ * loaded, with exactly this caption; `null` states are intentionally type-only and must show no
+ * image at all. Any mismatch is a finding. Captions are written out here, independently of the
+ * registry, so a registry or caption regression is caught rather than echoed.
+ */
+const VD_EXPECT: Record<string, { image: string; caption: string } | null> = {
+  'drop-madlib': { image: 'img-madlib-echoplex-2014', caption: 'Photo: Madlib performing at the Echoplex, Los Angeles, 28 March 2014 · Carl Pocket / CC BY-SA 2.0 / Wikimedia Commons' },
+  'game-centers': { image: 'img-mikado-takadanobaba-2024', caption: 'Example: Game Center Mikado, a retro arcade in Takadanobaba, Tokyo, September 2024 · Asanagi / CC0 / Wikimedia Commons' },
+  nakagin: { image: 'img-nakagin-tower-2018', caption: 'Photo: Nakagin Capsule Tower, Tokyo, in November 2018, before it was dismantled in 2022 · Kakidai / CC BY-SA 4.0 / Wikimedia Commons' },
+  'jazz-kissa': null,
+  'onyeabor-type-only': null,
+};
+function vdExpectationProblems(base: string, images: VdImage[]): string[] {
+  if (!(base in VD_EXPECT)) return [`no expectation recorded for state "${base}"`];
+  const want = VD_EXPECT[base];
+  if (want === null) return images.length ? [`expected type-only, but shows ${images.map((i) => i.file).join(', ')}`] : [];
+  if (images.length !== 1) return [`expected exactly one image (${want.image}), found ${images.length}${images.length ? `: ${images.map((i) => i.file).join(', ')}` : ''}`];
+  const [i] = images;
+  const p: string[] = [];
+  if (!new RegExp(`^${want.image}-(600|1200)\\.webp$`).test(i.file)) p.push(`expected ${want.image}, shows ${i.file}`);
+  if (!i.complete) p.push(`${i.file} did not load`);
+  const caption = i.caption.replace(/\s*·\s*/g, ' · ');
+  if (caption !== want.caption) p.push(`caption "${caption}", expected "${want.caption}"`);
+  return p;
+}
 interface VdImage {
   file: string;
   loading: string | null;
@@ -781,7 +817,8 @@ interface VdResult {
   width: number;
   images: VdImage[];
   cls: number;
-  clsImage: number;
+  figureShift: number;
+  problems: string[];
   overflowPx: number;
   offenders: string[];
   pageErrors: string[];
@@ -828,10 +865,11 @@ async function visualDiscoveryChecks(browser: Browser, origin: string, blocked: 
           caption: (i.closest('figure')?.querySelector('figcaption')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
         }));
       }, st.target ?? null);
-      const { cls, clsImage } = await page.evaluate(() => {
-        const w = window as unknown as { __cls?: number; __clsImg?: number };
-        return { cls: Math.round((w.__cls ?? 0) * 1000) / 1000, clsImage: Math.round((w.__clsImg ?? 0) * 1000) / 1000 };
+      const { cls, figureShift } = await page.evaluate(() => {
+        const w = window as unknown as { __cls?: number; __clsFigure?: number };
+        return { cls: Math.round((w.__cls ?? 0) * 1000) / 1000, figureShift: Math.round((w.__clsFigure ?? 0) * 1000) / 1000 };
       });
+      const problems = vdExpectationProblems(st.base, images);
       const axe = (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.map((v) => ({
         id: v.id,
         impact: v.impact ?? null,
@@ -845,7 +883,7 @@ async function visualDiscoveryChecks(browser: Browser, origin: string, blocked: 
         files.push(`visual-discovery/${st.name}-${width}.jpg`);
         await page.screenshot({ path: join(OUT, files[1]), type: 'jpeg', quality: 72, fullPage: true });
       }
-      out.push({ state: st.name, width, images, cls, clsImage, overflowPx, offenders, pageErrors: errors, axe, files });
+      out.push({ state: st.name, width, images, cls, figureShift, problems, overflowPx, offenders, pageErrors: errors, axe, files });
       await ctx.close();
     }
   return out;
@@ -1031,13 +1069,13 @@ function markdown(r: Awaited<ReturnType<typeof run>>) {
     );
   L.push('');
   L.push('## Visual Discovery I: authentic imagery', '');
-  L.push(`States are captured with the clock at ${VD_TIME}, when Drop issue 3 (with Madlib) is current. CLS is the page's total layout shift during load (fonts, data and images; reported for comparison with the before run). "From images" is the part whose shifted elements are an image or inside a figure: any of that above 0.01 counts as a finding.`, '');
+  L.push(`States are captured with the clock at ${VD_TIME}, when Drop issue 3 (with Madlib) is current. Each state has an explicit expectation: the named photo, loaded, with its exact caption, or (for type-only states) no image at all. Any mismatch is a finding. CLS is the page's total layout shift during load, from any cause (fonts, data, images); it is reported for comparison with the before run and is not a finding. "Figure shift" is the part of that total from shifts in which a moved element is an image, a figure or inside a figure; it shows which elements moved, not what caused the move. Figure shift above 0.01 counts as a finding. That a photo loading does not move the content around it is tested separately, with a held image response, in browser-tests/visual-discovery.test.ts.`, '');
   L.push('Processed image weights (dist/images/editorial):', '');
   for (const w of r.vdWeights) L.push(`- \`${w.file}\`: ${w.bytes === null ? 'not present' : `${w.bytes.toLocaleString('en-US')} bytes (${(w.bytes / 1024).toFixed(1)} KB)`}`);
   L.push('');
   for (const x of r.visualDiscovery)
     L.push(
-      `- ${!x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length && x.clsImage <= 0.01 ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.images.length ? x.images.map((i) => `\`${i.file}\` (${i.complete ? 'loaded' : 'NOT LOADED'}, loading=${i.loading ?? 'auto'}, natural ${i.natural}, shown ${i.rendered}${i.caption ? `, caption "${i.caption}"` : ''})`).join('; ') : 'no images'}; CLS ${x.cls} (from images ${x.clsImage}); axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
+      `- ${!x.problems.length && !x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length && x.figureShift <= 0.01 ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.problems.length ? `EXPECTATION FAILED: ${x.problems.join('; ')}; ` : 'as expected; '}${x.images.length ? x.images.map((i) => `\`${i.file}\` (${i.complete ? 'loaded' : 'NOT LOADED'}, loading=${i.loading ?? 'auto'}, natural ${i.natural}, shown ${i.rendered}${i.caption ? `, caption "${i.caption}"` : ''})`).join('; ') : 'no images'}; CLS ${x.cls} (figure shift ${x.figureShift}); axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
     );
   L.push('');
   L.push('## Shell atmospheres (Creative Slice 03, Phase 3.3)', '');
@@ -1109,7 +1147,7 @@ async function run() {
       (!b.entryDeclaresNewsreader || b.newsreaderFiles.length !== 3 ? 1 : 0) +
       shell.reduce((n, x) => n + (x.applied ? 0 : 1) + (x.serifOk ? 0 : 1) + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
       living.reduce((n, x) => n + x.broken.length + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
-      visualDiscovery.reduce((n, x) => n + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length + (x.clsImage > 0.01 ? 1 : 0), 0) +
+      visualDiscovery.reduce((n, x) => n + x.problems.length + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length + (x.figureShift > 0.01 ? 1 : 0), 0) +
       (b.entryContainsLiving || !b.livingChunks.length ? 1 : 0) +
       (fontOk ? 0 : 1);
     return { branch: opt('branch') ?? 'local', commit: opt('commit') ?? 'local', findings, widths, reducedMotion: motion, cover, atmospheres, prototype, shell, living, visualDiscovery, vdWeights, home, bundle: b, blockedHosts: [...blocked].sort() };

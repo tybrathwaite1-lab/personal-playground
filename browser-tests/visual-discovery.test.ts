@@ -6,7 +6,10 @@
  *  - The game centers and Nakagin discoveries show their photos near the headline with "Example"
  *    and "Photo" captions; jazz kissa (omitted after rights review) and Onyeabor stay type-only;
  *    a failed photo falls back to the type-only composition.
- * Image files are stubbed with a 1×1 PNG so the tests don't depend on the build's photo fetch.
+ *  - A photo arriving late (its response held, then released) moves nothing around it and records
+ *    no layout shift, in the Drop and on a discovery, on desktop and phone.
+ * Image files are stubbed (a 1×1 PNG, or a 600×800 portrait for the late-photo tests) so the tests
+ * don't depend on the build's photo fetch.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -95,6 +98,94 @@ test('discoveries: game centers (example) and Nakagin (historical photo) beside 
     assert.equal(await page.locator('main figure, main img').count(), 0, `${d}: intentionally type-only`);
   }
 }));
+
+/**
+ * Layout stability, deterministically: the photo's response is held until the surrounding content
+ * has been measured, then released. The photo is a 600×800 portrait (deliberately not the box's
+ * ratio), so any layout that sized itself from the image would move. The headings, text and next
+ * sections around it must be exactly where they were, and the page must record no layout shift
+ * while the photo arrives.
+ */
+const PORTRAIT = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#7a5c3c"/></svg>');
+async function holdImage(page: Page, id: string) {
+  let release!: () => void;
+  const released = new Promise<void>((r) => (release = r));
+  let requested!: () => void;
+  const wasRequested = new Promise<void>((r) => (requested = r));
+  await page.route(/\/images\/editorial\/.+\.webp$/, async (r) => {
+    if (r.request().url().includes(id)) {
+      requested();
+      await released;
+    }
+    await r.fulfill({ status: 200, contentType: 'image/svg+xml', body: PORTRAIT });
+  });
+  return { release, wasRequested };
+}
+async function boxes(page: Page, selectors: string[]) {
+  return page.evaluate((sels) => sels.map((s) => {
+    const el = document.querySelector(s);
+    if (!el) return `${s}: missing`;
+    const r = el.getBoundingClientRect();
+    return `${s}: ${Math.round(r.left)},${Math.round(r.top + scrollY)} ${Math.round(r.width)}×${Math.round(r.height)}`;
+  }), selectors);
+}
+const SHIFT_LOG = () => {
+  const w = window as unknown as { __shifts: number[] };
+  w.__shifts = [];
+  new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) w.__shifts.push(e.value); }).observe({ type: 'layout-shift' });
+};
+const shiftsSince = (page: Page) => page.evaluate(() => (window as unknown as { __shifts: number[] }).__shifts.slice());
+
+for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as const) {
+  test(`Madlib's photo arriving late does not move the Drop around it (${label})`, scenario({ viewport, time: ISSUE_3 }, async ({ page, open }) => {
+    const held = await holdImage(page, 'img-madlib-echoplex-2014');
+    await open('drop');
+    await madlib(page).waitFor();
+    await madlib(page).scrollIntoViewIfNeeded(); // lazy: the request starts once it's near the viewport
+    await held.wasRequested;
+    const img = madlib(page).locator('figure img');
+    assert.equal(await img.evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0), false, 'still held');
+    const watch = [
+      'section[aria-labelledby="drop-madlib-shades-of-blue"] figure',
+      '#drop-madlib-shades-of-blue',
+      'section[aria-labelledby="drop-madlib-shades-of-blue"] p',
+      'section[aria-labelledby="drop-madlib-shades-of-blue"] + section',
+      'main section[aria-labelledby^="drop-"]:last-of-type',
+    ];
+    await page.evaluate(() => document.fonts.ready); // isolate the photo from late web fonts
+    await page.waitForTimeout(250);
+    await page.evaluate(SHIFT_LOG);
+    const before = await boxes(page, watch);
+    held.release();
+    await img.evaluate((i) => (i as HTMLImageElement).decode());
+    await page.waitForTimeout(250);
+    // Loaded, as the 3:4 portrait (srcset scales the reported natural size by density, so check the ratio).
+    const [nw, nh] = await img.evaluate((i) => [(i as HTMLImageElement).naturalWidth, (i as HTMLImageElement).naturalHeight]);
+    assert.ok(nw > 0 && Math.abs(nh / nw - 4 / 3) < 0.01, `the held photo did load as a portrait: ${nw}×${nh}`);
+    assert.deepEqual(await boxes(page, watch), before, 'nothing around the photo moved when it loaded');
+    assert.deepEqual(await shiftsSince(page), [], 'no layout shift while the photo arrived');
+  }));
+
+  test(`a discovery photo arriving late does not move the headline or text (${label})`, scenario({ viewport }, async ({ page, open }) => {
+    const held = await holdImage(page, 'img-nakagin-tower-2018');
+    await open('preview/living?d=nakagin-capsule-tower');
+    await held.wasRequested;
+    await page.locator('article[data-composition="image"] .living-figure img').waitFor();
+    const watch = ['.living-figure', '.living-head', '#living-title', '.living-context', '.living-credits', '.living-connections'];
+    await page.evaluate(() => document.fonts.ready); // isolate the photo from late web fonts
+    await page.waitForTimeout(250);
+    await page.evaluate(SHIFT_LOG);
+    const before = await boxes(page, watch);
+    held.release();
+    await page.locator('.living-figure img').evaluate((i) => (i as HTMLImageElement).decode());
+    await page.waitForTimeout(250);
+    assert.equal(await page.locator('article').getAttribute('data-composition'), 'image');
+    const [nw, nh] = await page.locator('.living-figure img').evaluate((i) => [(i as HTMLImageElement).naturalWidth, (i as HTMLImageElement).naturalHeight]);
+    assert.ok(nw > 0 && Math.abs(nh / nw - 4 / 3) < 0.01, `the held photo did load as a portrait: ${nw}×${nh}`);
+    assert.deepEqual(await boxes(page, watch), before, 'nothing moved when the photo loaded');
+    assert.deepEqual(await shiftsSince(page), [], 'no layout shift while the photo arrived');
+  }));
+}
 
 test('a discovery photo that fails to load falls back to the type-only composition', scenario({ viewport: MOBILE }, async ({ page, open }) => {
   await stubImages(page, /img-nakagin-tower-2018/);
