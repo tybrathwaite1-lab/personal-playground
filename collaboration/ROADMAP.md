@@ -15,6 +15,23 @@ Engineering items PP-001–PP-004 and PP-008 (elevated) are merged and verified 
 
 Engineering acceptance criteria are in AUDIT.md. Split work into small PRs. Research deliverable: source inventory with official URL, category, coverage, access/permission, freshness, cost, verification date and ingestion feasibility. Do not treat candidates as approved feeds. Review any proposed public content before publishing. Owner uses app naturally; feedback is optional, not homework.
 
+## Visual Discovery (from 2026-12-02)
+
+Direction: Creative Blueprint V2 §18, from the Visual Discovery Audit and Creative Lab 07.
+
+- **Visual Discovery I: authentic imagery (in review).**
+  - Subject and contextual image kinds.
+  - Explicit Drop and discovery images.
+  - Madlib, Game Center Mikado and Nakagin integrated; Chigusa omitted after rights review.
+- **Visual Discovery II (not authorised):**
+  - related-discovery thumbnails and a small thumbnail variant;
+  - broader layout changes;
+  - further subject images, after scouting and review.
+- **On hold:**
+  - the Living Constellation (PR 4), until the visual improvements are evaluated;
+  - the Living Cover.
+- **Future policy (not authorised):** creator-authorised imagery.
+
 ## Sprint 02 — The Newsstand Effect (in progress, authorized 2026-11-18)
 Shipped: PR 0a (#27, PP-011), PR 1 (#28 tokens and typography), PR 2 (#29 graphic primitives and hidden style guide). Next design step (thin Explore hub) awaits authorization. Browser-based PR previews: approved in principle, deferred.
 

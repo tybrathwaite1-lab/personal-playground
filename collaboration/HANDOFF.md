@@ -1,6 +1,46 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-11-25 (PR 3: Discovery experience)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-02 (Visual Discovery I: authentic imagery)
+
+**Checkpoint:**
+- PR #58 (PR 3) merged as `2936d98` and verified after merge: tree equal to the reviewed head `31480c6`, deploy and smoke passed, style guide 0 findings, published screenshots 49/49 identical.
+- The Visual Discovery Audit and Creative Lab 07 led to the approved direction in Creative Blueprint V2 §18.
+
+**This PR:**
+- **Registry.**
+  - New `subject` and `contextual` kinds alongside `venue` and `illustrative` (atmospheric). Captions read "Photo: <depicts>" or "Example: <depicts>".
+  - Subject and contextual photos have no subjects or tags, so they're used only through an explicit `image`.
+  - `imageFor` resolves an explicit image id first.
+  - Tag matching still returns atmospheric photos only.
+- **Captions:**
+  - every image links its licence deed as well as its Commons page, with unchanged visible text;
+  - `IMAGE_CREDITS.md` gains a subject and example section, records crops' originals, and states share-alike for the resized copies.
+- **Drop.**
+  - An item with an explicit `image` shows it whether or not it's the lead. Madlib now does.
+  - A missing or failed explicit image leaves nothing: no placeholder, no tag-matched substitute.
+  - Leads without `image` behave as before, and no other item's mood photo is revealed.
+- **Discoveries:**
+  - `japanese-game-centers` (Game Center Mikado, contextual) and `nakagin-capsule-tower` (historical subject) show their photos.
+  - On desktop the photo sits beside the headline, at 4:5; on mobile it's above it, at 3:2.
+  - A failed photo falls back to the type-only composition.
+  - The validator refuses a mood or venue photo as a discovery's image.
+- **Omitted:** Chigusa (jazz kissa), because of a dominant facade mural by an unidentified artist; see [VISUAL_DISCOVERY_I.md](VISUAL_DISCOVERY_I.md). Jazz kissa stays type-only.
+- **Evidence:**
+  - Style guide states for Madlib in issue 3, the three discoveries and an unchanged type-only one, across three atmospheres at 390 and 1280 px. They record images, captions, loading, CLS, axe, overflow and processed WebP weights.
+  - The style guide workflow now fetches editorial images, as Check and Deploy do.
+  - The first commit (`7b1c870`) is evidence-only, so its run is the "before".
+- **Not changed:**
+  - publication status (ten ready, one draft);
+  - Sync, navigation, Home;
+  - the constellation and cover;
+  - dependencies;
+  - the image licence policy.
+
+**Decisions for the owner:**
+- whether a mural-free crop of Chigusa, or another candidate, should be reviewed for jazz kissa;
+- whether to use Nakagin's 2500 px original in future instead of the approved 927 px crop.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-11-25 (PR 3: Discovery experience)
 
 **Review revision 1 (ChatGPT, 2026-12-02)**, narrow corrections:
 1. **Dates.** `data.ts` accepts only real calendar dates (`isRealDate`).

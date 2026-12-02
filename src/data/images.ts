@@ -4,18 +4,37 @@
  * (scripts/images/fetch.ts) and serves its own WebP copies, so they work offline and
  * nothing loads from Commons at runtime. Credits: IMAGE_CREDITS.md and each caption.
  *
- * kind: 'venue'        → a photo of the named place (`place`), identified from its Commons file page
- *       'illustrative' → a mood photo; the caption says "Illustrative photo"
+ * kind: 'subject'      → the actual person, work, object or place an entry is about (`depicts`);
+ *                         the caption says "Photo: <depicts>"
+ *       'contextual'   → an authentic example of an entry's broader subject (`depicts`); the
+ *                         caption says "Example: <depicts>"
+ *       'venue'        → a photo of the named local place (`place`), identified from its Commons
+ *                         file page; the caption says "Photo: <place>"
+ *       'illustrative' → atmospheric imagery: a mood photo; the caption says "Illustrative photo"
+ *
+ * Subject and contextual photos are used only where an entry names them explicitly (a Drop
+ * item's or a discovery's `image`): they have no `subjects` or `tags`, so they are never matched
+ * by subject list or by a generic tag (Visual Discovery I, 2026-12-02).
  *
  * To find new photos, see scripts/images/scout.ts.
  */
 import type { ImageLicense } from './imageLicenses';
 
+export type ImageKind = 'subject' | 'contextual' | 'venue' | 'illustrative';
+
 export interface EditorialImageMeta {
   id: string;
-  kind: 'venue' | 'illustrative';
+  kind: ImageKind;
   /** For venue photos: the place shown (used in the caption wherever the photo appears). */
   place?: string;
+  /**
+   * For subject and contextual photos: exactly what the photo shows, with where and when, as the
+   * caption should say it. It describes the photograph, never the entry (a 2014 concert photo
+   * is not the 2003 album session).
+   */
+  depicts?: string;
+  /** When the Commons file is itself a crop of another Commons file: that original's file page. */
+  basedOn?: string;
   /** Original file on upload.wikimedia.org — the build downloads and resizes it. */
   download: string;
   /** Commons file page (attribution and license details). */
@@ -451,6 +470,49 @@ export const IMAGES: EditorialImageMeta[] = [
     subjects: ['artwalk-after-dark', 'vibe-after-work'],
     tags: ['tampa', 'riverwalk', 'night'],
   },
+  // ── Visual Discovery I (2026-12-02): subject and contextual photos, explicit use only ──
+  // Rights re-checked on each Commons file page through the Commons API on 2026-12-02; see
+  // collaboration/VISUAL_DISCOVERY_I.md for the verification record.
+  {
+    id: 'img-madlib-echoplex-2014',
+    kind: 'subject',
+    depicts: 'Madlib performing at the Echoplex, Los Angeles, 28 March 2014',
+    download: 'https://upload.wikimedia.org/wikipedia/commons/b/bd/MadlibMarch2014Echo_%28cropped%29.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:MadlibMarch2014Echo_(cropped).jpg',
+    basedOn: 'https://commons.wikimedia.org/wiki/File:MadlibMarch2014Echo.jpg',
+    credit: 'Carl Pocket',
+    license: 'CC BY-SA 2.0',
+    alt: 'Madlib on stage in headphones, looking down at the equipment in front of him',
+    subjects: [],
+    tags: [],
+    focus: '50% 30%',
+  },
+  {
+    id: 'img-mikado-takadanobaba-2024',
+    kind: 'contextual',
+    depicts: 'Game Center Mikado, a retro arcade in Takadanobaba, Tokyo, September 2024',
+    download: 'https://upload.wikimedia.org/wikipedia/commons/c/ca/Takadanobaba_Game_Center_Mikado_front_2024-09-05.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Takadanobaba_Game_Center_Mikado_front_2024-09-05.jpg',
+    credit: 'Asanagi',
+    license: 'CC0',
+    alt: 'The street front of Game Center Mikado in Takadanobaba, its windows decorated with pixel-art figures',
+    subjects: [],
+    tags: [],
+    focus: '50% 62%',
+  },
+  {
+    id: 'img-nakagin-tower-2018',
+    kind: 'subject',
+    depicts: 'Nakagin Capsule Tower, Tokyo, in November 2018, before it was dismantled in 2022',
+    download: 'https://upload.wikimedia.org/wikipedia/commons/b/bc/2018_Nakagin_Capsule_Tower_02_cropped.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:2018_Nakagin_Capsule_Tower_02_cropped.jpg',
+    basedOn: 'https://commons.wikimedia.org/wiki/File:2018_Nakagin_Capsule_Tower_02.jpg',
+    credit: 'Kakidai',
+    license: 'CC BY-SA 4.0',
+    alt: 'Stacked concrete capsules with round porthole windows on the Nakagin Capsule Tower',
+    subjects: [],
+    tags: [],
+  },
   {
     id: 'img-ybor',
     kind: 'venue',
@@ -478,13 +540,24 @@ export const IMAGES: EditorialImageMeta[] = [
 ];
 
 /**
- * Best image for a subject: exact subject match first, then the first tag overlap.
- * Venue photos are only used for their own subjects, never as a generic tag match —
- * a photo of one specific place shouldn't stand in for somewhere else.
+ * Best image for a subject: an explicit image id first, then an exact subject match, then the
+ * first tag overlap. Only atmospheric (illustrative) photos are ever matched by tag: venue,
+ * subject and contextual photos show one specific thing and never stand in for another.
  */
 export function imageFor(subject: string, tags: string[] = []): EditorialImageMeta | null {
+  // An explicit image id (a Drop item's or a discovery's `image`) names that one photo.
+  const byId = IMAGES.find((i) => i.id === subject);
+  if (byId) return byId;
   const exact = IMAGES.find((i) => i.subjects.includes(subject));
   if (exact) return exact;
   const lower = tags.map((t) => t.toLowerCase());
   return IMAGES.find((i) => i.kind === 'illustrative' && i.tags.some((t) => lower.some((l) => l.includes(t.toLowerCase())))) ?? null;
+}
+
+/** What a caption says the photograph shows, and how it relates to the entry beside it. */
+export function imageLabel(meta: Pick<EditorialImageMeta, 'kind' | 'place' | 'depicts'>): string {
+  if (meta.kind === 'subject' && meta.depicts) return `Photo: ${meta.depicts}`;
+  if (meta.kind === 'contextual' && meta.depicts) return `Example: ${meta.depicts}`;
+  if (meta.kind === 'venue' && meta.place) return `Photo: ${meta.place}`;
+  return 'Illustrative photo';
 }

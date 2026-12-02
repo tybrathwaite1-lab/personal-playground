@@ -5,6 +5,8 @@
 
 > **Status:** the approved creative baseline (owner, with ChatGPT as creative director, 2026-11-24). It establishes direction, not implementation authorisation (§16). The text below is preserved as supplied; only this note has been added.
 >
+> **Amendment, 2026-12-02:** §18 records the owner-approved direction from the Visual Discovery Audit and Creative Lab 07: an expanded North Star, the creative principles, ownership and curation, cultural and local discovery, and kinds of imagery. Sections 01–17 are unchanged; where §18 adds to them, both apply.
+>
 > **Related:** [Editorial Strategy v1](EDITORIAL_STRATEGY_V1.md) and [Living Cover Specification v1](LIVING_COVER_SPEC_V1.md) remain in force where they're compatible with this blueprint. The decision record (DECISIONS, 2026-11-24) maps where this blueprint extends, clarifies or supersedes them and lists open questions. The primary interaction reference, [Experience Lab 06](references/experience-lab-06/README.md), is reconstructed and illustrative. The engineering assessment is in [ARCHITECTURE_ASSESSMENT_V2](ARCHITECTURE_ASSESSMENT_V2.md).
 
 ---
@@ -268,3 +270,56 @@ Before introducing a major feature, ask:
 When uncertain, return to our North Star.
 
 **Build somewhere worth visiting, not something that demands attention.**
+
+---
+
+## 18. Amendment, 2 December 2026: the eye, the hands and the street
+
+*Owner-approved after the Visual Discovery Audit and Creative Lab 07. Recorded by engineering; it adds to sections 01–17 and replaces none of them.*
+
+### North Star
+
+**The old internet helped us discover our interests. The Playground could help us live them.**
+
+Our purpose is to enrich people's lives through curiosity, creativity, personal expression and real-world experiences.
+
+Our measure of success is someone discovering something they love, developing a new interest, finding an unexpected connection or creating a memory they otherwise wouldn't have.
+
+The earlier lines still hold: *Old internet spirit, modern possibilities. Build somewhere worth visiting, not something that demands attention. Reveal the connections. Preserve the wonder.*
+
+### Creative principles
+
+- Personal roots, limitless curiosity.
+- A point of view, not a perimeter.
+- Let the eye discover before the mind decides.
+- Personality through curation, not explanation.
+- Reveal the connections. Preserve the wonder.
+- Curiosity doesn't end at the screen.
+- Build somewhere worth visiting, not something that demands attention.
+
+"Celebrate the work. Honor the hands that made it." (the creator-first commitment) continues unchanged.
+
+### Imagery
+
+Imagery is part of discovery, not decoration: it helps a visitor recognise a familiar interest, be intrigued by an unfamiliar one, and feel wonder before the explanation. Three kinds, always captioned for what they are:
+
+- **Subject imagery:** the actual person, work, object or place being discussed.
+- **Contextual imagery:** an authentic example of a broader subject.
+- **Atmospheric imagery:** illustrative photography supporting mood or composition, labelled as such.
+
+An entry shows an image only when one is genuinely available and cleared. Where none is, the type-only composition is a deliberate choice, never a placeholder. Image credit (the photographer) stays distinct from the creator credit for the work itself.
+
+### Ownership and curation
+
+The long-term model is **assisted curation with personal authorship**.
+
+- The curator exercises independent editorial judgment, introduces unexpected discoveries, and respects the owner's interests without confining them.
+- The owner can actively curate, introduce discoveries, collect, arrange and shape their Playground, or simply enjoy visiting it.
+- Automated editorial selection is kept distinct from deliberate personal expression.
+- The current owner's Playground is the first expression of the concept, not a universal definition of taste. Future Playgrounds should be able to develop equally distinctive personalities.
+
+### Cultural and local discovery
+
+Cultural discovery, personal interests and relevant local experiences should eventually form one coherent experience. Connections work in both directions: a cultural discovery can inspire a real-world experience, and a local experience can inspire deeper cultural exploration. Existing local discovery, Pulse and outing capabilities are preserved.
+
+These are approved strategic directions, not authorisation for further features (§16 still applies).
