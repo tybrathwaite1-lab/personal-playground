@@ -94,7 +94,7 @@ async function newContext(browser: Browser, origin: string, width: number, reduc
   return ctx;
 }
 
-async function open(ctx: BrowserContext, origin: string, hash: string) {
+async function open(ctx: BrowserContext, origin: string, hash: string, time: string = FROZEN_TIME) {
   const page = await ctx.newPage();
   const errors: string[] = [];
   const fontRequests: { url: string; bytes: number }[] = [];
@@ -108,7 +108,7 @@ async function open(ctx: BrowserContext, origin: string, hash: string) {
   page.on('response', async (r) => {
     if (/caveat/i.test(r.url())) fontRequests.push({ url: r.url().replace(/^.*\/assets\//, 'assets/'), bytes: (await r.body().catch(() => Buffer.alloc(0))).length });
   });
-  await page.clock.setFixedTime(new Date(FROZEN_TIME));
+  await page.clock.setFixedTime(new Date(time));
   await page.goto(`${origin}${BASE}${hash}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.waitForTimeout(700); // let entrance and stamp animations finish
@@ -744,6 +744,119 @@ async function livingChecks(browser: Browser, origin: string, blocked: Set<strin
   return out;
 }
 
+/**
+ * Visual Discovery I: authentic imagery. Madlib inside the full Drop issue (the clock is set to
+ * a day when issue 3, "Anatomy of a Beat", is current), the discoveries that receive an image,
+ * an unchanged type-only discovery, and the same in each atmosphere. Each state records what
+ * images it shows (caption, loading, sizes), cumulative layout shift, axe, overflow and errors.
+ * The processed WebP weights of the integrated images are read from dist.
+ */
+const VD_TIME = '2026-11-28T15:00:00-05:00';
+const VD_IMAGE_IDS = ['img-madlib-echoplex-2014', 'img-mikado-takadanobaba-2024', 'img-nakagin-tower-2018'];
+const VD_LOOKS = LIVING_LOOKS;
+const VD_BASE: { name: string; hash: string; target?: string; look?: string }[] = [
+  { name: 'drop-madlib', hash: '#/drop', target: 'drop-madlib-shades-of-blue' },
+  { name: 'jazz-kissa', hash: '#/preview/living?d=jazz-kissa' },
+  { name: 'game-centers', hash: '#/preview/living?d=japanese-game-centers' },
+  { name: 'nakagin', hash: '#/preview/living?d=nakagin-capsule-tower' },
+  { name: 'onyeabor-type-only', hash: '#/preview/living?d=william-onyeabor' },
+];
+const VD_STATES = [
+  ...VD_BASE,
+  ...Object.keys(VD_LOOKS).flatMap((look) => VD_BASE.filter((b) => ['drop-madlib', 'game-centers', 'nakagin'].includes(b.name)).map((b) => ({ ...b, name: `${b.name}-${look}`, look }))),
+];
+const CLS_SHIM = `window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch {}`;
+interface VdImage {
+  file: string;
+  loading: string | null;
+  complete: boolean;
+  natural: string;
+  rendered: string;
+  caption: string;
+}
+interface VdResult {
+  state: string;
+  width: number;
+  images: VdImage[];
+  cls: number;
+  overflowPx: number;
+  offenders: string[];
+  pageErrors: string[];
+  axe: WidthResult['axe'];
+  files: string[];
+}
+async function visualDiscoveryChecks(browser: Browser, origin: string, blocked: Set<string>) {
+  const out: VdResult[] = [];
+  await mkdir(join(OUT, 'visual-discovery'), { recursive: true });
+  for (const st of VD_STATES)
+    for (const width of [390, 1280]) {
+      const ctx = await browser.newContext({ viewport: { width, height: WIDTHS[width] ?? 900 }, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'America/New_York', reducedMotion: 'reduce', serviceWorkers: 'block' });
+      await ctx.addInitScript(NAME_SHIM);
+      await ctx.addInitScript(CLS_SHIM);
+      await ctx.route('**/*', (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin) return route.continue();
+        blocked.add(url.host);
+        return route.abort('blockedbyclient');
+      });
+      if (st.look) {
+        const l = VD_LOOKS[st.look];
+        await ctx.addInitScript((v) => localStorage.setItem('personal-playground:appearance', v), JSON.stringify({ v: 1, look: l.look, custom: { [l.look]: { palette: l.palette, type: l.type } } }));
+      }
+      const { page, errors } = await open(ctx, origin, st.hash, VD_TIME);
+      await hideBodyGrain(page);
+      if (st.target) {
+        await page.locator(`#${st.target}`).waitFor({ timeout: 10_000 });
+        await page.evaluate((id) => {
+          const el = document.getElementById(id)?.closest('section');
+          if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70);
+        }, st.target);
+      } else await page.waitForFunction(() => document.querySelector('main')?.getAttribute('data-living-view') === 'found');
+      await page.waitForFunction(() => [...document.images].filter((i) => i.getBoundingClientRect().top < innerHeight).every((i) => i.complete), undefined, { timeout: 8000 }).catch(() => undefined);
+      await page.waitForTimeout(300);
+      const images = await page.evaluate((target) => {
+        const scope = (target ? document.getElementById(target)?.closest('section') : document.querySelector('main')) ?? document.body;
+        return [...scope.querySelectorAll('img')].map((i) => ({
+          file: (i.currentSrc || i.src).replace(/^.*\//, ''),
+          loading: i.getAttribute('loading'),
+          complete: i.complete && i.naturalWidth > 0,
+          natural: `${i.naturalWidth}×${i.naturalHeight}`,
+          rendered: `${Math.round(i.getBoundingClientRect().width)}×${Math.round(i.getBoundingClientRect().height)}`,
+          caption: (i.closest('figure')?.querySelector('figcaption')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        }));
+      }, st.target ?? null);
+      const cls = await page.evaluate(() => Math.round(((window as unknown as { __cls?: number }).__cls ?? 0) * 1000) / 1000);
+      const axe = (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.map((v) => ({
+        id: v.id,
+        impact: v.impact ?? null,
+        nodes: v.nodes.length,
+        targets: v.nodes.slice(0, 4).map((n) => n.target.join(' ')),
+      }));
+      const { overflowPx, offenders } = await measureOverflow(page);
+      const files = [`visual-discovery/${st.name}-${width}-fold.jpg`];
+      await page.screenshot({ path: join(OUT, files[0]), type: 'jpeg', quality: 80 });
+      if (!st.target) {
+        files.push(`visual-discovery/${st.name}-${width}.jpg`);
+        await page.screenshot({ path: join(OUT, files[1]), type: 'jpeg', quality: 72, fullPage: true });
+      }
+      out.push({ state: st.name, width, images, cls, overflowPx, offenders, pageErrors: errors, axe, files });
+      await ctx.close();
+    }
+  return out;
+}
+
+/** Processed WebP weights of the Visual Discovery I images, as built (missing before they're registered). */
+async function visualDiscoveryWeights() {
+  const rows: { file: string; bytes: number | null }[] = [];
+  for (const id of VD_IMAGE_IDS)
+    for (const w of [600, 1200]) {
+      const file = `${id}-${w}.webp`;
+      const st = await stat(join(DIST, 'images', 'editorial', file)).catch(() => null);
+      rows.push({ file, bytes: st ? st.size : null });
+    }
+  return rows;
+}
+
 /** The default app shell must not load the handwritten face, nor The Quiet Room's serif. */
 async function homeLoadsNoCaveat(browser: Browser, origin: string, blocked: Set<string>) {
   const ctx = await newContext(browser, origin, 390, 'reduce', blocked);
@@ -911,6 +1024,16 @@ function markdown(r: Awaited<ReturnType<typeof run>>) {
       `- ${!x.broken.length && !x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.view}${x.composition ? `, composition ${x.composition}` : ''}${x.connections !== null ? `, ${x.connections} connection(s)` : ''}; axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; ${x.broken.length ? `BROKEN words: ${x.broken.join(', ')}` : 'no broken words'}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
     );
   L.push('');
+  L.push('## Visual Discovery I: authentic imagery', '');
+  L.push(`States are captured with the clock at ${VD_TIME}, when Drop issue 3 (with Madlib) is current. Layout shift (CLS) above 0.1 counts as a finding.`, '');
+  L.push('Processed image weights (dist/images/editorial):', '');
+  for (const w of r.vdWeights) L.push(`- \`${w.file}\`: ${w.bytes === null ? 'not present' : `${w.bytes.toLocaleString('en-US')} bytes (${(w.bytes / 1024).toFixed(1)} KB)`}`);
+  L.push('');
+  for (const x of r.visualDiscovery)
+    L.push(
+      `- ${!x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length && x.cls <= 0.1 ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.images.length ? x.images.map((i) => `\`${i.file}\` (${i.complete ? 'loaded' : 'NOT LOADED'}, loading=${i.loading ?? 'auto'}, natural ${i.natural}, shown ${i.rendered}${i.caption ? `, caption "${i.caption}"` : ''})`).join('; ') : 'no images'}; CLS ${x.cls}; axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
+    );
+  L.push('');
   L.push('## Shell atmospheres (Creative Slice 03, Phase 3.3)', '');
   for (const x of r.shell)
     L.push(
@@ -953,6 +1076,8 @@ async function run() {
     const prototype = await prototypeChecks(browser, origin, blocked);
     const shell = await shellChecks(browser, origin, blocked);
     const living = await livingChecks(browser, origin, blocked);
+    const visualDiscovery = await visualDiscoveryChecks(browser, origin, blocked);
+    const vdWeights = await visualDiscoveryWeights();
     const b = await bundle();
     const fontOk = b.caveatLatinBold.length === 1 && b.caveatLatinBold.every((c) => c.bytes <= FONT_BUDGET);
     const findings =
@@ -978,9 +1103,10 @@ async function run() {
       (!b.entryDeclaresNewsreader || b.newsreaderFiles.length !== 3 ? 1 : 0) +
       shell.reduce((n, x) => n + (x.applied ? 0 : 1) + (x.serifOk ? 0 : 1) + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
       living.reduce((n, x) => n + x.broken.length + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
+      visualDiscovery.reduce((n, x) => n + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length + (x.cls > 0.1 ? 1 : 0), 0) +
       (b.entryContainsLiving || !b.livingChunks.length ? 1 : 0) +
       (fontOk ? 0 : 1);
-    return { branch: opt('branch') ?? 'local', commit: opt('commit') ?? 'local', findings, widths, reducedMotion: motion, cover, atmospheres, prototype, shell, living, home, bundle: b, blockedHosts: [...blocked].sort() };
+    return { branch: opt('branch') ?? 'local', commit: opt('commit') ?? 'local', findings, widths, reducedMotion: motion, cover, atmospheres, prototype, shell, living, visualDiscovery, vdWeights, home, bundle: b, blockedHosts: [...blocked].sort() };
   } finally {
     await browser.close();
     server.close();

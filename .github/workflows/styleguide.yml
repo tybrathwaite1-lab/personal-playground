@@ -48,6 +48,18 @@ jobs:
       - name: Install Chromium for Playwright
         run: npx playwright-core install --with-deps chromium
 
+      # Editorial photos, as Check and Deploy fetch them (same cache key), so the evidence shows
+      # real images where the app has them (Visual Discovery I). Commons originals only.
+      - name: Cache editorial images
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: public/images/editorial
+          key: images-${{ hashFiles('src/data/images.ts', 'scripts/images/fetch.ts') }}
+          restore-keys: images-
+
+      - name: Fetch and optimize editorial images
+        run: npx tsx scripts/images/fetch.ts
+
       - name: Build
         run: npm run build
 
