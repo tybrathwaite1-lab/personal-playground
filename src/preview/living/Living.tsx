@@ -344,6 +344,10 @@ function Index({ preview, current }: { preview: Preview; current?: string }) {
             <a href={href(r.id)} className="living-index-entry">
               <span className="living-index-subject">{r.subject}</span>
               <span className="living-index-title">{r.title}</span>
+              {/* Resting cue (Creative Build 02): always shown, not a hover effect. */}
+              <span className="living-index-go" aria-hidden="true">
+                →
+              </span>
             </a>
           )}
         </li>

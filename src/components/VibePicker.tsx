@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Shuffle, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Dices, Shuffle, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { VIBES } from '../data/vibes';
 import { href } from '../hooks/useRoute';
 import { useStore } from '../hooks/useStore';
@@ -63,6 +63,8 @@ export function VibePicker() {
                   </span>
                   <span className="mt-0.5 block text-sm text-muted">{v.description}</span>
                 </span>
+                {/* Resting cue (Creative Build 02): a vibe rolls a pick, so the cue is the dice, not an arrow. */}
+                <Dices size={18} aria-hidden className="wander-cue self-center" />
               </button>
               {v.custom && (
                 <button

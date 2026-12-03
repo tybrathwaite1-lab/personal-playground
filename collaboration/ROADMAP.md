@@ -6,7 +6,14 @@ Prioritised outcomes and milestone scope. Rules for using it are in [PROTOCOL](P
 
 ## Now
 
-**Active implementation objective: Curiosity to Experience (Creative Build 01), in review.** One curated cultural-to-real-world journey in the unlisted discovery preview: Japanese game centers → Lowry Parcade, Tampa ("Beyond the screen"). See STATUS and HANDOFF.
+**Active implementation objective: The Art of Wandering (Creative Build 02), in review.**
+- Resting cues on editorial links and entries.
+- Quiet, unboxed metadata, distinct from controls.
+- On phones, the current section is named when it has no tab.
+- Calmer rhythm on Home, the Drop and the Living preview.
+- A forest After hours atmosphere.
+
+Curiosity to Experience (Creative Build 01) is complete: merged as `83e94f7` and verified in production. See STATUS and HANDOFF.
 
 ## December 18 showcase checkpoint (ratified 2026-12-03)
 
@@ -16,7 +23,7 @@ An **internal** showcase using the **unlisted discovery preview**; not a public 
 - Stable existing functionality.
 - A coherent, accessible discovery journey (in the unlisted preview).
 - Intentional editorial imagery and visual identity.
-- At least one meaningful cultural-to-real-world discovery journey: **the active objective**, Curiosity to Experience.
+- At least one meaningful cultural-to-real-world discovery journey: **done** (Curiosity to Experience, #62).
 - Desktop and mobile usability, including **real-device mobile usability verification**. Broader offline and Sync verification (PP-010) remains outstanding and is not P0.
 - A clear, repeatable showcase experience.
 - **Visitor testing** may proceed before the showcase, without the Living Constellation or further Living Cover work.
@@ -43,7 +50,7 @@ The distinction matters for the showcase, because the discovery journey is not p
 | Surface | Where | What it is |
 |---|---|---|
 | **Public, in navigation** | Home, Discover (Discovery Engine), Plan an Outing, Pulse, Local Playground, the Weekly Drop, Digital, My Collection | The existing product pillars. The Drop now carries Visual Discovery I imagery (Madlib, issue 3). Shell atmospheres (Studio, Quiet Room, Underground) apply here. |
-| **Unlisted preview** (public to anyone with the URL, not linked, `noindex` best effort) | `#/preview/living` | The discovery experience (PR 3): ten `ready` records from `public/data/preview/living.json`, "Follow a thread" connections, photos for game centers and Nakagin. Curiosity to Experience (in review) adds one "Beyond the screen" invitation from game centers to a curated place on Local Playground; the link goes from the preview to the public Local page, never the other way. |
+| **Unlisted preview** (public to anyone with the URL, not linked, `noindex` best effort) | `#/preview/living` | The discovery experience (PR 3): ten `ready` records from `public/data/preview/living.json`, "Follow a thread" connections, photos for game centers and Nakagin. Curiosity to Experience (#62) adds one "Beyond the screen" invitation from game centers to a curated place on Local Playground; the link goes from the preview to the public Local page, never the other way. |
 | **Hidden preview** | `#/preview/make-it-yours`, `#/styleguide` | The Make It Yours prototype; the style guide. |
 | **Not published** | `public/data/discoveries.json` | Holds 0 records. Nothing has been promoted. |
 
@@ -52,7 +59,7 @@ The distinction matters for the showcase, because the discovery journey is not p
 | Raised in PR #61 | Owner decision |
 |---|---|
 | 1. Preview or promotion | The showcase uses the unlisted preview. No public promotion. |
-| 2. No cultural-to-real-world journey | One curated journey is the next creative objective (Curiosity to Experience, now active). |
+| 2. No cultural-to-real-world journey | One curated journey is the next creative objective (Curiosity to Experience, done in #62). |
 | 3. Living Constellation at P2 changes the sequence | Living Constellation and further Living Cover work are deferred. Visitor testing may proceed without them, before the showcase. |
 | 4. The sequence was never recorded as approved | Showcase priorities supersede the previously proposed PR sequence; technical dependencies and safeguards are preserved. |
 | 5. Known gaps | Real-device mobile usability verification is P0. Broader offline and Sync verification remains outstanding. The SPAA source and total layout-shift investigations are deferred unless material defects emerge. |
@@ -75,6 +82,7 @@ Existing GitHub issues remain authoritative for their backlog items; there is no
 | **Creative direction** | Creative direction v1 (#53); Blueprint V2 and architecture assessment (#54) | `3e50d10` |
 | **Discovery experience** | D-N thread-node URL hardening (#55); PR 1 discovery foundation (#56); PR 2 editorial content foundation (#57); PR 3 discovery experience, unlisted preview (#58) | `2936d98` |
 | **Visual Discovery I: authentic imagery** | Subject and contextual image kinds; Madlib, Game Center Mikado, Nakagin; Chigusa omitted after rights review (#59); late-image test fix (#60) | `e3e8c23` |
+| **Curiosity to Experience (Creative Build 01)** | One curated journey, Japanese game centers → Lowry Parcade, in the unlisted preview (#62) | `83e94f7` |
 
 ## Deferred and on hold
 

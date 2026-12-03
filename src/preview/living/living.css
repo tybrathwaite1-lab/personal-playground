@@ -404,9 +404,37 @@ html:not([data-look='studio']) .living-context::first-line {
 }
 .living-index-entry {
   display: block;
+  position: relative;
   padding: 0.75rem 0;
   min-height: 44px;
   text-decoration-line: none !important;
+}
+/* Creative Build 02: every other discovery carries a resting arrow (the current one doesn't), so
+   the list reads as a set of ways onward rather than a table of contents. */
+a.living-index-entry {
+  padding-right: 2rem;
+}
+.living-index-go {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 400 1.125rem/1 var(--living-meta);
+  color: rgb(var(--accent));
+  transition: transform 160ms ease;
+}
+.living-index a.living-index-entry:hover .living-index-go,
+.living-index a.living-index-entry:focus-visible .living-index-go {
+  transform: translate(3px, -50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The arrow stays put: no horizontal nudge, still vertically centred. */
+  .living-index-go,
+  .living-index a.living-index-entry:hover .living-index-go,
+  .living-index a.living-index-entry:focus-visible .living-index-go {
+    transition: none;
+    transform: translateY(-50%);
+  }
 }
 .living-index a.living-index-entry:hover .living-index-subject {
   text-decoration-line: underline;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, MapPin, Navigation, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, MapPin, Navigation, Trash2 } from 'lucide-react';
 import { useStore } from '../hooks/useStore';
 import type { Place } from '../types';
 import { directionsLink, formatDate, hostname, isSafeUrl, mapsLink } from '../utils/helpers';
@@ -7,10 +7,11 @@ import { FavoriteButton, SaveButton } from './ui';
 import { EditorialImage } from './EditorialImage';
 import { imageFor } from '../data/images';
 
-const STATUS: Record<Place['status'], { label: string; cls: string }> = {
-  verified: { label: 'Verified', cls: 'border-hunter bg-hunter text-paper' },
-  check: { label: 'Confirm before visiting', cls: 'border-rust/70 text-rust' },
-  placeholder: { label: 'Placeholder — add yours', cls: 'border-dashed border-line text-muted' },
+/** Status as metadata (Creative Build 02): unboxed, told apart by an icon and its words, with colour as support. */
+const STATUS: Record<Place['status'], { label: string; cls: string; icon?: typeof Check }> = {
+  verified: { label: 'Verified', cls: 'text-paper', icon: Check },
+  check: { label: 'Confirm before visiting', cls: 'text-rust', icon: AlertTriangle },
+  placeholder: { label: 'Placeholder — add yours', cls: 'italic text-muted' },
 };
 
 export function PlaceCard({ place, highlight, visual }: { place: Place; highlight?: boolean; visual?: boolean }) {
@@ -58,7 +59,10 @@ export function PlaceCard({ place, highlight, visual }: { place: Place; highligh
       <div className="px-4">
         <p className="text-sm text-paper/85">{place.description}</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className={`tag ${status.cls}`}>{status.label}</span>
+          <span className={`tag ${status.cls}`} data-status={place.status}>
+            {status.icon && <status.icon size={11} aria-hidden />}
+            {status.label}
+          </span>
           {place.costNote && <span className="tag">{place.costNote}</span>}
           {place.custom && <span className="tag text-rust">Yours</span>}
         </div>

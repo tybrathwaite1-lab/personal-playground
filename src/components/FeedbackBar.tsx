@@ -29,7 +29,7 @@ export function FeedbackBar({ itemKey, kind = 'place', label }: { itemKey: strin
           type="button"
           aria-pressed={Boolean(fb?.[flag])}
           onClick={() => toggleFeedback(itemKey, flag)}
-          className="min-h-[32px] border border-line px-2 font-mono text-[10px] uppercase tracking-wider text-muted transition-colors hover:text-paper aria-pressed:border-rust aria-pressed:text-paper"
+          className="min-h-[32px] border border-control px-2 font-mono text-[10px] uppercase tracking-wider text-muted transition-colors hover:text-paper aria-pressed:border-rust aria-pressed:text-paper"
         >
           {l}
         </button>

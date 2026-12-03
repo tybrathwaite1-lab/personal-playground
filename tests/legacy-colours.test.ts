@@ -57,9 +57,10 @@ test('legacy colour use never grows, and the baseline matches the repository', a
   assert.equal(now.total, baseline.total);
 });
 
-test('the Phase 3.1 baseline: 471 legacy colour uses in 28 files', () => {
-  // Recorded on main at 66110e5. Lower these numbers as pages migrate; never raise them.
-  assert.equal(baseline.total, 471);
+test('the baseline: 461 legacy colour uses in 28 files', () => {
+  // Recorded on main at 66110e5 (Phase 3.1: 471), lowered by Creative Build 02 (unboxed tags and
+  // surface-aware controls: 461). Lower these numbers as pages migrate; never raise them.
+  assert.equal(baseline.total, 461);
   assert.equal(Object.keys(baseline.files).length, 28);
   assert.equal(Object.values(baseline.files).reduce((a, b) => a + b, 0), baseline.total);
 });

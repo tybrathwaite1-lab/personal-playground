@@ -81,8 +81,46 @@
   .chip[aria-pressed='true'] {
     @apply border-paper bg-paper text-ink;
   }
+  /* Metadata (Creative Build 02): quiet and unboxed, so it never looks like a control. A small
+     square marks each item; a tag that carries its own icon (a clock, a status) shows that instead.
+     Status and warnings keep their colour, and their words or icon, at the call site. */
   .tag {
-    @apply inline-flex items-center border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted;
+    @apply inline-flex items-center gap-1.5 py-0.5 pr-1 font-mono text-[10px] uppercase tracking-wider text-muted;
+  }
+  .tag::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    flex-shrink: 0;
+    background: currentColor;
+    opacity: 0.6;
+  }
+  .tag:has(svg)::before {
+    content: none;
+  }
+  /* A tag that does something (e.g. filters by it) is a control: it keeps a control boundary. */
+  .tag-button {
+    @apply inline-flex min-h-[32px] items-center border border-control px-2 font-mono text-[10px] uppercase tracking-wider text-fg-muted transition-colors hover:border-fg hover:text-fg;
+  }
+  /* The resting cue on an editorial link or entry (Creative Build 02): a shape that is always
+     there, not a hover effect. It sits in the accent colour, but the arrow (or dice) is the cue;
+     hover only nudges it. Decorative: the link's own text is its accessible name. */
+  .wander-cue {
+    @apply inline-flex shrink-0 text-accent;
+    transition: transform 160ms ease;
+  }
+  .group:hover .wander-cue,
+  .group:focus-visible .wander-cue {
+    transform: translateX(3px);
+  }
+  /* Reduced motion: the cue stays where it is (no nudge, not just no animation of it). */
+  @media (prefers-reduced-motion: reduce) {
+    .wander-cue,
+    .group:hover .wander-cue,
+    .group:focus-visible .wander-cue {
+      transition: none;
+      transform: none;
+    }
   }
   .input {
     @apply w-full border border-control bg-ink px-3 py-2.5 text-base text-paper placeholder:text-muted/80 focus:border-paper;
@@ -197,8 +235,15 @@
   [data-atmosphere='afternoon'] .atmos-glow {
     background: radial-gradient(55% 60% at 92% 4%, rgb(var(--pp-ns-mustard) / 0.16), transparent 70%);
   }
+  /* After hours (Creative Build 02): a lamp-lit forest cover. A warm glow from the top corner,
+     inside the first screen where it is seen, and an ember at the foot. Strengths are capped so
+     every text pair on the forest surface stays ≥ 4.5:1 even at the glow's peak (effective
+     mustard 0.12, orange 0.19; tests/atmosphere-night.test.ts checks this). */
   [data-atmosphere='after-hours'] .atmos-glow {
-    background: radial-gradient(50% 55% at 8% 100%, rgb(var(--pp-ns-orange) / 0.2), transparent 72%);
+    opacity: 0.8;
+    background:
+      radial-gradient(55% 50% at 88% 6%, rgb(var(--pp-ns-mustard) / 0.15), transparent 70%),
+      radial-gradient(45% 40% at 6% 96%, rgb(var(--pp-ns-orange) / 0.24), transparent 72%);
   }
   /* The nameplate. On phones it stacks on two lines, sized so "Playground." (≈ 4.6em of Anton,
      its longest word) fits the column without breaking. On wider screens it runs on one line
@@ -224,6 +269,10 @@
   }
   .cover-line {
     @apply flex flex-col gap-1 py-3.5;
+  }
+  /* The title and its resting arrow on one line; the arrow stays at the end of the last line. */
+  .cover-line-head {
+    @apply flex items-end justify-between gap-3;
   }
   .cover-line-title {
     @apply font-display text-[clamp(1.5rem,1.2rem+1vw,2.1rem)] uppercase leading-none text-fg;

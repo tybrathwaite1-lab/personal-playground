@@ -59,6 +59,8 @@ export function Layout({ current, children }: { current: RouteName; children: Re
   const [menuOpen, setMenuOpen] = useState(false);
   const { toast, storageOk } = useStore();
   const online = useOnline();
+  /** The current section's name when the bottom tabs don't show it (it lives in the menu). */
+  const hereLabel = BOTTOM.includes(current) ? null : ([...NAV, { route: 'backup' as RouteName, short: 'Settings' }].find((n) => n.route === current)?.short ?? null);
   const sync = useSync();
   /** The button that opened the menu, so closing it (Escape or ×) hands focus back there. */
   const opener = useRef<HTMLElement | null>(null);
@@ -94,12 +96,22 @@ export function Layout({ current, children }: { current: RouteName; children: Re
       {/* ── Top bar ─────────────────────────────────────────── */}
       <header data-shell="header" className="pt-safe atmos-rule sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
-          <a href={href('home')} className="flex items-baseline gap-3" aria-label="Personal Playground — home">
-            <span data-shell="wordmark" className="display text-xl tracking-normal">
-              Personal Playground<span className="text-rust">.</span>
-            </span>
-            <span data-shell="issue" className="label hidden sm:inline lg:hidden xl:inline">Vol. 02</span>
-          </a>
+          <div className="flex min-w-0 items-baseline gap-3">
+            <a href={href('home')} className="flex items-baseline gap-3" aria-label="Personal Playground — home">
+              <span data-shell="wordmark" className="display text-xl tracking-normal">
+                Personal Playground<span className="text-rust">.</span>
+              </span>
+              <span data-shell="issue" className="label hidden sm:inline lg:hidden xl:inline">Vol. 02</span>
+            </a>
+            {/* Where you are, on phones and tablets, when the section has no tab of its own (Creative
+                Build 02). Plain text, not a link; the "More" tab below stays a menu button. */}
+            {hereLabel && (
+              <span id="shell-here" data-shell="here" className="label truncate text-fg lg:hidden">
+                <span className="sr-only">You are in </span>
+                {hereLabel}
+              </span>
+            )}
+          </div>
           <nav aria-label="Main" data-shell="nav" className="hidden lg:block">
             <ul className="flex items-center gap-0.5">
               {NAV.filter((n) => DESKTOP.includes(n.route)).map((n) => (
@@ -192,6 +204,7 @@ export function Layout({ current, children }: { current: RouteName; children: Re
               onClick={openMenu}
               aria-expanded={menuOpen}
               aria-controls="more-menu"
+              aria-describedby={hereLabel ? 'shell-here' : undefined}
               className={`flex h-16 w-full flex-col items-center justify-center gap-1 ${
                 !BOTTOM.includes(current) ? 'text-paper' : 'text-muted'
               }`}

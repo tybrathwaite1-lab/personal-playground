@@ -148,7 +148,7 @@ export default function FieldNotes() {
               {n.tags.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {n.tags.map((t) => (
-                    <button key={t} type="button" className="tag hover:text-paper" onClick={() => setTag(t)}>
+                    <button key={t} type="button" className="tag-button" onClick={() => setTag(t)}>
                       #{t}
                     </button>
                   ))}

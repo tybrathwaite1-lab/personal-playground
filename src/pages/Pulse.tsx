@@ -447,7 +447,7 @@ export function EventCard({ e }: { e: PulseEvent }) {
         />
       </div>
       <h3 className={`display mt-1 text-2xl ${e.cancelled ? 'line-through' : ''}`}>{e.title}</h3>
-      {e.cancelled && <p className="tag mt-1 border-rust text-rust">Cancelled per source</p>}
+      {e.cancelled && <p className="tag mt-1 text-rust">Cancelled per source</p>}
       <p className="mt-1 text-sm text-muted">
         {[e.venue, e.city].filter(Boolean).join(' · ') || 'Location not listed'}
         {e.miles !== undefined && (

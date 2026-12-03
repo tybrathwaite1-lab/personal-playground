@@ -59,5 +59,7 @@ export function saveAtmosphereChoice(choice: AtmosphereChoice) {
 export const ATMOSPHERE_SURFACES: Record<Atmosphere, { cover: SurfaceTone; band: SurfaceTone }> = {
   morning: { cover: 'cream', band: 'orange' },
   afternoon: { cover: 'teal', band: 'cream' },
-  'after-hours': { cover: 'editorial', band: 'teal' },
+  // Creative Build 02: a forest cover with a warm mustard band (both tested surfaces), so night
+  // has its own hue and the band stands out from the page, as Morning and Afternoon do.
+  'after-hours': { cover: 'forest', band: 'mustard' },
 };
