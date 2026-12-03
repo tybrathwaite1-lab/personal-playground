@@ -335,6 +335,35 @@ html:not([data-look='studio']) .living-context::first-line {
   color: rgb(var(--fg-muted));
 }
 
+/* ── Beyond the screen: one editorially chosen local place (Curiosity to Experience) ──
+   Quieter than "Visit the original": a rule instead of the accent bar, after the connections,
+   so it never competes with the discovery's own credits, sources or threads. */
+.living-beyond {
+  min-width: 0;
+  max-width: 40em;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(var(--rule));
+  font-family: var(--living-meta);
+}
+.living-beyond-note {
+  margin: 0 0 1rem;
+  font: 400 1.0625rem/1.6 var(--living-text);
+  color: rgb(var(--fg));
+}
+.living-beyond-link {
+  display: block;
+  padding: 0.75rem 0 0.75rem 1rem;
+  border-left: 1px solid rgb(var(--fg-muted));
+  text-decoration-line: none !important;
+}
+.living-beyond-link:hover .living-visit-cta {
+  text-decoration-line: underline;
+  text-decoration-color: rgb(var(--accent));
+}
+.living-beyond .living-basis {
+  margin-top: 0.75rem;
+}
+
 /* ── Onward: the path so far and the rest of the preview ────────────── */
 .living-onward {
   margin-top: clamp(3rem, 2rem + 4vw, 6rem);
@@ -471,7 +500,8 @@ html:not([data-look='studio']) .living-context::first-line {
   .living-discovery[data-composition='image'] .living-credits {
     grid-row: 3 / span 2;
   }
-  .living-connections {
+  .living-connections,
+  .living-beyond {
     grid-column: 1;
   }
   .living-index {

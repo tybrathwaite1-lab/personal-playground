@@ -43,6 +43,7 @@ function parseRecord(r: unknown): PreviewRecord | null {
   if (!isObj(d) || !https(d.url) || !text(d.label)) return null;
   const credits = (Array.isArray(r.credits) ? r.credits : []).filter((c): c is { name: string; role: string } => isObj(c) && text(c.name) && text(c.role));
   const sources = (Array.isArray(r.sources) ? r.sources : []).filter((s): s is DropSource => isObj(s) && text(s.label) && https(s.url));
+  const local = parseLocal(r.local);
   const related = (Array.isArray(r.related) ? r.related : []).filter(
     (x): x is DropRelation => isObj(x) && text(x.to) && text(x.relation) && text(x.note) && (x.basis === 'fact' || x.basis === 'editorial'),
   );
@@ -65,7 +66,18 @@ function parseRecord(r: unknown): PreviewRecord | null {
     sources: sources.map((s) => ({ label: s.label, url: s.url, kind: s.kind, verifiedAt: isRealDate(s.verifiedAt) ? s.verifiedAt : '' })),
     ...(related.length > 0 && { related: related.map((x) => ({ to: x.to, relation: x.relation, note: x.note, basis: x.basis })) }),
     ...(text(r.image) && { image: r.image }),
+    ...(local && { local }),
   };
+}
+
+/**
+ * The "Beyond the screen" invitation, or undefined if anything about it is unusable: the whole
+ * invitation is left out rather than shown in part. Whether the place exists is checked where it
+ * is shown (Living.tsx), against the curated places.
+ */
+function parseLocal(l: unknown): PreviewRecord['local'] {
+  if (!isObj(l) || !text(l.place) || !ID_PATTERN.test(l.place) || !text(l.note) || !isObj(l.source) || !text(l.source.label) || !https(l.source.url) || !isRealDate(l.verifiedAt)) return undefined;
+  return { place: l.place, note: l.note, source: { label: l.source.label, url: l.source.url }, verifiedAt: l.verifiedAt };
 }
 
 /**

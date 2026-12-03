@@ -22,9 +22,11 @@ function isYmd(s: unknown): s is string {
 }
 
 const SOURCE_KINDS: Record<SourceKind, true> = { official: true, reference: true, archive: true, press: true, listen: true, watch: true, read: true };
-const FIELDS = new Set(['schemaVersion', 'id', 'status', 'publishDate', 'title', 'subject', 'context', 'nature', 'credits', 'year', 'tags', 'destination', 'sources', 'related', 'image', 'linkReviews', 'editorialNotes']);
+const FIELDS = new Set(['schemaVersion', 'id', 'status', 'publishDate', 'title', 'subject', 'context', 'nature', 'credits', 'year', 'tags', 'destination', 'sources', 'related', 'image', 'local', 'linkReviews', 'editorialNotes']);
 /** The editorial introduction stays concise (blueprint §04: context, not exhaustion). */
 export const MAX_CONTEXT = 700;
+/** The "Beyond the screen" note is an invitation, not a second introduction. */
+export const MAX_LOCAL_NOTE = 320;
 
 /** What a record is checked against: the image registry, and (optionally) the date for "not in the future". */
 export interface RecordCheckContext {
@@ -32,6 +34,8 @@ export interface RecordCheckContext {
   images: ReadonlyMap<string, { kind?: unknown; license?: unknown; credit?: unknown; sourceUrl?: unknown; alt?: unknown }>;
   /** YYYY-MM-DD; when given, verification dates may not be later than it. */
   today?: string;
+  /** Curated places by id (src/data/places.ts). Required to accept a record with `local`. */
+  places?: ReadonlyMap<string, { status?: unknown }>;
 }
 
 export function validateDiscoveryRecord(raw: unknown, ctx: RecordCheckContext, path = 'discovery'): ValidationResult {
@@ -122,6 +126,32 @@ export function validateDiscoveryRecord(raw: unknown, ctx: RecordCheckContext, p
       // A discovery's image shows its subject, or an authentic example of it: never a mood photo
       // or a local venue standing in for it (Visual Discovery I).
       if (img.kind !== 'subject' && img.kind !== 'contextual') err(`${p}.image`, `"${String(r.image)}" is a ${String(img.kind)} photo; a discovery's image must be a subject or contextual photo`);
+    }
+  }
+
+  // Optional local invitation ("Beyond the screen"): one curated, verified place, an editorial
+  // note and current evidence. Only places in the curated list qualify, never a user's own.
+  if (r.local !== undefined) {
+    const l = r.local;
+    const lp = `${p}.local`;
+    if (!isObj(l)) err(lp, 'must be { place, note, source, verifiedAt }');
+    else {
+      if (!str(l.place)) err(`${lp}.place`, 'is required: a curated place id');
+      else if (!ctx.places) err(`${lp}.place`, "can't be checked without the curated places");
+      else {
+        const place = ctx.places.get(l.place);
+        if (!place) err(`${lp}.place`, `"${l.place}" is not a curated place`);
+        else if (place.status !== 'verified') err(`${lp}.place`, `"${l.place}" is not verified (status ${String(place.status)})`);
+      }
+      if (!str(l.note)) err(`${lp}.note`, 'is required');
+      else if (l.note.length > MAX_LOCAL_NOTE) err(`${lp}.note`, `is ${l.note.length} characters; keep it under ${MAX_LOCAL_NOTE}`);
+      if (!isObj(l.source)) err(`${lp}.source`, 'is required: { label, url }');
+      else {
+        if (!str(l.source.label)) err(`${lp}.source.label`, 'is required');
+        if (!isHttpsUrl(l.source.url)) err(`${lp}.source.url`, 'must be an https URL');
+        else urls.add(l.source.url);
+      }
+      dateCheck(`${lp}.verifiedAt`, l.verifiedAt);
     }
   }
 

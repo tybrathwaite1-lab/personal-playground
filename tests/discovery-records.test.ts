@@ -10,6 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IMAGES } from '../src/data/images.ts';
+import { SEED_PLACES } from '../src/data/places.ts';
 import { isPermittedImageLicense, PERMITTED_IMAGE_LICENSES } from '../src/data/imageLicenses.ts';
 import { availableRecords, createDiscoveryGraph, fromDiscoveryRecord, publicDiscoveryFile, validateDiscoveryLibrary, validateDiscoveryRecord, type DiscoveryRecord } from '../src/discovery/index.ts';
 import type { DropEdition, ThreadNode } from '../src/types/drop.ts';
@@ -17,7 +18,11 @@ import { classifyLink, NEEDS_REVIEW } from '../scripts/discoveries/linkClass.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const images = new Map(IMAGES.map((i) => [i.id, i]));
-const ctx = { images, today: '2026-11-25' };
+// Curated places (src/data/places.ts): a "Beyond the screen" invitation must name a verified one.
+const places = new Map(SEED_PLACES.map((p) => [p.id, p]));
+const ctx = { images, places, today: '2026-11-25' };
+/** The real content was last verified on 2026-12-03 (Curiosity to Experience), so it's checked as of then. */
+const contentCtx = { ...ctx, today: '2026-12-03' };
 const record = (over: Partial<DiscoveryRecord> & Record<string, unknown> = {}): DiscoveryRecord =>
   ({
     schemaVersion: 1,
@@ -242,7 +247,7 @@ const nodes = JSON.parse(readFileSync(join(root, 'content/drop/nodes.json'), 'ut
 test('Edition 001 shortlist: eleven records, all valid, none published; each file is named for its id', () => {
   assert.equal(real.length, 11);
   for (const { file, raw } of real) {
-    const v = validateDiscoveryRecord(raw, ctx, file);
+    const v = validateDiscoveryRecord(raw, contentCtx, file);
     assert.deepEqual(v.errors, [], file);
     assert.deepEqual(v.warnings, [], file);
     assert.equal(file, `${raw.id}.json`);
@@ -386,10 +391,10 @@ test('public relations: only targets available on the build date ship (review fi
 
 test('the build script writes that file from the real content (nothing is published yet)', () => {
   const run = () => {
-    execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', '2026-11-25'], { cwd: root, stdio: 'pipe' });
+    execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', '2026-12-03'], { cwd: root, stdio: 'pipe' });
     return readFileSync(join(root, 'public/data/discoveries.json'), 'utf8');
   };
   const a = run();
   assert.equal(a, run(), 'same input and date → identical bytes');
-  assert.deepEqual(JSON.parse(a), { asOf: '2026-11-25', discoveries: [] });
+  assert.deepEqual(JSON.parse(a), { asOf: '2026-12-03', discoveries: [] });
 });

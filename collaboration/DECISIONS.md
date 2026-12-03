@@ -370,3 +370,44 @@ Creator-authorised imagery is a promising future policy, not authorised now. The
 7. closing Sprint 02 as superseded.
 
 **Interpretation for review:** "avoid duplicate tracking systems" is applied as follows. The existing PP GitHub issues remain the record for those backlog items; new work is tracked in the collaboration files, not in new issues, unless the owner asks.
+
+## 2026-12-03 — Showcase decisions ratified; creative principles; Curiosity to Experience (Creative Build 01, in review)
+
+**Showcase decisions, ratified by the owner** (closeout of PR #61; these resolve the seven questions in that entry):
+- December 18 is an internal showcase using the unlisted discovery preview. No public promotion.
+- Feature freeze on December 11.
+- One curated cultural-to-real-world discovery journey is the next creative objective (now active: Curiosity to Experience).
+- The Living Constellation and further Living Cover development are deferred.
+- Visitor testing may proceed without them, before the showcase.
+- Showcase priorities supersede the previously proposed PR sequence, while preserving technical dependencies and safeguards.
+- Real-device mobile usability verification is P0. Broader offline and Sync verification remains outstanding.
+- The SPAA source and total layout-shift investigations are deferred unless material defects emerge.
+- Visual Discovery II is capacity-dependent.
+- Sprint 02 is closed as superseded, with unfinished ideas preserved in the Idea Vault.
+- Existing GitHub issues remain authoritative for their backlog items; there is no duplicate tracking system. (This confirms the interpretation recorded in the earlier 2026-12-03 entry.)
+
+**Creative principles** (owner discussion, 2026-12-03; they refine Creative Blueprint V2 and authorise no features):
+- Visitor priorities, in order: Discovery → Inspiration → Belonging → Identity.
+- The Playground should feel like a familiar personal space that gradually evolves.
+- Its long-term purpose is to reflect a person's world: interests, discoveries, experiences and expression.
+- The Magazine, Rabbit Hole, Curiosity Shop and Doorway describe natural ways of using the same product, not separate modes or new pages.
+- Discovery before customisation; coherence before expansion; permanence without stagnation; inspiration without obligation.
+
+**Curiosity to Experience: decisions made in implementation, for review:**
+- **Journey:** Japanese game centers ("Insert coin, find community") → Lowry Parcade & Tavern, home of the Tampa Gaming Dojo, an existing curated, verified place on Local Playground. Chosen over the other curated arcades because the discovery is about the community around the machines, and the Dojo is a recurring local fighting-game community. Jazz kissa, the fallback, was not needed.
+- **An editorial association, said plainly.** The note opens "Not a Japanese game center, but a room with some of the same pull", and the page labels it "Editorial connection: a shared spirit, not a shared history." Nothing suggests the arcade reproduces Japanese game-center culture. The note leaves out dates and fees, which change.
+- **Verified 2026-12-03 on the venue's own site** (lowryparcade.com):
+  - the venue is operating, with events through 29 November 2026 and published hours;
+  - the Dojo's monthly tournament ran on 27 September 2026;
+  - the next is listed for Sunday 6 December 2026.
+
+  Recorded in the record's `local.source`, `local.verifiedAt` and editorial notes.
+- **Data:** an optional `local` field on a standalone discovery record: `{ place, note, source: { label, url }, verifiedAt }`.
+  - `place` must be a curated place in `src/data/places.ts` with status `verified`; never a user's own place, never Sync data.
+  - The build validates it against the curated list.
+  - The field passes through the same explicit allowlists as everything else. The preview file carries it; the public file still ships nothing.
+  - The preview's parser drops an unusable invitation whole, keeping the discovery.
+- **No new graph node kind, relation type or matching.** The invitation is not a discovery relation; it never enters the discovery graph.
+- **Link:** `#/local?place=<id>`, the Local page's existing behaviour, unchanged: the list view, with that card highlighted, opened and scrolled into view. It is an ordinary route change, so Back returns to the discovery.
+- **Presentation:** a "Beyond the screen" section after the discovery's own credits, destination and connections. It is quieter than "Visit the original" (a rule, not the accent bar) and uses only existing tokens, so every atmosphere restyles it.
+- **Omitted gracefully:** an invitation is left out whole if the place isn't a curated, verified place, or if its note, source or date is unusable.

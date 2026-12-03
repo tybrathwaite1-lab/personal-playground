@@ -1,5 +1,5 @@
 /**
- * Checks every destination and source link in content/discoveries/*.json and reports each
+ * Checks every destination, source and local-evidence link in content/discoveries/*.json and reports each
  * one by class (scripts/discoveries/linkClass.ts): invalid, ok, intentional, permanent,
  * blocked or transient.
  *
@@ -42,6 +42,7 @@ const links: { record: DiscoveryRecord; url: string; role: string }[] = [];
 for (const r of records) {
   if (r.destination?.url) links.push({ record: r, url: r.destination.url, role: 'destination' });
   for (const s of r.sources ?? []) links.push({ record: r, url: s.url, role: `source: ${s.label}` });
+  if (r.local?.source.url) links.push({ record: r, url: r.local.source.url, role: `local: ${r.local.source.label}` });
 }
 
 const counts = new Map<LinkClass, number>();

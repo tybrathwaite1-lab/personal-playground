@@ -1,6 +1,36 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-03 (Workshop V: operating agreement and showcase scope)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-03 (Curiosity to Experience, Creative Build 01)
+
+**Closeout of the previous checkpoint:** PR #61 merged by owner authorisation as `0d080b9`, pinned to the reviewed head `08aab15`; the trees are identical. Post-merge on main: deploy and smoke (`--expect-commit 0d080b9`), Visual check, strict style guide and visual publication all passed. The owner ratified the showcase decisions the same day; they're recorded in DECISIONS, ROADMAP and STATUS in this PR, as instructed.
+
+**This PR** (the single active objective), in the unlisted preview only:
+- **The journey:** Japanese game centers → Lowry Parcade & Tavern (Tampa Gaming Dojo), a curated, verified place on Local Playground.
+  - Checked on the venue's own site on 2026-12-03: the venue is operating, and the Dojo's next monthly tournament is listed for 6 December 2026.
+  - Shown as an editorial association that says the arcade is not a Japanese game center.
+- **Data:** an optional `local` field on discovery records (`place`, `note`, `source`, `verifiedAt`).
+  - The build validates it against the curated places, which must be verified.
+  - It's carried through the explicit allowlists, and dropped whole by the preview's parser if unusable.
+  - No graph change and no matching.
+- **Page:** a "Beyond the screen" section after the credits, destination and connections.
+  - The link opens `#/local?place=pl-lowry-parcade`: Local's existing highlight, unchanged. Back returns.
+  - Unrelated discoveries are unchanged.
+- **Tests:**
+  - unit: validation, allowlists, parser and the exact real-content inventory;
+  - browser: desktop and phone navigation, highlight and return; keyboard; unknown, unverified and malformed places; unrelated discoveries.
+- **Style guide:** an explicit "Beyond the screen" expectation for each discovery state, and a screenshot of the invitation in every atmosphere at 390 and 1280 px.
+- **Docs:** the ratified showcase decisions and the creative principles (DECISIONS); ROADMAP, STATUS and this entry. The objective moved out of the Idea Vault; everything else deferred stays there.
+
+**Not changed:**
+- the Local page and its data;
+- Home and navigation;
+- publication status (10 ready, 1 draft; `discoveries.json` empty);
+- Sync, personalisation and dependencies;
+- images.
+
+**Next decision gate:** independent review, then owner authorisation to merge. No other objective starts before this one is merged and main is verified green.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-03 (Workshop V: operating agreement and showcase scope)
 
 **Closeout of the previous checkpoint:**
 - **PR #59 (Visual Discovery I):** merged by owner authorisation as `9ea3a00`, pinned to the reviewed head `9f21b3b`; the trees are identical.

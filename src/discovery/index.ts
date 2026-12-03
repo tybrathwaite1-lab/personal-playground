@@ -13,6 +13,7 @@ export type {
   Discovery,
   DiscoveryCredit,
   DiscoveryDestination,
+  DiscoveryLocal,
   DiscoveryRecord,
   LinkReview,
   DiscoveryContent,

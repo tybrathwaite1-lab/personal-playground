@@ -50,6 +50,22 @@ export interface LinkReview {
  * awaiting a publication decision; `published`: public from `publishDate` (New York).
  * Only published records on or after their date are ever shipped or traversed.
  */
+/**
+ * "Beyond the screen" (Curiosity to Experience): one editorially authored invitation from a
+ * discovery to a curated local place. It is an editorial association, never a historical claim,
+ * and it is chosen by hand: nothing matches discoveries to places automatically.
+ */
+export interface DiscoveryLocal {
+  /** A curated place id (src/data/places.ts), status `verified`. The link opens Local Playground with that place highlighted. */
+  place: string;
+  /** Why the two belong together, in a sentence or two. */
+  note: string;
+  /** Evidence that the place, and the experience the note describes, are currently available. */
+  source: { label: string; url: string };
+  /** When that evidence was checked (YYYY-MM-DD). */
+  verifiedAt: string;
+}
+
 export interface DiscoveryRecord {
   schemaVersion: 1;
   id: string;
@@ -71,6 +87,8 @@ export interface DiscoveryRecord {
   related?: DropRelation[];
   /** An image id from the editorial image registry (src/data/images.ts); optional. */
   image?: string;
+  /** An optional invitation to a curated local place ("Beyond the screen"). */
+  local?: DiscoveryLocal;
   linkReviews?: LinkReview[];
   /** Notes for editors (open questions, cautions). Never shown to visitors. */
   editorialNotes?: string[];

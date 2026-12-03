@@ -40,6 +40,11 @@ Approved by the owner on 2026-11-25 ([proposal](../../collaboration/PR3_PREVIEW_
 - **`sources`**: the research behind the text, in the Drop's shape: `{ label, url, kind, verifiedAt }`.
 - **`related`**: relations in the Drop's shape (`to`, `relation`, `note`, `basis`). Author each claim once, on one record. Graph traversal gives both directions, so a reciprocal record is only needed when the other side makes its own distinct claim. Duplicates, including the same claim with conflicting notes, are errors.
 - **`image`**: optional. It is an id in the editorial image registry (`src/data/images.ts`). The entry's licence must be in the approved open-licence policy (`src/data/imageLicenses.ts`, the one list the registry type also uses), with credit, an https source and alt text. Leave the field out rather than use a placeholder.
+- **`local`**: optional. A "Beyond the screen" invitation to one curated local place, chosen by hand (Curiosity to Experience, 2026-12-03): `{ place, note, source: { label, url }, verifiedAt }`.
+  - `place` must be a place in `src/data/places.ts` with status `verified`; the preview links to its card on Local Playground (`#/local?place=<id>`).
+  - `note` (under 320 characters) says why the two belong together, as an editorial association, never as a shared history; avoid details that go stale, such as dates and fees.
+  - `source` is current evidence, preferably from the venue itself, that the place and the experience the note describes are available; `verifiedAt` is when it was checked.
+  - Leave the field out rather than stretch a connection.
 - **`linkReviews`**: an editor's recorded decision about a link that failed a check. A published record can't carry an unresolved one (`replace` or `remove`).
 - **`editorialNotes`**: notes for editors. They are never shipped.
 

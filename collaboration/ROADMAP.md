@@ -2,39 +2,40 @@
 
 Prioritised outcomes and milestone scope. Rules for using it are in [PROTOCOL](PROTOCOL.md); the current baseline and active objective are in [STATUS](STATUS.md). A priority here is not implementation authorisation: each objective still needs its own brief and owner approval.
 
-**Reconciled:** 2026-12-03, against `main` at `e3e8c23` (PR #60), independently verified.
+**Reconciled:** 2026-12-03, against `main` at `0d080b9` (PR #61), independently verified; the showcase decisions were ratified the same day.
 
 ## Now
 
-**No active implementation objective.** The next decision gate is the owner's ratification of the December 18 showcase scope below, then the first brief.
+**Active implementation objective: Curiosity to Experience (Creative Build 01), in review.** One curated cultural-to-real-world journey in the unlisted discovery preview: Japanese game centers → Lowry Parcade, Tampa ("Beyond the screen"). See STATUS and HANDOFF.
 
-## December 18 showcase checkpoint (proposed, pending owner ratification)
+## December 18 showcase checkpoint (ratified 2026-12-03)
 
-An **internal** showcase checkpoint, not a public launch. **Proposed feature freeze: December 11.** After the freeze, only fixes, content corrections and showcase preparation.
+An **internal** showcase using the **unlisted discovery preview**; not a public launch, and **no public promotion**. **Feature freeze: December 11.** After the freeze, only fixes, content corrections and showcase preparation. Ratified by the owner on 2026-12-03 (DECISIONS); showcase priorities supersede the previously proposed PR sequence, while technical dependencies and safeguards are preserved.
 
-### P0 outcomes (proposed)
+### P0 outcomes
 - Stable existing functionality.
-- A coherent, accessible discovery journey.
+- A coherent, accessible discovery journey (in the unlisted preview).
 - Intentional editorial imagery and visual identity.
-- At least one meaningful cultural-to-real-world discovery journey.
-- Desktop and mobile usability.
+- At least one meaningful cultural-to-real-world discovery journey: **the active objective**, Curiosity to Experience.
+- Desktop and mobile usability, including **real-device mobile usability verification**. Broader offline and Sync verification (PP-010) remains outstanding and is not P0.
 - A clear, repeatable showcase experience.
+- **Visitor testing** may proceed before the showcase, without the Living Constellation or further Living Cover work.
 
-### P1 candidates (proposed)
-- Visual Discovery II.
+### P1 candidates
+- Visual Discovery II: **capacity-dependent**.
 - Related-discovery thumbnails.
 - Additional verified editorial imagery.
 - Small composition and navigation refinements.
 
-### P2 (proposed; held in the [Idea Vault](IDEA_VAULT.md))
-- The Living Constellation (PR 4).
-- Further Living Cover development (PR 5).
+### P2 (deferred; held in the [Idea Vault](IDEA_VAULT.md))
+- The Living Constellation (PR 4): deferred.
+- Further Living Cover development (PR 5): deferred.
 - Expanded personalisation.
 - Creator-authorised imagery workflows.
 - Multi-user architecture.
-- Non-essential engineering initiatives.
+- Non-essential engineering initiatives, including the SPAA source and total layout-shift investigations (deferred unless material defects emerge).
 
-Approved creative direction (Creative Blueprint V2, including §18) and the technical dependencies in [ARCHITECTURE_ASSESSMENT_V2](ARCHITECTURE_ASSESSMENT_V2.md) are preserved. These priorities authorise nothing on their own.
+Approved creative direction (Creative Blueprint V2, including §18, refined by the principles recorded in DECISIONS 2026-12-03) and the technical dependencies in [ARCHITECTURE_ASSESSMENT_V2](ARCHITECTURE_ASSESSMENT_V2.md) are preserved. These priorities authorise nothing on their own.
 
 ### What exists today, by surface
 The distinction matters for the showcase, because the discovery journey is not publicly integrated.
@@ -42,18 +43,23 @@ The distinction matters for the showcase, because the discovery journey is not p
 | Surface | Where | What it is |
 |---|---|---|
 | **Public, in navigation** | Home, Discover (Discovery Engine), Plan an Outing, Pulse, Local Playground, the Weekly Drop, Digital, My Collection | The existing product pillars. The Drop now carries Visual Discovery I imagery (Madlib, issue 3). Shell atmospheres (Studio, Quiet Room, Underground) apply here. |
-| **Unlisted preview** (public to anyone with the URL, not linked, `noindex` best effort) | `#/preview/living` | The discovery experience (PR 3): ten `ready` records from `public/data/preview/living.json`, "Follow a thread" connections, photos for game centers and Nakagin. |
+| **Unlisted preview** (public to anyone with the URL, not linked, `noindex` best effort) | `#/preview/living` | The discovery experience (PR 3): ten `ready` records from `public/data/preview/living.json`, "Follow a thread" connections, photos for game centers and Nakagin. Curiosity to Experience (in review) adds one "Beyond the screen" invitation from game centers to a curated place on Local Playground; the link goes from the preview to the public Local page, never the other way. |
 | **Hidden preview** | `#/preview/make-it-yours`, `#/styleguide` | The Make It Yours prototype; the style guide. |
 | **Not published** | `public/data/discoveries.json` | Holds 0 records. Nothing has been promoted. |
 
-### Conflicts and decisions for the owner
-1. **The discovery journey is a preview, not part of the product.** "A coherent discovery journey" can be shown from the unlisted preview URL without any production change. Making it part of the public product (Home or navigation, or publishing records to `discoveries.json`) is a *promotion*. The approved sequence puts promotion after visitor testing, and each promotion step needs explicit approval. **Decision:** is the showcase journey the unlisted preview (no promotion), or is promotion in scope before December 11?
-2. **No cultural-to-real-world journey exists yet.** Discovery records link to external destinations (sites, recordings, archives); none links to a local experience, Pulse event or outing. The discovery graph has no node for those: its kinds are Drop items, thread nodes and standalone records, and the thread nodes' `event` type describes cultural events, not local listings. Blueprint §18 approves this direction for "eventually", not as a feature. Meeting this P0 outcome needs new scope: at minimum a content link from one discovery to an existing local surface, possibly a model change. **Decision:** what does "meaningful" mean for the showcase (a curated link, a shared tag, a new relation type), and is that the first brief?
-3. **Moving the Living Constellation to P2 changes the approved sequence.** The architecture assessment's critical path runs PR 3 → PR 4 (constellation) → PR 5 (cover) → visitor testing → promotion, and DECISIONS (2026-12-02) put PR 4 on hold until the visual improvements are evaluated. Making it P2 defers it past the showcase. Visitor testing (the gate before any promotion) would then happen without it, or the order would need to change. **Decision:** ratify the change, and say whether visitor testing still precedes the showcase or follows it.
-4. **That sequence was followed but never recorded as approved.** PRs 1–3 were each authorised individually; DECISIONS has no entry approving the assessment's sequence as a whole. **Decision:** record the sequence (as amended by item 3) as approved, or leave sequencing to the showcase priorities.
-5. **"Stable existing functionality" has known gaps** that are not defects in this work but could surface in a showcase: the SPAA Pulse source has returned HTTP 403 since 2026-11-18 (listings carried over and expiring); real-device mobile, offline and Sync verification (PP-010) is outstanding; total layout shift during page load reaches about 0.18 on some pages. **Decision:** which, if any, are P0 for the showcase.
-6. **Schedule.** About six working days (December 4–11) to the proposed freeze, with one active objective at a time. P0 items 1 and 2 above are the likely critical path; P1 items should be expected to slip.
-7. **Sprint 02 ("The Newsstand Effect") was never formally closed.** Its shipped work is listed below; its next step (the thin Explore hub before a navigation switch) was never authorised and is now in the Idea Vault. **Decision:** close Sprint 02 as superseded.
+### Decisions on the conflicts raised in PR #61 (ratified 2026-12-03)
+
+| Raised in PR #61 | Owner decision |
+|---|---|
+| 1. Preview or promotion | The showcase uses the unlisted preview. No public promotion. |
+| 2. No cultural-to-real-world journey | One curated journey is the next creative objective (Curiosity to Experience, now active). |
+| 3. Living Constellation at P2 changes the sequence | Living Constellation and further Living Cover work are deferred. Visitor testing may proceed without them, before the showcase. |
+| 4. The sequence was never recorded as approved | Showcase priorities supersede the previously proposed PR sequence; technical dependencies and safeguards are preserved. |
+| 5. Known gaps | Real-device mobile usability verification is P0. Broader offline and Sync verification remains outstanding. The SPAA source and total layout-shift investigations are deferred unless material defects emerge. |
+| 6. Schedule | December 11 freeze and December 18 internal showcase stand. Visual Discovery II is capacity-dependent. |
+| 7. Sprint 02 | Closed as superseded; unfinished ideas are preserved in the Idea Vault. |
+
+Existing GitHub issues remain authoritative for their backlog items; there is no duplicate tracking system.
 
 ## Completed (verified)
 
@@ -61,7 +67,7 @@ The distinction matters for the showcase, because the discovery journey is not p
 |---|---|---|
 | **Sprint 01: Make discovery dependable** (closed 2026-11-17) | PP-001 sessions (#14), PP-002 pricing (#16), PP-008 Sync safeguards (#18), PP-003 proximity (#21), PP-004 outing budget and timing (#22), close-out smoke check (#20); research and editorial deliverables for PP-005 (#13, #15) and PP-009 (#19, #23) | Production verified at `68186d8` |
 | **Screenshot review** | Verification harness (#25), safe screenshot publisher (#26) | Live since `c0f07b0` |
-| **Sprint 02: The Newsstand Effect** (shipped work) | PR 0a reproducible builds, PP-011 (#27); PR 1 tokens and typography (#28); PR 2 graphic primitives and style guide (#29) | `b8b39bc` |
+| **Sprint 02: The Newsstand Effect** (closed as superseded, 2026-12-03) | PR 0a reproducible builds, PP-011 (#27); PR 1 tokens and typography (#28); PR 2 graphic primitives and style guide (#29) | `b8b39bc` |
 | **M1 security and reproducibility** (closed) | #31, #32 | `483ae64` |
 | **M2 test harness** (closed) | M2-1 to M2-7 and the personal-data URL fix (#34–#41) | `4c6d9be` |
 | **Reliability closeout R1–R4** (complete) | #42–#45 | `49136fa` |
