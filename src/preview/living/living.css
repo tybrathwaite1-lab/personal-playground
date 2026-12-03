@@ -428,8 +428,12 @@ a.living-index-entry {
   transform: translate(3px, -50%);
 }
 @media (prefers-reduced-motion: reduce) {
-  .living-index-go {
+  /* The arrow stays put: no horizontal nudge, still vertically centred. */
+  .living-index-go,
+  .living-index a.living-index-entry:hover .living-index-go,
+  .living-index a.living-index-entry:focus-visible .living-index-go {
     transition: none;
+    transform: translateY(-50%);
   }
 }
 .living-index a.living-index-entry:hover .living-index-subject {

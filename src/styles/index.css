@@ -113,9 +113,13 @@
   .group:focus-visible .wander-cue {
     transform: translateX(3px);
   }
+  /* Reduced motion: the cue stays where it is (no nudge, not just no animation of it). */
   @media (prefers-reduced-motion: reduce) {
-    .wander-cue {
+    .wander-cue,
+    .group:hover .wander-cue,
+    .group:focus-visible .wander-cue {
       transition: none;
+      transform: none;
     }
   }
   .input {

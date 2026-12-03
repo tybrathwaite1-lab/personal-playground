@@ -32,6 +32,8 @@
   - new: `browser-tests/art-of-wandering.test.ts` and `tests/atmosphere-night.test.ts`;
   - updated: the After hours expectations, the shell hook list (`here`), and the legacy-colour baseline (lowered to 461).
 
+**Review revision 1 (ChatGPT, 2026-12-03):** under `prefers-reduced-motion: reduce`, the resting cues now stay stationary on hover and focus, not just un-animated: `.wander-cue` gets no transform, and the Living index arrow keeps only its vertical centring. Normal motion is unchanged. A new browser test checks position and transform at rest, on hover and on keyboard focus (cover line, direction card, vibe, Living index, the Living arrow's centring), and checks that normal motion still nudges. Against the previous CSS it fails.
+
 **Shared-style effects outside the representative surfaces** (intended):
 - tags drawn unboxed on Discover/Plan cards, Local, Pulse, Digital, Rediscover and the Adventure panel;
 - place status icons on Local;

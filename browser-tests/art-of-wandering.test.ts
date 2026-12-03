@@ -152,3 +152,67 @@ test('desktop: the top-bar section label is not shown (the main navigation marks
   assert.equal(await visible(here), false);
   assert.equal(await page.locator('nav[data-shell="nav"] a[aria-current="page"]').getAttribute('href'), '#/local');
 }));
+
+/** Where a cue is drawn and how it is transformed, read together. */
+const where = (cue: Locator) => cue.evaluate((e) => ({ x: Math.round(e.getBoundingClientRect().left * 10) / 10, y: Math.round(e.getBoundingClientRect().top * 10) / 10, transform: getComputedStyle(e).transform }));
+
+test('reduced motion: resting cues stay visible and stationary on hover and keyboard focus; normal motion still nudges them', scenario({}, async ({ page, open }) => {
+  // Every scenario runs with prefers-reduced-motion: reduce (the harness default).
+  assert.equal(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true);
+  await open('');
+  const line = page.locator('[data-home-area="cover"] a.cover-line[href="#/drop"]');
+  await line.waitFor();
+  const path = page.locator('nav[aria-label="Discovery paths"] a').first();
+  const vibe = page.locator('[data-home-area="go-wander"] ol > li button[aria-pressed]').first();
+  for (const [name, host] of [['cover line', line], ['direction card', path], ['vibe', vibe]] as const) {
+    const cue = host.locator('.wander-cue');
+    await host.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    const rest = await where(cue);
+    assert.ok(await visible(cue), `${name}: visible at rest`);
+    await host.hover();
+    assert.deepEqual(await where(cue), rest, `${name}: stationary on hover`);
+    await page.mouse.move(0, 0);
+    await host.focus();
+    assert.equal(await host.evaluate((e) => e.matches(':focus-visible')), true, `${name}: keyboard-style focus`);
+    assert.deepEqual(await where(cue), rest, `${name}: stationary on focus`);
+    await host.blur();
+  }
+
+  await open('preview/living?d=jazz-kissa');
+  await page.waitForFunction(() => document.querySelector('main')?.getAttribute('data-living-view') === 'found');
+  const entry = page.locator('.living-index a.living-index-entry').first();
+  const arrow = entry.locator('.living-index-go');
+  await entry.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  const rest = await where(arrow);
+  assert.ok(await visible(arrow));
+  // Still vertically centred in its entry.
+  const [eb, ab] = await Promise.all([entry.boundingBox(), arrow.boundingBox()]);
+  assert.ok(eb && ab && Math.abs(ab.y + ab.height / 2 - (eb.y + eb.height / 2)) <= 2, `centred: ${JSON.stringify({ eb, ab })}`);
+  await entry.hover();
+  assert.deepEqual(await where(arrow), rest, 'Living arrow: stationary on hover');
+  await page.mouse.move(0, 0);
+  await entry.focus();
+  assert.equal(await entry.evaluate((e) => e.matches(':focus-visible')), true);
+  assert.deepEqual(await where(arrow), rest, 'Living arrow: stationary on focus');
+
+  // Normal motion keeps the nudge (and the Living arrow keeps its vertical centring while it moves).
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await entry.blur();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(250);
+  const restNormal = await where(arrow);
+  await entry.hover();
+  await page.waitForTimeout(250);
+  const moved = await where(arrow);
+  assert.ok(moved.x > restNormal.x + 2 && Math.abs(moved.y - restNormal.y) < 0.5, `normal motion nudges right only: ${JSON.stringify({ restNormal, moved })}`);
+  await open('');
+  await line.waitFor();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(250);
+  const lineRest = await where(line.locator('.wander-cue'));
+  await line.hover();
+  await page.waitForTimeout(250);
+  assert.ok((await where(line.locator('.wander-cue'))).x > lineRest.x + 2, 'normal motion: the cover-line arrow nudges');
+}));
