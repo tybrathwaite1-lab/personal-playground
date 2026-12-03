@@ -330,3 +330,43 @@ The Playground has a recognisable editorial perspective without restricting itse
 
 Creator-authorised imagery is a promising future policy, not authorised now. The Living Constellation is on hold until the visual improvements are evaluated. Related-discovery thumbnails and a thumbnail variant belong to Visual Discovery II.
 
+
+## 2026-12-03 — Workshop V: operating agreement, Idea Vault and proposed showcase scope
+
+**Outcome of Visual Discovery I.** PR #59 was merged as `9ea3a00` and PR #60 (a test-only fix for a flaky late-image test) as `e3e8c23`, each by owner authorisation after independent review. The omission of Chigusa is approved: jazz kissa stays type-only. `main` at `e3e8c23` is the verified baseline (STATUS).
+
+**Operating agreement adopted** (full text in [PROTOCOL](PROTOCOL.md)):
+- **Roles:**
+  - the owner holds vision, taste, priorities, final approval and merge authorisation;
+  - ChatGPT holds scope management, delivery coordination, creative direction, implementation briefs and independent review;
+  - Claude holds engineering execution, regression testing, evidence and documentation maintenance.
+- **One active implementation objective at a time.** Every assignment states an objective, scope, exclusions, acceptance criteria and verification requirements.
+- **Ideas and scope:** new ideas go to the [Idea Vault](IDEA_VAULT.md) by default, and new scope needs explicit owner approval.
+- **Review findings** are classified as blocking, recommended or deferred. Optional improvements don't block otherwise acceptable work.
+- **Safeguards and interruptions:** security, data-integrity, accessibility and functional safeguards are unchanged. Critical defects may interrupt planned work, with justification and owner notification.
+- **Spending and merges:** no additional tooling expenditure without approval; no direct writes to main and no unauthorised merges.
+- **Handoffs** are copyable Markdown in the conversation. Downloadable files are only for evidence that can't otherwise be communicated or accessed.
+- **Sources of truth:**
+  - PROTOCOL: rules;
+  - ROADMAP: priorities;
+  - STATUS: current baseline;
+  - HANDOFF: latest checkpoint;
+  - DECISIONS: approved decisions;
+  - IDEA_VAULT: deferred ideas, not authorisation.
+
+  No duplicate tracking systems.
+
+**Recorded as proposed, pending owner ratification** (ROADMAP):
+- December 18 is an internal showcase checkpoint, not a public launch; proposed feature freeze December 11.
+- The P0 outcomes, P1 candidates and P2 items listed in ROADMAP. These priorities authorise nothing; approved creative direction and technical dependencies are preserved.
+
+**Raised for the owner** (ROADMAP, "Conflicts and decisions for the owner"):
+1. whether the showcase discovery journey is the unlisted preview or includes promotion;
+2. what the cultural-to-real-world journey requires, since none exists yet;
+3. moving the Living Constellation to P2, which changes the assessed sequence and the place of visitor testing;
+4. recording that sequence as approved;
+5. which known gaps (SPAA 403, PP-010, page-load layout shift) are showcase P0;
+6. schedule;
+7. closing Sprint 02 as superseded.
+
+**Interpretation for review:** "avoid duplicate tracking systems" is applied as follows. The existing PP GitHub issues remain the record for those backlog items; new work is tracked in the collaboration files, not in new issues, unless the owner asks.

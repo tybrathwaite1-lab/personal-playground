@@ -1,6 +1,44 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-02 (Visual Discovery I: authentic imagery)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-03 (Workshop V: operating agreement and showcase scope)
+
+**Closeout of the previous checkpoint:**
+- **PR #59 (Visual Discovery I):** merged by owner authorisation as `9ea3a00`, pinned to the reviewed head `9f21b3b`; the trees are identical.
+  - Deploy and smoke passed; production showed the images, captions and credit links correctly.
+  - Main's Visual check then failed: a late-image browser test deadlocked when the eagerly loaded photo it was holding blocked the page's `load` event.
+- **PR #60 (test-only fix):** merged as `e3e8c23`, pinned to the reviewed head `3757090`; the trees are identical.
+  - The fix starts navigation without awaiting it until the held photo is released, and the photo is always released in `finally`.
+  - Local evidence: a deterministic reproduction, 160 repeated executions, plus sensitivity and cleanup controls.
+- **Post-merge on `e3e8c23`, all green:**
+  - Visual check 46984435659;
+  - Deploy and smoke 46984435573;
+  - strict style guide 46984435674;
+  - Publish visual results 46985117813 (report names `e3e8c23`);
+  - Verify action pins 46985619680.
+- **The 390 px production smoke deferred from #59 is complete.** It was run in a same-origin 390 px iframe, not by resizing the browser window; no discrepancies.
+
+**This PR (documentation only):**
+- [PROTOCOL](PROTOCOL.md): the operating agreement (roles, delivery rules, working loop, handoffs, sources of truth), with the guardrails and definition of done preserved.
+- [ROADMAP](ROADMAP.md):
+  - reconciled with verified work;
+  - the proposed December 18 showcase scope (P0/P1/P2, freeze December 11);
+  - a surface map (public, unlisted preview, hidden, unpublished);
+  - seven conflicts and decisions for the owner.
+- [STATUS](STATUS.md): the current verified baseline, no active objective, the next decision gate, blockers and schedule confidence. The earlier content is preserved under "Historical record"; its headings are demoted and its "current" labels are reworded so they don't compete with the current section.
+- [IDEA_VAULT](IDEA_VAULT.md) (new): every deferred idea found in the existing records, with its origin and what it would need.
+- [DECISIONS](DECISIONS.md): the 2026-12-03 entry.
+
+**Not changed:** application code, content, dependencies, workflows, configuration, and the earlier HANDOFF and DECISIONS entries.
+
+**Next decision gate:**
+- The owner ratifies or amends the showcase scope and answers the ROADMAP conflicts, especially:
+  - promotion versus the unlisted preview;
+  - what the cultural-to-real-world journey needs;
+  - the Living Constellation's place in the sequence.
+- ChatGPT then issues the first brief.
+- No implementation objective is active until then.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-02 (Visual Discovery I: authentic imagery)
 
 **Checkpoint:**
 - PR #58 (PR 3) merged as `2936d98` and verified after merge: tree equal to the reviewed head `31480c6`, deploy and smoke passed, style guide 0 findings, published screenshots 49/49 identical.
