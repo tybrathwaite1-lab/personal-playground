@@ -1,0 +1,62 @@
+# Idea Vault
+
+Deferred ideas, kept so they aren't lost. **Nothing here is committed work or implementation authorisation.** An idea moves out only when the owner approves it as scope and it gets a brief ([PROTOCOL](PROTOCOL.md), delivery rules 2–4); it then appears in [ROADMAP](ROADMAP.md) and leaves this file (a line under "Moved out" records where it went).
+
+New ideas from any collaborator, including ones raised during implementation or review, are added here by default: a short name, where it came from, and what it would need. Showcase priorities (ROADMAP) are noted where proposed.
+
+Seeded 2026-12-03 from DECISIONS, HANDOFF, ROADMAP, STATUS and the architecture assessment, as of `main` at `e3e8c23`.
+
+## Discovery experience
+
+| Idea | Origin | What it would need | Showcase |
+|---|---|---|---|
+| **Living Constellation** (PR 4): visual association map around a discovery | Blueprint V2; [assessment](ARCHITECTURE_ASSESSMENT_V2.md) PR 4; on hold (DECISIONS 2026-12-02) | Decisions D-G (limits, visited marking) and D-K (`sessionStorage` trail) | P2 (proposed) |
+| **Living Cover** (PR 5): the cover as a composition of discoveries | [Living Cover Spec v1](LIVING_COVER_SPEC_V1.md); assessment PR 5 | Decision D-H (`CoverIssue` model, cadence, ownership) | P2 (proposed) |
+| **Collection and My Finds** (PR 6), including "Keep this" | Assessment PR 6; DECISIONS 2026-11-25 (not built in PR 3) | Decision D-I (naming, relabelling "Discoveries") | — |
+| **"Look closer"** (a deeper observation per discovery) | DECISIONS 2026-11-25 | A content field and authored copy; no record has one | — |
+| **Cultural-to-real-world connections**: a discovery leading to a local experience, and back | Blueprint V2 §18 ("eventually") | A relation from discoveries to local surfaces (Pulse, Local Playground, outings); possibly a new node kind | Linked to P0 (proposed); see ROADMAP conflict 2 |
+| **Promotion** of the discovery experience: Home lead, navigation, publishing to `discoveries.json` | Assessment §3; D-J (pillar arrangement) | Visitor testing first; explicit approval for each step | — |
+| **Independent visitor testing** of the preview | Assessment §3 | Testers, a script, and the preview URL | — |
+| `sessionStorage` trail continuity across reloads | Assessment (off the critical path); D-K | — | — |
+| Entry-size report for discovery content | Assessment (off the critical path) | — | — |
+
+## Visual identity and imagery
+
+| Idea | Origin | What it would need | Showcase |
+|---|---|---|---|
+| **Visual Discovery II**: related-discovery thumbnails, a small thumbnail variant, broader layout changes | DECISIONS 2026-12-02 | A brief; thumbnails depend on subject imagery existing for related records | P1 (proposed) |
+| **Additional subject imagery**, after scouting and rights review | DECISIONS 2026-12-02 | Per-image Commons re-verification, as in [VISUAL_DISCOVERY_I](VISUAL_DISCOVERY_I.md) | P1 (proposed) |
+| A mural-free crop of Chigusa, or another jazz kissa candidate | PR #59 (omission approved; jazz kissa stays type-only) | Rights review of the crop or candidate | — |
+| Nakagin's 2500 px original instead of the 927 px crop | PR #59 | Rights review of the original | — |
+| Edgerton's *Milk Drop Coronet*; the 1963 Edgerton portrait | Deferred in DECISIONS 2026-12-02 | *Milk Drop Coronet* is public domain in the US only; a policy decision | — |
+| Strandbeest photographs | Deferred in DECISIONS 2026-12-02 | The sculptures are Theo Jansen's copyrighted work; permission | — |
+| Other Mikado or Nakagin photographs | Deferred in DECISIONS 2026-12-02 | Review | — |
+| **Creator-authorised imagery workflow** | DECISIONS 2026-12-02 ("promising future policy") | A permission policy, records and outreach; outreach and spending need approval | P2 (proposed) |
+| A tighter WebP quality setting for large phone images (Mikado's 600 px file is 84 KB) | PR #59 | Measurement | — |
+| Investigate total layout shift during page load (up to about 0.18; not caused by images) | PR #59 evidence | A read-only investigation first | — |
+| A real run of the hardened image-scout workflow | STATUS (M1) | Owner authorisation; `image-scout-results` is preserved at `71efe69` | — |
+
+## Personalisation, shell and navigation
+
+| Idea | Origin | What it would need | Showcase |
+|---|---|---|---|
+| **Slice 03 Phases 3.4–3.6**: homepage compositions, controls, interest-guided discovery | DECISIONS 2026-11-24 (on hold since then) | Re-scoping against the discovery sequence | — |
+| **Expanded personalisation** | Blueprint V2; Slice 02/03 direction | Scope; Sync and privacy review | P2 (proposed) |
+| **Multi-user architecture** (Playgrounds with their own personalities) | Blueprint V2 §18 (ownership and curation) | Architecture assessment; backend implications | P2 (proposed) |
+| The thin Explore hub, before any navigation switch | DECISIONS 2026-11-17/18 (Sprint 02) | A brief | — |
+| Browser-based PR previews | DECISIONS 2026-11-18 (approved in principle, deferred) | Hosting approach without new spending | — |
+
+## Reliability and data (non-essential engineering)
+
+These are recorded here so they aren't lost; confirmed security or data-integrity defects are never deferred here (PROTOCOL rule 7).
+
+| Idea | Origin | Notes |
+|---|---|---|
+| Contact the St. Petersburg Arts Alliance about the HTTP 403 | STATUS (since 2026-11-18) | Access restrictions are not circumvented. |
+| A pending valid backup stays offered after a malformed file is chosen (low-priority UX ambiguity) | M2-6 | — |
+| Sprint 01 follow-ups: cited venue coordinates, excluding non-event listings, tombstone expiry, planner refinements, branch cleanup | HANDOFF (Sprint 01) | — |
+| The React Sync hook's stale-state guard has code review only | STATUS | Covered by PP-010 real-device work. |
+
+## Moved out
+
+None yet.

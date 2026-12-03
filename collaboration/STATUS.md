@@ -1,6 +1,66 @@
-# Status — 2026-11-24 (creative exploration sprint closed; Creative Blueprint V2 approved; implementation planning beginning, Phase 3.4 on hold)
+# Status
 
-**Current verified baseline:** `main` at `cb09027` (PR #53, creative direction v1 docs, merged 2026-11-24; its tree is identical to the reviewed head `95cde85`). Deploy and smoke (`--expect-commit cb09027`, runs 45465483258 and scheduled 45483038065), Visual check (45465483391), strict style guide (45465483285, 0 findings) and visual publication (45466185208) all passed; the published default screenshots are 49/49 identical to Phase 3.3's reviewed head. Phase 3.3 production was verified at `8f3c41e`. The baseline before that was `49136fa` (R4, 2026-11-23: 27/27 browser, 320/320 unit and integration tests). Commits and test counts further down are historical baselines unless marked current.
+**As of 2026-12-03.** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
+
+## Current verified baseline
+
+- **`main` at `e3e8c231b5bc7d36f66fe6f569bbace668d6190e`** (PR #60), independently verified after merge. Its tree is identical to the reviewed head `3757090`.
+- **Post-merge workflows on `e3e8c23`, all passing:**
+  - Deploy to GitHub Pages, run 46984435573: build, deploy, and smoke with `--expect-commit` ("deployed commit e3e8c23 … ✓ deployed commit matches").
+  - Visual check, run 46984435659 (116/116 browser tests).
+  - Strict style guide, run 46984435674 (0 findings).
+  - Publish visual results, run 46985117813: published to `visual-results/main-0d6e4079e367`; the report names commit `e3e8c23`.
+  - Verify action pins, run 46985619680 (manual dispatch; PR #60 changed no workflow files).
+- **Tests:** 430 unit and integration tests; 116 browser tests.
+- **Production smoke (2026-12-02, after clearing the service worker and caches), at desktop width and at 390 px:**
+  - Visual Discovery I images, captions and credit links are correct: Madlib in Drop issue 3, game centers, Nakagin.
+  - Jazz kissa and Onyeabor are type-only.
+  - The public routes render with no overflow or script errors.
+  - Limitation: 390 px was checked in a same-origin 390 px iframe, not by resizing the browser window.
+- **Pulse at deploy:** 113 events from 6 of 7 sources. The SPAA source has returned HTTP 403 since 2026-11-18; its listings are carried over and expiring.
+
+## Recently completed
+
+- **PR #59, Visual Discovery I (authentic imagery):** merged as `9ea3a00`. Subject and contextual image kinds; Madlib (Drop), Game Center Mikado (game centers) and Nakagin (historical) photos. Chigusa was omitted after rights review (approved; jazz kissa stays type-only). Record: [VISUAL_DISCOVERY_I](VISUAL_DISCOVERY_I.md).
+- **PR #60, late-image test fix:** merged as `e3e8c23`. Fixed a flaky late-image browser test that turned main's Visual check red after #59; test-only.
+
+## Active implementation objective
+
+**None.**
+
+## Next decision gate
+
+The owner ratifies (or amends) the proposed December 18 showcase scope and resolves the conflicts listed in [ROADMAP](ROADMAP.md#conflicts-and-decisions-for-the-owner). ChatGPT then issues the first brief.
+
+## Blockers
+
+None for engineering. The showcase plan depends on the owner decisions above.
+
+## Schedule confidence (December 18 internal showcase, proposed freeze December 11)
+
+**Moderate, not yet committed.**
+- P0 items that can be shown today:
+  - stable public functionality;
+  - the unlisted discovery preview;
+  - Visual Discovery I imagery;
+  - desktop and 390 px behaviour.
+- The cultural-to-real-world journey doesn't exist yet and needs new scope (ROADMAP conflict 2); it is the main schedule risk.
+- Real-device mobile, offline and Sync verification (PP-010) is outstanding.
+
+## Open backlog
+
+Open issues: PP-005 #6, PP-006 #7, PP-007 #8, PP-009 #10, PP-010 #11. PP-011 #12 is closed (done in #27). Deferred ideas are in the [Idea Vault](IDEA_VAULT.md).
+
+---
+
+## Historical record (preserved; not current)
+
+Written 2026-11-24 to 2026-12-02. Statements in this section ("in progress", "in review", "current", "next") describe the project at the time they were written. Where they conflict with the current section above, the current section is right: for example, Sprint 02's next step, Phase 3.4 and Visual Discovery I's review status have all moved on since.
+
+### Status heading as of 2026-11-24
+Creative exploration sprint closed; Creative Blueprint V2 approved; implementation planning beginning, Phase 3.4 on hold.
+
+**Verified baseline then (2026-11-24):** `main` at `cb09027` (PR #53, creative direction v1 docs, merged 2026-11-24; its tree is identical to the reviewed head `95cde85`). Deploy and smoke (`--expect-commit cb09027`, runs 45465483258 and scheduled 45483038065), Visual check (45465483391), strict style guide (45465483285, 0 findings) and visual publication (45466185208) all passed; the published default screenshots are 49/49 identical to Phase 3.3's reviewed head. Phase 3.3 production was verified at `8f3c41e`. The baseline before that was `49136fa` (R4, 2026-11-23: 27/27 browser, 320/320 unit and integration tests). Commits and test counts further down are historical baselines unless marked current.
 
 **Sprint 02, "The Newsstand Effect", is in progress** (authorized by the owner on 2026-11-18). Sprint 01 "Make discovery dependable" is complete; production was verified at `68186d8`.
 
@@ -38,7 +98,7 @@
 - **Implementation planning is beginning.** A read-only [architecture assessment](ARCHITECTURE_ASSESSMENT_V2.md) proposes a revised engineering sequence for review. **Phase 3.4 and all later feature work are on hold** until that sequence is approved. Earlier sequencing notes still stand: the thin Explore hub comes before the navigation switch, and browser-based PR previews are approved in principle and deferred (see DECISIONS).
 - The Issue 09 creative package stays in draft until its integration phase. The current homepage stays until the Newsstand preview is approved.
 
-## Sprint 01 — engineering (Claude): all merged
+### Sprint 01 — engineering (Claude): all merged
 | ID | Issue | Outcome | PR · merge |
 |---|---|---|---|
 | PP-001 Preserve distinct event sessions | #2 closed | Sessions and venues kept apart; deterministic, order-independent dedupe | [#14](https://github.com/tybrathwaite1-lab/personal-playground/pull/14) · `0bba619` |
@@ -49,10 +109,10 @@
 | PP-003 Venue proximity | #4 closed | Publisher venue coordinates when plausible, precision per stop, straight-line labels, no unverified "easy walk" | [#21](https://github.com/tybrathwaite1-lab/personal-playground/pull/21) · `7265213` |
 | PP-004 Outing budget and timing | #5 closed | Combined budget, no overlaps, plan clock (overnight, same-day), drop-in vs fixed, scope disclosure, warnings vs neutral info | [#22](https://github.com/tybrathwaite1-lab/personal-playground/pull/22) · `68186d8` |
 
-**Automated tests:** 24 at Sprint 01 start (`28607a2`) → **142** at Sprint 01 close (`68186d8`) → 230 at the M1 baseline (`483ae64`). **Current on main (`49136fa`): 320 unit and integration tests plus 27 browser scenarios, all passing.** Every Sprint 01 safeguard was mutation-checked: removing it makes at least one test fail.
+**Automated tests:** 24 at Sprint 01 start (`28607a2`) → **142** at Sprint 01 close (`68186d8`) → 230 at the M1 baseline (`483ae64`). **On main at the time (`49136fa`): 320 unit and integration tests plus 27 browser scenarios, all passing.** Every Sprint 01 safeguard was mutation-checked: removing it makes at least one test fail.
 
-## Production (verified)
-**Current:** deploy of main `49136fa` (PR #45, run 45252119246): build ✅ (320/320), deploy ✅, smoke ✅ (`--expect-commit 49136fa`). Visual check 45252119205 (27/27 browser scenarios), style guide 45252119318 (0 findings) and publish 45253042152 all passed. Pulse 121 events from 6/7 sources (SPAA HTTP 403, 18 carried over). Branch protection now also requires `Visual and browser tests` alongside `check`.
+### Production (verified, historical)
+**At the time (2026-11-23):** deploy of main `49136fa` (PR #45, run 45252119246): build ✅ (320/320), deploy ✅, smoke ✅ (`--expect-commit 49136fa`). Visual check 45252119205 (27/27 browser scenarios), style guide 45252119318 (0 findings) and publish 45253042152 all passed. Pulse 121 events from 6/7 sources (SPAA HTTP 403, 18 carried over). Branch protection now also requires `Visual and browser tests` alongside `check`.
 
 Historical, M1 baseline: deploy of main `483ae64` (PR #32, run 44438959858): build ✅ (230/230), deploy ✅, smoke ✅ (`--expect-commit 483ae64`; bundle `index-BCRZKX9R.js`, unchanged since PR #29). Pulse 6/7 sources (SPAA 403, carried over).
 
@@ -70,15 +130,15 @@ Deploy of main `68186d8` ([run 44210815361](https://github.com/tybrathwaite1-lab
 - **`version.json` reports commit `68186d8`**, built 00:49:22Z. The smoke job's `--expect-commit` check passed.
 - **Merged code = approved code:** `git diff 956dd4f 68186d8` is empty, so the merge commit's tree is identical to the head ChatGPT approved. The live bundle `index-CH5MV--X.js` is the same file CI built from `956dd4f` (run 44205215205).
 
-## Research and editorial (ChatGPT)
+### Research and editorial (ChatGPT)
 - **PP-005** (#6, open): source inventory (#13) and feed diligence (#15) merged. Zero new feeds cleared; publisher permission and raw-feed tests are pending.
 - **PP-009** (#10, open): editorial review (#19) and correction pass (#23) merged. Not an exhaustive certification; remaining checks are listed in `research/PP-009-corrections.md`.
 - **Reviews:** independent reviews of #14, #16, #17, #18, #20, #21 and #22 all approved.
 
-## Open backlog
+### Open backlog (as of 2026-11-24)
 Open issues: PP-005 #6, PP-006 #7, PP-007 #8, PP-009 #10, PP-010 #11, PP-011 #12. Follow-ups surfaced during Sprint 01 are in HANDOFF.md. **None are prioritized yet; that is the Sprint 02 planning conversation.**
 
-## Outstanding verification
+### Outstanding verification (as of 2026-11-24)
 - PR 2 style guide: manual Safari (macOS and iOS, real device), zoom and reduced-motion acceptance **done** (owner, 2026-11-18).
 - Real-device mobile/offline behavior, real-device sync, and visual review of the new planner and Pulse copy (PP-010).
 - Reproducible-build lockfile (PP-011): done (#27). Follow-ups (Node metadata, authenticated action SHAs) were done in M1 (#31).
