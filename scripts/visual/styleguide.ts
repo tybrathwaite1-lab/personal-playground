@@ -752,6 +752,8 @@ async function livingChecks(browser: Browser, origin: string, blocked: Set<strin
  * image at all), and records loading and sizes, total layout shift and figure shift (see
  * CLS_SHIM), axe, overflow and errors. Expectation mismatches, axe violations, overflow, page
  * errors and figure shift above 0.01 are findings.
+ * Curiosity to Experience: the discovery states also check the "Beyond the screen" invitation
+ * (VD_BEYOND: game centers → Lowry Parcade, the others none) and screenshot it in context.
  * The processed WebP weights of the integrated images are read from dist.
  */
 const VD_TIME = '2026-11-28T15:00:00-05:00';
@@ -791,6 +793,27 @@ const VD_EXPECT: Record<string, { image: string; caption: string } | null> = {
   'jazz-kissa': null,
   'onyeabor-type-only': null,
 };
+/**
+ * Curiosity to Experience: which discovery shows a "Beyond the screen" invitation, and to which
+ * curated place. Only game centers has one; the other discovery states must show none. (The
+ * Drop state is not a discovery page and isn't checked.) A missing, misdirected or unexpected
+ * invitation is a finding.
+ */
+const VD_BEYOND: Record<string, string | null> = { 'game-centers': 'pl-lowry-parcade', nakagin: null, 'jazz-kissa': null, 'onyeabor-type-only': null };
+interface VdBeyond {
+  place: string | null;
+  href: string | null;
+}
+function vdBeyondProblems(base: string, beyond: VdBeyond | null): string[] {
+  if (!(base in VD_BEYOND)) return [];
+  const want = VD_BEYOND[base];
+  if (want === null) return beyond ? [`expected no "Beyond the screen" invitation, but shows one to ${beyond.place}`] : [];
+  if (!beyond) return [`expected a "Beyond the screen" invitation to ${want}, found none`];
+  const p: string[] = [];
+  if (beyond.place !== want) p.push(`invitation to ${beyond.place}, expected ${want}`);
+  if (beyond.href !== `#/local?place=${want}`) p.push(`invitation link ${beyond.href}, expected #/local?place=${want}`);
+  return p;
+}
 function vdExpectationProblems(base: string, images: VdImage[]): string[] {
   if (!(base in VD_EXPECT)) return [`no expectation recorded for state "${base}"`];
   const want = VD_EXPECT[base];
@@ -819,6 +842,8 @@ interface VdResult {
   cls: number;
   figureShift: number;
   problems: string[];
+  /** The "Beyond the screen" invitation on a discovery state (undefined for the Drop state). */
+  beyond?: VdBeyond | null;
   overflowPx: number;
   offenders: string[];
   pageErrors: string[];
@@ -869,7 +894,13 @@ async function visualDiscoveryChecks(browser: Browser, origin: string, blocked: 
         const w = window as unknown as { __cls?: number; __clsFigure?: number };
         return { cls: Math.round((w.__cls ?? 0) * 1000) / 1000, figureShift: Math.round((w.__clsFigure ?? 0) * 1000) / 1000 };
       });
-      const problems = vdExpectationProblems(st.base, images);
+      const beyond: VdBeyond | null | undefined = st.target
+        ? undefined
+        : await page.evaluate(() => {
+            const s = document.querySelector('section.living-beyond');
+            return s ? { place: s.getAttribute('data-local'), href: s.querySelector('a.living-beyond-link')?.getAttribute('href') ?? null } : null;
+          });
+      const problems = [...vdExpectationProblems(st.base, images), ...(beyond === undefined ? [] : vdBeyondProblems(st.base, beyond))];
       const axe = (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.map((v) => ({
         id: v.id,
         impact: v.impact ?? null,
@@ -883,7 +914,17 @@ async function visualDiscoveryChecks(browser: Browser, origin: string, blocked: 
         files.push(`visual-discovery/${st.name}-${width}.jpg`);
         await page.screenshot({ path: join(OUT, files[1]), type: 'jpeg', quality: 72, fullPage: true });
       }
-      out.push({ state: st.name, width, images, cls, figureShift, problems, overflowPx, offenders, pageErrors: errors, axe, files });
+      if (beyond) {
+        // The invitation in context: scrolled so it sits near the top of the viewport.
+        await page.evaluate(() => {
+          const s = document.querySelector('section.living-beyond');
+          if (s) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 120);
+        });
+        await page.waitForTimeout(150);
+        files.push(`visual-discovery/${st.name}-${width}-beyond.jpg`);
+        await page.screenshot({ path: join(OUT, files[files.length - 1]), type: 'jpeg', quality: 80 });
+      }
+      out.push({ state: st.name, width, images, cls, figureShift, problems, beyond, overflowPx, offenders, pageErrors: errors, axe, files });
       await ctx.close();
     }
   return out;
@@ -1069,13 +1110,13 @@ function markdown(r: Awaited<ReturnType<typeof run>>) {
     );
   L.push('');
   L.push('## Visual Discovery I: authentic imagery', '');
-  L.push(`States are captured with the clock at ${VD_TIME}, when Drop issue 3 (with Madlib) is current. Each state has an explicit expectation: the named photo, loaded, with its exact caption, or (for type-only states) no image at all. Any mismatch is a finding. CLS is the page's total layout shift during load, from any cause (fonts, data, images); it is reported for comparison with the before run and is not a finding. "Figure shift" is the part of that total from shifts in which a moved element is an image, a figure or inside a figure; it shows which elements moved, not what caused the move. Figure shift above 0.01 counts as a finding. That a photo loading does not move the content around it is tested separately, with a held image response, in browser-tests/visual-discovery.test.ts.`, '');
+  L.push(`States are captured with the clock at ${VD_TIME}, when Drop issue 3 (with Madlib) is current. Each state has an explicit expectation: the named photo, loaded, with its exact caption, or (for type-only states) no image at all. Any mismatch is a finding. CLS is the page's total layout shift during load, from any cause (fonts, data, images); it is reported for comparison with the before run and is not a finding. "Figure shift" is the part of that total from shifts in which a moved element is an image, a figure or inside a figure; it shows which elements moved, not what caused the move. Figure shift above 0.01 counts as a finding. That a photo loading does not move the content around it is tested separately, with a held image response, in browser-tests/visual-discovery.test.ts. Curiosity to Experience: each discovery state also has an explicit "Beyond the screen" expectation (game centers invites to \`pl-lowry-parcade\` via \`#/local?place=pl-lowry-parcade\`; the others show no invitation); a missing, misdirected or unexpected invitation is a finding, and where one is shown, a \`-beyond.jpg\` screenshot shows it in context.`, '');
   L.push('Processed image weights (dist/images/editorial):', '');
   for (const w of r.vdWeights) L.push(`- \`${w.file}\`: ${w.bytes === null ? 'not present' : `${w.bytes.toLocaleString('en-US')} bytes (${(w.bytes / 1024).toFixed(1)} KB)`}`);
   L.push('');
   for (const x of r.visualDiscovery)
     L.push(
-      `- ${!x.problems.length && !x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length && x.figureShift <= 0.01 ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.problems.length ? `EXPECTATION FAILED: ${x.problems.join('; ')}; ` : 'as expected; '}${x.images.length ? x.images.map((i) => `\`${i.file}\` (${i.complete ? 'loaded' : 'NOT LOADED'}, loading=${i.loading ?? 'auto'}, natural ${i.natural}, shown ${i.rendered}${i.caption ? `, caption "${i.caption}"` : ''})`).join('; ') : 'no images'}; CLS ${x.cls} (figure shift ${x.figureShift}); axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
+      `- ${!x.problems.length && !x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length && x.figureShift <= 0.01 ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.problems.length ? `EXPECTATION FAILED: ${x.problems.join('; ')}; ` : 'as expected; '}${x.beyond === undefined ? '' : x.beyond ? `"Beyond the screen" → ${x.beyond.place} (${x.beyond.href}); ` : 'no "Beyond the screen" invitation; '}${x.images.length ? x.images.map((i) => `\`${i.file}\` (${i.complete ? 'loaded' : 'NOT LOADED'}, loading=${i.loading ?? 'auto'}, natural ${i.natural}, shown ${i.rendered}${i.caption ? `, caption "${i.caption}"` : ''})`).join('; ') : 'no images'}; CLS ${x.cls} (figure shift ${x.figureShift}); axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
     );
   L.push('');
   L.push('## Shell atmospheres (Creative Slice 03, Phase 3.3)', '');

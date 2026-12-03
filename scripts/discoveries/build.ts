@@ -19,6 +19,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { IMAGES } from '../../src/data/images.ts';
+import { SEED_PLACES } from '../../src/data/places.ts';
 import { previewDiscoveryFile } from '../../src/discovery/preview.ts';
 import { publicDiscoveryFile } from '../../src/discovery/publish.ts';
 import type { DiscoveryRecord } from '../../src/discovery/types.ts';
@@ -38,6 +39,8 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(today ?? '')) {
 let errorCount = 0;
 const valid: DiscoveryRecord[] = [];
 const images = new Map(IMAGES.map((i) => [i.id, i]));
+// Curated places only (never a user's own): a record's "Beyond the screen" invitation must name one.
+const places = new Map(SEED_PLACES.map((p) => [p.id, p]));
 const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json')).sort() : [];
 for (const file of files) {
   let raw: unknown;
@@ -48,7 +51,7 @@ for (const file of files) {
     errorCount++;
     continue;
   }
-  const r = validateDiscoveryRecord(raw, { images, today }, file);
+  const r = validateDiscoveryRecord(raw, { images, today, places }, file);
   r.warnings.forEach((w) => console.log(`  ! ${w.path}: ${w.message}`));
   r.errors.forEach((e) => console.log(`✗ ${e.path}: ${e.message}`));
   errorCount += r.errors.length;

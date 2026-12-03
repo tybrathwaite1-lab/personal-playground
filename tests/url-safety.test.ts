@@ -221,6 +221,7 @@ test('every JSX href is a constant, a trusted builder, guarded by isSafeUrl, or 
     ...CONTENT_BOUNDARIES.map((b) => `${b.file}: ${b.expr}`),
     'src/pages/Pulse.tsx: e.url',
     // PR 3: the discovery preview's original destination and sources (also checked as https on load).
+    'src/preview/living/Living.tsx: local.source.url',
     'src/preview/living/Living.tsx: r.destination.url',
     'src/preview/living/Living.tsx: s.url',
   ].sort());

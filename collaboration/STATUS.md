@@ -4,48 +4,46 @@
 
 ## Current verified baseline
 
-- **`main` at `e3e8c231b5bc7d36f66fe6f569bbace668d6190e`** (PR #60), independently verified after merge. Its tree is identical to the reviewed head `3757090`.
-- **Post-merge workflows on `e3e8c23`, all passing:**
-  - Deploy to GitHub Pages, run 46984435573: build, deploy, and smoke with `--expect-commit` ("deployed commit e3e8c23 … ✓ deployed commit matches").
-  - Visual check, run 46984435659 (116/116 browser tests).
-  - Strict style guide, run 46984435674 (0 findings).
-  - Publish visual results, run 46985117813: published to `visual-results/main-0d6e4079e367`; the report names commit `e3e8c23`.
-  - Verify action pins, run 46985619680 (manual dispatch; PR #60 changed no workflow files).
-- **Tests:** 430 unit and integration tests; 116 browser tests.
-- **Production smoke (2026-12-02, after clearing the service worker and caches), at desktop width and at 390 px:**
+- **`main` at `0d080b989a078ebb4e330d2d7b20e8bb898ab086`** (PR #61, documentation only), independently verified after merge. Its tree is identical to the reviewed head `08aab15`.
+- **Post-merge workflows on `0d080b9`, all passing:**
+  - Deploy to GitHub Pages, run 47171010103: build, deploy, and smoke with `--expect-commit` ("deployed commit 0d080b9 … ✓ deployed commit matches").
+  - Visual check, run 47171009960.
+  - Strict style guide, run 47171010068.
+  - Publish visual results, run 47172355404: the report names commit `0d080b9`.
+  - Verify action pins: not triggered (no workflow changes); last run passed on `e3e8c23` (46985619680).
+- **Tests on main:** 430 unit and integration tests; 116 browser tests.
+- **Production smoke (2026-12-02, at `e3e8c23`; the app is unchanged since), at desktop width and at 390 px:**
   - Visual Discovery I images, captions and credit links are correct: Madlib in Drop issue 3, game centers, Nakagin.
   - Jazz kissa and Onyeabor are type-only.
   - The public routes render with no overflow or script errors.
   - Limitation: 390 px was checked in a same-origin 390 px iframe, not by resizing the browser window.
-- **Pulse at deploy:** 113 events from 6 of 7 sources. The SPAA source has returned HTTP 403 since 2026-11-18; its listings are carried over and expiring.
+- **Pulse at deploy:** 113 events from 6 of 7 sources (`e3e8c23`). The SPAA source has returned HTTP 403 since 2026-11-18; its listings are carried over and expiring (investigation deferred, ROADMAP).
 
 ## Recently completed
 
-- **PR #59, Visual Discovery I (authentic imagery):** merged as `9ea3a00`. Subject and contextual image kinds; Madlib (Drop), Game Center Mikado (game centers) and Nakagin (historical) photos. Chigusa was omitted after rights review (approved; jazz kissa stays type-only). Record: [VISUAL_DISCOVERY_I](VISUAL_DISCOVERY_I.md).
+- **PR #61, Workshop V operating agreement:** merged as `0d080b9`. PROTOCOL, ROADMAP, STATUS, HANDOFF, DECISIONS and the new Idea Vault.
 - **PR #60, late-image test fix:** merged as `e3e8c23`. Fixed a flaky late-image browser test that turned main's Visual check red after #59; test-only.
+- **PR #59, Visual Discovery I (authentic imagery):** merged as `9ea3a00`. Madlib (Drop), Game Center Mikado (game centers) and Nakagin photos; Chigusa omitted after rights review (approved). Record: [VISUAL_DISCOVERY_I](VISUAL_DISCOVERY_I.md).
 
 ## Active implementation objective
 
-**None.**
+**Curiosity to Experience (Creative Build 01), in review.** One curated cultural-to-real-world journey in the unlisted discovery preview: Japanese game centers → Lowry Parcade, Tampa ("Beyond the screen"), linking to the place's card on Local Playground. The PR and its handoff are the current checkpoint (HANDOFF).
 
 ## Next decision gate
 
-The owner ratifies (or amends) the proposed December 18 showcase scope and resolves the conflicts listed in [ROADMAP](ROADMAP.md#conflicts-and-decisions-for-the-owner). ChatGPT then issues the first brief.
+Independent review of the Curiosity to Experience PR, then the owner's merge authorisation. No other objective starts until it is merged and main is verified green.
 
 ## Blockers
 
-None for engineering. The showcase plan depends on the owner decisions above.
+None.
 
-## Schedule confidence (December 18 internal showcase, proposed freeze December 11)
+## Schedule confidence (December 18 internal showcase; freeze December 11; ratified 2026-12-03)
 
-**Moderate, not yet committed.**
-- P0 items that can be shown today:
-  - stable public functionality;
-  - the unlisted discovery preview;
-  - Visual Discovery I imagery;
-  - desktop and 390 px behaviour.
-- The cultural-to-real-world journey doesn't exist yet and needs new scope (ROADMAP conflict 2); it is the main schedule risk.
-- Real-device mobile, offline and Sync verification (PP-010) is outstanding.
+**Moderate to good.**
+- P0 items that can be shown today: stable public functionality; the unlisted discovery preview; Visual Discovery I imagery; desktop and 390 px behaviour.
+- The cultural-to-real-world journey is implemented and in review (the main earlier risk).
+- **Real-device mobile usability verification is P0 and not yet done.** It needs the owner's own devices; broader offline and Sync verification (PP-010) remains outstanding and is not P0.
+- Visual Discovery II is capacity-dependent.
 
 ## Open backlog
 

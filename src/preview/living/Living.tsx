@@ -3,6 +3,7 @@ import { Credit } from '../../components/EditorialImage';
 import { InPageLink } from '../../components/InPageLink';
 import { isPermittedImageLicense } from '../../data/imageLicenses';
 import { IMAGES } from '../../data/images';
+import { SEED_PLACES } from '../../data/places';
 import { hostname, isSafeUrl } from '../../utils/helpers';
 import { connections, href, longDate, lookup, parsePreview, PREVIEW_FILE, type Connection, type Preview, type PreviewRecord } from './data';
 import './living.css';
@@ -236,7 +237,50 @@ function Discovery({ record: r, preview, heading }: { record: PreviewRecord; pre
           </>
         )}
       </section>
+
+      {r.local && <BeyondTheScreen local={r.local} />}
     </article>
+  );
+}
+
+/**
+ * "Beyond the screen" (Curiosity to Experience): one editorially chosen local place, linked to
+ * its card in Local Playground (#/local?place=<id>, the Local page's existing highlight, unchanged). The place must be one of
+ * the curated, verified places bundled with the app (never a user's own, never Sync data); if it
+ * isn't there, the invitation is left out entirely. The link is an ordinary route change, so the
+ * browser's back button returns here.
+ */
+function BeyondTheScreen({ local }: { local: NonNullable<PreviewRecord['local']> }) {
+  const place = SEED_PLACES.find((p) => p.id === local.place && p.status === 'verified');
+  if (!place) return null;
+  const checked = longDate(local.verifiedAt);
+  return (
+    <section className="living-beyond" aria-labelledby="living-beyond-h" data-local={place.id}>
+      <h2 id="living-beyond-h" className="living-label">
+        Beyond the screen
+      </h2>
+      <p className="living-beyond-note">{local.note}</p>
+      <a className="living-beyond-link" href={`#/local?place=${encodeURIComponent(place.id)}`}>
+        <span className="living-visit-cta">Find it in Local Playground</span>
+        <span className="living-visit-label">{place.name}</span>
+        <span className="living-visit-host">
+          {place.neighborhood}, {place.city}
+        </span>
+      </a>
+      <p className="living-basis">
+        Editorial connection: a shared spirit, not a shared history.
+        {isSafeUrl(local.source.url) && (
+          <>
+            {' '}
+            {checked ? `Checked ${checked}: ` : 'Source: '}
+            <a href={local.source.url} target="_blank" rel="noopener noreferrer">
+              {local.source.label}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </>
+        )}
+      </p>
+    </section>
   );
 }
 

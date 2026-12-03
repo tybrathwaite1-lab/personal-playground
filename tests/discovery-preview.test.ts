@@ -125,13 +125,15 @@ test('the production boundary is unchanged: the public file still ships nothing 
 });
 
 test('the build writes both files: discoveries.json stays empty, the preview file holds the ten', () => {
+  // The real content was last verified on 2026-12-03 (Curiosity to Experience), so it's built as of then.
+  const BUILD_DAY = '2026-12-03';
   const run = () => {
-    execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', TODAY], { cwd: root, stdio: 'pipe' });
+    execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', BUILD_DAY], { cwd: root, stdio: 'pipe' });
     return [readFileSync(join(root, 'public/data/discoveries.json'), 'utf8'), readFileSync(join(root, 'public', PREVIEW_FILE), 'utf8')];
   };
   const [pub, prev] = run();
   assert.deepEqual(run(), [pub, prev], 'deterministic');
-  assert.deepEqual(JSON.parse(pub), { asOf: TODAY, discoveries: [] });
+  assert.deepEqual(JSON.parse(pub), { asOf: BUILD_DAY, discoveries: [] });
   const p = JSON.parse(prev);
   assert.equal(p.preview, true);
   assert.equal(p.discoveries.length, 10);

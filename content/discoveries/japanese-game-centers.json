@@ -39,9 +39,20 @@
       "verifiedAt": "2026-11-25"
     }
   ],
+  "local": {
+    "place": "pl-lowry-parcade",
+    "note": "Not a Japanese game center, but a room with some of the same pull. Once a month, the Tampa Gaming Dojo brings local fighting-game players together for a Sunday tournament at Lowry Parcade, an arcade bar in Tampa.",
+    "source": {
+      "label": "Lowry Parcade: upcoming events (Tampa Gaming Dojo monthly tournament)",
+      "url": "https://lowryparcade.com/events/list/"
+    },
+    "verifiedAt": "2026-12-03"
+  },
   "editorialNotes": [
     "Game centers are fewer than at their peak (police figures: 26,573 in 1986, 4,022 in 2019, via The Japan Times) but they and their communities continue; the copy doesn't suggest otherwise.",
     "No single creator: a place and practice, so no credits.",
-    "Unconnected for now: the owner removed the proposed association with jazz kissa (too generic)."
+    "Unconnected for now: the owner removed the proposed association with jazz kissa (too generic).",
+    "Beyond the screen (2026-12-03): an editorial association between arcade communities, not a historical connection. The note says plainly that Lowry Parcade is not a Japanese game center; nothing suggests it reproduces game-center culture.",
+    "Checked 2026-12-03 on lowryparcade.com: the venue is operating (events through 29 November 2026; hours Mon–Thu 5–11 pm, Fri 5 pm–12 am, Sat 12 pm–12 am, Sun 1–8 pm), the Dojo's monthly tournament ran on 27 September 2026, and the next is listed for Sunday 6 December 2026. The note avoids dates and fees, which change."
   ]
 }
