@@ -6,14 +6,16 @@
  *  - Following it lands on Local Playground with that place's card highlighted (the Local
  *    page's existing `place` behaviour, unchanged); Back returns to the discovery. Desktop and
  *    phone; mouse and keyboard.
- *  - An invitation whose place is unknown, unverified or malformed is left out entirely; the
- *    discovery is otherwise unchanged.
+ *  - An invitation whose place is unknown, unverified or malformed, whose note is over the
+ *    shared limit, or whose verification date is after the file's asOf, is left out entirely
+ *    (with boundary controls); the discovery is otherwise unchanged.
  *  - Discoveries without one keep their composition, with no invitation.
  * Editorial images are stubbed so the tests don't depend on the build's photo fetch.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Page } from 'playwright-core';
+import { MAX_LOCAL_NOTE } from '../src/discovery/validate.ts';
 import { browserSuite, MOBILE, scenario } from './helpers/harness.ts';
 
 browserSuite();
@@ -100,7 +102,7 @@ test('the invitation works from the keyboard, with a visible focus indicator', s
   assert.match((await card(page).getAttribute('class'))!, /outline-rust/);
 }));
 
-test('an invitation whose place is unknown, unverified or malformed is left out; the discovery is unchanged', scenario({}, async ({ page, open }) => {
+test('an invitation whose place is unknown or unverified, or whose note, date or source breaks the rules, is left out; the discovery is unchanged', scenario({}, async ({ page, open }) => {
   await stubImages(page);
   const base = {
     schemaVersion: 1,
@@ -121,12 +123,24 @@ test('an invitation whose place is unknown, unverified or malformed is left out;
     { ...base, id: 'sample-unsafe', local: { ...local, source: { label: 'x', url: 'javascript:alert(1)' } } },
     { ...base, id: 'sample-no-note', local: { ...local, note: '' } },
     { ...base, id: 'sample-not-object', local: 'pl-lowry-parcade' },
+    // The validator's limits, applied by the page too: one character over the shared note limit,
+    // and a verification date one day after the file's asOf (2026-12-03).
+    { ...base, id: 'sample-long-note', local: { ...local, note: 'x'.repeat(MAX_LOCAL_NOTE + 1) } },
+    { ...base, id: 'sample-future-date', local: { ...local, verifiedAt: '2026-12-04' } },
+    // Boundary controls: exactly at the note limit, and verified on the asOf date itself.
+    { ...base, id: 'sample-note-at-limit', local: { ...local, note: 'x'.repeat(MAX_LOCAL_NOTE) } },
+    { ...base, id: 'sample-dated-asof', local: { ...local, verifiedAt: '2026-12-03' } },
   ];
   await page.route(PREVIEW_DATA, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ preview: true, asOf: '2026-12-03', discoveries }) }));
   await open('preview/living?d=sample-valid');
   await found(page, 'sample-valid');
   assert.equal(await beyond(page).count(), 1, 'the control case shows');
-  for (const d of ['sample-unknown', 'sample-unverified', 'sample-unsafe', 'sample-no-note', 'sample-not-object']) {
+  for (const d of ['sample-note-at-limit', 'sample-dated-asof']) {
+    await open(`preview/living?d=${d}`);
+    await found(page, d);
+    assert.equal(await beyond(page).count(), 1, `${d}: at the boundary, shown`);
+  }
+  for (const d of ['sample-unknown', 'sample-unverified', 'sample-unsafe', 'sample-no-note', 'sample-not-object', 'sample-long-note', 'sample-future-date']) {
     await open(`preview/living?d=${d}`);
     await found(page, d);
     assert.equal(await beyond(page).count(), 0, d);

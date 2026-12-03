@@ -406,7 +406,7 @@ Creator-authorised imagery is a promising future policy, not authorised now. The
   - `place` must be a curated place in `src/data/places.ts` with status `verified`; never a user's own place, never Sync data.
   - The build validates it against the curated list.
   - The field passes through the same explicit allowlists as everything else. The preview file carries it; the public file still ships nothing.
-  - The preview's parser drops an unusable invitation whole, keeping the discovery.
+  - The preview's parser drops an unusable invitation whole, keeping the discovery. It applies the validator's limits too (review revision 1): the note within the shared `MAX_LOCAL_NOTE`, and a verification date no later than the preview file's validated `asOf`, never the browser's clock.
 - **No new graph node kind, relation type or matching.** The invitation is not a discovery relation; it never enters the discovery graph.
 - **Link:** `#/local?place=<id>`, the Local page's existing behaviour, unchanged: the list view, with that card highlighted, opened and scrolled into view. It is an ordinary route change, so Back returns to the discovery.
 - **Presentation:** a "Beyond the screen" section after the discovery's own credits, destination and connections. It is quieter than "Visit the original" (a rule, not the accent bar) and uses only existing tokens, so every atmosphere restyles it.

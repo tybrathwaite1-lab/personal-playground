@@ -5,7 +5,9 @@
  *    required; anything malformed is an error, never silently accepted.
  *  - Publication: the field passes through the explicit allowlists exactly (nothing extra), and
  *    the public file still ships nothing.
- *  - The preview's own parser drops an unusable invitation whole and keeps the discovery.
+ *  - The preview's own parser drops an unusable invitation whole and keeps the discovery,
+ *    applying the validator's limits too: the shared note limit, and no verification date
+ *    later than the file's asOf.
  *  - The real content: exactly one journey, japanese-game-centers → Lowry Parcade, worded as an
  *    editorial association that doesn't claim the arcade is a Japanese game center.
  * Dates are always explicit.
@@ -126,6 +128,34 @@ test("the preview's parser keeps a usable invitation and drops an unusable one w
   }
   // Extra fields never reach the page.
   assert.deepEqual(parsePreview(file({ ...LOCAL, extra: 1 }))!.list[0].local, LOCAL);
+});
+
+test("the preview's parser applies the validator's note limit, using the same shared constant (boundary included)", () => {
+  const file = (note: string) => ({ preview: true, asOf: TODAY, discoveries: [{ ...record(), local: { ...LOCAL, note } }] });
+  const atLimit = 'x'.repeat(MAX_LOCAL_NOTE);
+  assert.equal(parsePreview(file(atLimit))!.list[0].local?.note, atLimit, 'exactly at the limit: kept');
+  const over = parsePreview(file('x'.repeat(MAX_LOCAL_NOTE + 1)))!;
+  assert.equal(over.list[0].local, undefined, 'one over: the whole invitation is dropped');
+  assert.equal(over.list[0].title, 'A sample', 'the discovery and its content are kept');
+  // The validator draws the line in the same place.
+  assert.deepEqual(errs(record({ local: { ...LOCAL, note: atLimit } })), []);
+  assert.ok(errs(record({ local: { ...LOCAL, note: 'x'.repeat(MAX_LOCAL_NOTE + 1) } })).some((e) => /local\.note: is \d+ characters/.test(e)));
+});
+
+test("the preview's parser rejects a verification date later than the file's asOf (boundary included), never the browser's clock", () => {
+  const file = (asOf: string, verifiedAt: string) => ({ preview: true, asOf, discoveries: [{ ...record(), local: { ...LOCAL, verifiedAt } }] });
+  const local = (asOf: string, verifiedAt: string) => parsePreview(file(asOf, verifiedAt))!.list[0].local;
+  assert.equal(local(TODAY, TODAY)?.verifiedAt, TODAY, 'the same day as asOf: kept');
+  assert.equal(local(TODAY, '2026-12-02')?.verifiedAt, '2026-12-02', 'earlier: kept');
+  assert.equal(local(TODAY, '2026-12-04'), undefined, 'one day after asOf: dropped');
+  assert.equal(local('2026-12-31', '2027-01-01'), undefined, 'across a year boundary: dropped');
+  // Judged against asOf, not the clock: a long-past asOf still rejects a date after it...
+  assert.equal(local('2020-01-10', '2020-01-11'), undefined);
+  // ...and a far-future asOf accepts a date before it, whatever today is.
+  assert.equal(local('2030-06-01', '2030-05-31')?.verifiedAt, '2030-05-31');
+  const p = parsePreview(file(TODAY, '2026-12-04'))!;
+  assert.equal(p.list.length, 1, 'the discovery is kept');
+  assert.equal(p.list[0].context, 'Concise context.');
 });
 
 // ─── The real content ────────────────────────────────────────────────

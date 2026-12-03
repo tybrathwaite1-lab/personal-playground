@@ -8,7 +8,7 @@
  * the discovery graph (src/discovery), so traversal works both ways while every claim keeps its
  * authored direction, wording and basis.
  */
-import { createDiscoveryGraph, type DiscoveryGraph, type DiscoveryRecord, type PreviewDiscoveryRecord, type RelationClaim } from '../../discovery';
+import { createDiscoveryGraph, MAX_LOCAL_NOTE, type DiscoveryGraph, type DiscoveryRecord, type PreviewDiscoveryRecord, type RelationClaim } from '../../discovery';
 import type { DropRelation, DropSource } from '../../types/drop';
 import { isSafeUrl } from '../../utils/helpers';
 
@@ -37,13 +37,13 @@ export function isRealDate(v: unknown): v is string {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
 
-function parseRecord(r: unknown): PreviewRecord | null {
+function parseRecord(r: unknown, asOf: string): PreviewRecord | null {
   if (!isObj(r) || !text(r.id) || !ID_PATTERN.test(r.id) || !text(r.title) || !text(r.subject) || !text(r.context)) return null;
   const d = r.destination;
   if (!isObj(d) || !https(d.url) || !text(d.label)) return null;
   const credits = (Array.isArray(r.credits) ? r.credits : []).filter((c): c is { name: string; role: string } => isObj(c) && text(c.name) && text(c.role));
   const sources = (Array.isArray(r.sources) ? r.sources : []).filter((s): s is DropSource => isObj(s) && text(s.label) && https(s.url));
-  const local = parseLocal(r.local);
+  const local = parseLocal(r.local, asOf);
   const related = (Array.isArray(r.related) ? r.related : []).filter(
     (x): x is DropRelation => isObj(x) && text(x.to) && text(x.relation) && text(x.note) && (x.basis === 'fact' || x.basis === 'editorial'),
   );
@@ -72,11 +72,17 @@ function parseRecord(r: unknown): PreviewRecord | null {
 
 /**
  * The "Beyond the screen" invitation, or undefined if anything about it is unusable: the whole
- * invitation is left out rather than shown in part. Whether the place exists is checked where it
- * is shown (Living.tsx), against the curated places.
+ * invitation is left out rather than shown in part. The same rules as the build's validator
+ * (validate.ts): the note within the shared MAX_LOCAL_NOTE limit, and a verification date that
+ * is real and not later than the file's own (already validated) `asOf`, never the browser's
+ * clock. Whether the place exists is checked where it is shown (Living.tsx), against the
+ * curated places.
  */
-function parseLocal(l: unknown): PreviewRecord['local'] {
-  if (!isObj(l) || !text(l.place) || !ID_PATTERN.test(l.place) || !text(l.note) || !isObj(l.source) || !text(l.source.label) || !https(l.source.url) || !isRealDate(l.verifiedAt)) return undefined;
+function parseLocal(l: unknown, asOf: string): PreviewRecord['local'] {
+  if (!isObj(l) || !text(l.place) || !ID_PATTERN.test(l.place) || !text(l.note) || l.note.length > MAX_LOCAL_NOTE) return undefined;
+  if (!isObj(l.source) || !text(l.source.label) || !https(l.source.url)) return undefined;
+  // YYYY-MM-DD strings compare in date order.
+  if (!isRealDate(l.verifiedAt) || l.verifiedAt > asOf) return undefined;
   return { place: l.place, note: l.note, source: { label: l.source.label, url: l.source.url }, verifiedAt: l.verifiedAt };
 }
 
@@ -89,7 +95,7 @@ export function parsePreview(raw: unknown): Preview | null {
   if (!isObj(raw) || raw.preview !== true || !isRealDate(raw.asOf) || !Array.isArray(raw.discoveries)) return null;
   const asOf = raw.asOf;
   const byId = new Map<string, PreviewRecord>();
-  for (const r of raw.discoveries.map(parseRecord)) if (r && !byId.has(r.id)) byId.set(r.id, r);
+  for (const r of raw.discoveries.map((x) => parseRecord(x, asOf))) if (r && !byId.has(r.id)) byId.set(r.id, r);
   const list = [...byId.values()];
   // The graph only knows published records: in this in-memory copy, every preview record is one.
   const records = list.map((r) => ({ ...r, status: 'published', publishDate: asOf }) as DiscoveryRecord);

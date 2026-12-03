@@ -21,6 +21,8 @@
 - **Style guide:** an explicit "Beyond the screen" expectation for each discovery state, and a screenshot of the invitation in every atmosphere at 390 and 1280 px.
 - **Docs:** the ratified showcase decisions and the creative principles (DECISIONS); ROADMAP, STATUS and this entry. The objective moved out of the Idea Vault; everything else deferred stays there.
 
+**Review revision 1 (ChatGPT, 2026-12-03):** the preview's invitation parser now applies the build validator's two remaining limits: the note within the shared `MAX_LOCAL_NOTE` (the same constant, not a copy), and a verification date no later than the file's validated `asOf` (never the browser's clock). An invitation that breaks either is omitted whole and the discovery is kept. New unit and browser cases cover both, with boundary controls (exactly at the limit; dated on `asOf`). Against the original parser, the new cases fail.
+
 **Not changed:**
 - the Local page and its data;
 - Home and navigation;
