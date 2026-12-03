@@ -46,6 +46,20 @@ Seeded 2026-12-03 from DECISIONS, HANDOFF, ROADMAP, STATUS and the architecture 
 | The thin Explore hub, before any navigation switch | DECISIONS 2026-11-17/18 (Sprint 02, closed as superseded 2026-12-03) | A brief | — |
 | Browser-based PR previews | DECISIONS 2026-11-18 (approved in principle, deferred) | Hosting approach without new spending | — |
 
+## Wandering and orientation (from the Creative Build 02 audit, 2026-12-03; deferred)
+
+| Idea | Origin | What it would need | Showcase |
+|---|---|---|---|
+| **Shared "Keep wandering" endings**: two or three onward links at the end of Local, Pulse, Digital and the Living preview | Experience audit F4 | Copy approval; links only, no recommendation logic | — |
+| **Discover and Plan filter restructuring**: results first, the filter form behind a one-line summary | Experience audit F6 | Interaction design and an accessibility review | — |
+| **Control-system unification**: the Field Guide `.btn` / `.chip` / `.card` and the surface-aware `.ui-*` controls | Experience audit F2 | A migration plan; broad visual change | — |
+| **Broader atmosphere propagation**: time of day beyond Home's cover, band and top rule (e.g. section headers) | Experience audit F5 | Creative direction; tested surface pairs | — |
+| Naming: two systems are both called "atmosphere" (time of day vs the looks) | Experience audit F5 | Docs and code naming only | — |
+| Desktop navigation prominence (11 px mono labels; 7 of 11 sections in the bar) | Experience audit F3 | Design | — |
+| A route from the Living preview back into the app's sections (today only the wordmark) | Experience audit F7 | Small; preview only | — |
+| Quieter page openers on section pages (catalogue numbering such as `03A`, repeated Japanese subtitles) | Experience audit F6 | Owner decision: these are identity elements and are kept for now | — |
+| Feedback buttons' 32 px height (below the 44 px target used elsewhere) | Experience audit, Drop | Layout check on Drop and Pulse | — |
+
 ## Reliability and data (non-essential engineering)
 
 These are recorded here so they aren't lost; confirmed security or data-integrity defects are never deferred here (PROTOCOL rule 7).

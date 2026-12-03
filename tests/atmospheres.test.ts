@@ -113,7 +113,7 @@ test('the shell is styled through shared type variables and data-shell hooks onl
   // Every hook the styles use is in Layout.tsx, and Layout only gained hooks (no new classes).
   const layout = read('src/components/Layout.tsx');
   const hooks = new Set([...layout.matchAll(/data-shell="([\w-]+)"/g)].map((m) => m[1]));
-  assert.deepEqual([...hooks].sort(), ['footer', 'header', 'issue', 'main', 'menu', 'menu-label', 'menu-num', 'menu-title', 'nav', 'settings', 'tabbar', 'wordmark']);
+  assert.deepEqual([...hooks].sort(), ['footer', 'header', 'here', 'issue', 'main', 'menu', 'menu-label', 'menu-num', 'menu-title', 'nav', 'settings', 'tabbar', 'wordmark']);
   for (const m of shellCss.matchAll(/\[data-shell='([\w-]+)'\]/g)) assert.ok(hooks.has(m[1]), `unknown hook ${m[1]}`);
   // Studio's four decorative colours are for stripes and dots only, never text or borders.
   const declarations = [...shellCss.matchAll(/\{([^{}]*)\}/g)].flatMap((b) => b[1].split(';'));

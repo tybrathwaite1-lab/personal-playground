@@ -169,7 +169,7 @@ export default function Digital() {
                   </a>
                 ))}
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  <span className="tag border-hunter bg-hunter/50 text-paper">{w.category}</span>
+                  <span className="tag text-paper">{w.category}</span>
                   {w.tags?.map((t) => (
                     <span key={t} className="tag">
                       {t}

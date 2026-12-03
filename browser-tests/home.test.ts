@@ -32,7 +32,7 @@ const settled = async (page: Page) => {
 for (const [time, want, cover] of [
   ['07:30', 'morning', 'cream'],
   ['15:00', 'afternoon', 'teal'],
-  ['21:45', 'after-hours', 'editorial'],
+  ['21:45', 'after-hours', 'forest'], // Creative Build 02: forest cover, mustard band
 ] as const) {
   test(`Auto follows the local clock: ${time} is ${want}`, scenario({ time: NY(time) }, async ({ page, open, raw }) => {
     await open('');
@@ -58,7 +58,7 @@ for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as c
     await open('');
     await radio(page, /^After hours/).check();
     await page.waitForFunction(() => document.documentElement.dataset.atmosphere === 'after-hours');
-    assert.deepEqual(await look(page), { atmosphere: 'after-hours', cover: 'editorial', band: 'teal' });
+    assert.deepEqual(await look(page), { atmosphere: 'after-hours', cover: 'forest', band: 'mustard' });
     assert.equal(await raw(KEY), 'after-hours');
 
     await reload();

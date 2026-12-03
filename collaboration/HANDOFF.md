@@ -1,6 +1,49 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-03 (Curiosity to Experience, Creative Build 01)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-03 (The Art of Wandering, Creative Build 02)
+
+**Closeout of the previous checkpoint:**
+- PR #62 (Curiosity to Experience) merged by owner authorisation as `83e94f7`, pinned to the reviewed head `7a6e900`; the trees are identical.
+- Deploy and smoke, Visual check, the strict style guide and visual publication all passed.
+- Production was verified at 1280 and 390 px: the invitation, the link to the highlighted Local card, Back, unrelated discoveries, navigation and publication boundaries.
+- Nonblocking findings are kept (DECISIONS).
+
+**This PR** (the single active objective; scope in DECISIONS 2026-12-03):
+- **Resting cues:**
+  - Home cover lines and "Pick a direction" cards: arrow.
+  - Vibe entries: dice.
+  - Living preview index: arrow on every other discovery.
+  - The cues are always visible and decorative; names are unchanged.
+- **Metadata vs controls:**
+  - `.tag` is unboxed, with a small marker or its own icon.
+  - Place status keeps its words and colour and gains ✓/⚠ icons.
+  - Field Notes' filter tags become `.tag-button`.
+  - The reaction buttons use the tested control boundary.
+- **Phone orientation:** on a section without a tab, the top bar names it ("You are in …" for assistive technology). "More" stays a menu button, described by that label.
+- **Rhythm:**
+  - Home: more space between sections.
+  - Drop: an action zone per item, and items separated by a rule and space.
+  - Living: index arrows.
+- **After hours:**
+  - forest cover and mustard band (existing tested surfaces);
+  - a visible warm glow, capped so text stays ≥ 4.5:1 (tested from the CSS);
+  - Morning and Afternoon unchanged.
+- **Tests:**
+  - new: `browser-tests/art-of-wandering.test.ts` and `tests/atmosphere-night.test.ts`;
+  - updated: the After hours expectations, the shell hook list (`here`), and the legacy-colour baseline (lowered to 461).
+
+**Shared-style effects outside the representative surfaces** (intended):
+- tags drawn unboxed on Discover/Plan cards, Local, Pulse, Digital, Rediscover and the Adventure panel;
+- place status icons on Local;
+- Digital's primary category shown as bright text rather than a filled box;
+- Pulse "Cancelled per source" unboxed in red;
+- Field Notes tag filters keep a control boundary;
+- reaction buttons on Pulse use the tested control boundary;
+- the phone top bar shows the section name on Local, Drop, Digital, Plan, Interests, Rediscover, Notes and Settings.
+
+**Next decision gate:** independent review, then owner authorisation to merge.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-03 (Curiosity to Experience, Creative Build 01)
 
 **Closeout of the previous checkpoint:** PR #61 merged by owner authorisation as `0d080b9`, pinned to the reviewed head `08aab15`; the trees are identical. Post-merge on main: deploy and smoke (`--expect-commit 0d080b9`), Visual check, strict style guide and visual publication all passed. The owner ratified the showcase decisions the same day; they're recorded in DECISIONS, ROADMAP and STATUS in this PR, as instructed.
 

@@ -477,7 +477,7 @@ async function reducedMotion(browser: Browser, origin: string, width: number, bl
 
 /** The Editorial Cover homepage in each atmosphere: screenshots plus axe, overflow and errors. */
 async function atmosphereChecks(browser: Browser, origin: string, blocked: Set<string>) {
-  const surfaces: Record<string, string> = { morning: 'cream', afternoon: 'teal', 'after-hours': 'editorial' };
+  const surfaces: Record<string, string> = { morning: 'cream', afternoon: 'teal', 'after-hours': 'forest' };
   const out: { atmosphere: string; width: number; applied: boolean; nameplate: { lines: number; broken: string[]; pass: boolean }; overflowPx: number; offenders: string[]; pageErrors: string[]; axe: WidthResult['axe']; files: string[] }[] = [];
   await mkdir(join(OUT, 'atmosphere'), { recursive: true });
   for (const width of Object.keys(WIDTHS).map(Number))

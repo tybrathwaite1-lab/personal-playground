@@ -411,3 +411,65 @@ Creator-authorised imagery is a promising future policy, not authorised now. The
 - **Link:** `#/local?place=<id>`, the Local page's existing behaviour, unchanged: the list view, with that card highlighted, opened and scrolled into view. It is an ordinary route change, so Back returns to the discovery.
 - **Presentation:** a "Beyond the screen" section after the discovery's own credits, destination and connections. It is quieter than "Visit the original" (a rule, not the accent bar) and uses only existing tokens, so every atmosphere restyles it.
 - **Omitted gracefully:** an invitation is left out whole if the place isn't a curated, verified place, or if its note, source or date is unusable.
+
+## 2026-12-03 — Curiosity to Experience merged; The Art of Wandering (Creative Build 02, in review)
+
+**Curiosity to Experience closed:** PR #62 merged as `83e94f7` by owner authorisation, pinned to the reviewed head `7a6e900`. Post-merge CI passed, and production was verified at 1280 and 390 px (STATUS). Kept for later:
+- the Lowry Parcade Local card's older verification text (a content correction);
+- "This one stands on its own." above the invitation (to evaluate in visitor testing);
+- real-device mobile verification, which remains a showcase P0.
+
+**Owner experience findings** (hands-on testing):
+- The writing and changing atmospheres are enjoyed, Morning and Afternoon especially.
+- The experience feels text-heavy.
+- Interactive elements blend into ordinary content.
+- It's sometimes unclear where you are or where to go next.
+- Night feels dull.
+- These issues apply across the Playground, not just the discovery preview.
+
+**Read-only audit (Claude, accepted by independent review):**
+- Affordances are often hover-only.
+- Metadata and controls share one boxed-caps look.
+- On phones, six of eleven sections are shown only as "More".
+- Pages end without onward paths.
+- After hours made the cover a near-black, nearly colourless surface on a near-black page (1.17:1, saturation 0.09).
+- Every page opens on the same template, and Discover and Plan open with forms.
+
+**Approved scope** (narrowed by independent review; owner-authorised):
+- Representative surfaces are Home, the Weekly Drop and the Living Discovery preview; shared shell and style effects elsewhere are inspected and documented.
+- **Resting interaction cues:** cover lines, direction cards, vibe entries and the Living index.
+- **Metadata vs controls:** quiet, unboxed tags; controls stay recognisable; status and warnings stay distinct; no unification of the control systems.
+- **Phone orientation:** the current section is identifiable when it has no tab; the menu behaviour and structure are unchanged.
+- **Editorial rhythm** on the representative surfaces: hierarchy, spacing and quieter supporting elements, without template redesign or collapsible filters.
+- **After hours:** existing approved palette tokens only (forest surface, warm highlights, a contrasting band, a more visible glow); Morning and Afternoon unchanged.
+
+**Deferred** (Idea Vault):
+- shared "Keep wandering" endings;
+- restructuring the Discover and Plan filters;
+- unifying the control systems;
+- broader atmosphere propagation;
+- additional imagery or content.
+
+**Implementation decisions, for review:**
+- **Cues:**
+  - Navigation links use the existing arrow (`→` / ArrowRight). Vibe entries use the dice, because a vibe rolls a pick rather than navigating.
+  - Cues are decorative (`aria-hidden`), always visible, and only nudge on hover or focus (not under reduced motion). Accessible names are unchanged.
+- **Tags:**
+  - `.tag` loses its box and gains a small square marker. A tag with its own icon (the Drop's clock, a place status) shows the icon instead.
+  - A place's status keeps its words and colour and gains an icon: ✓ Verified, ⚠ Confirm before visiting.
+  - The one interactive tag (Field Notes' filter tags) becomes `.tag-button`, keeping a control boundary.
+  - The reaction buttons' boundary moves from the decorative rule colour to the tested control colour (≥ 3:1).
+- **Phone orientation:**
+  - The fifth tab stays "More", a menu button with an unchanged name, state and menu.
+  - The section's name appears as plain text beside the wordmark in the top bar ("You are in Local" for assistive technology), and the More button is described by it.
+  - Chosen over relabelling the fifth slot, which would have made the menu button look like a direct link.
+- **Rhythm:**
+  - Home: more space between the sections below the cover.
+  - Drop: a hairline-separated action zone in each item, and a rule and more space between items.
+  - Living: the index arrows.
+  - No copy, catalogue or Japanese identity elements were removed.
+- **After hours:**
+  - The cover is `forest` and the band `mustard`, both existing tested surfaces.
+  - The glow moves into the first screen: mustard from the top corner and orange at the foot.
+  - Its strength is capped so that every text pair on the forest cover stays ≥ 4.5:1 across the cover. This is tested from the real CSS.
+  - Forest and Afternoon's teal are neighbouring hues. They are told apart by lightness (forest 1.93:1 against the page vs teal 1.46:1), the band (mustard vs cream) and the glow. For creative review.

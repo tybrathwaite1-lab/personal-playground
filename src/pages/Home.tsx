@@ -90,7 +90,7 @@ export default function Home() {
   const dropLead = latest ? (latest.items.find((i) => i.id === latest.featured) ?? latest.items[0]) : null;
 
   return (
-    <div className="space-y-14 md:space-y-20">
+    <div className="space-y-16 md:space-y-24">
       {/* ── Cover ─────────────────────────────────────────────────── */}
       <Surface
         as="section"
@@ -131,7 +131,10 @@ export default function Home() {
                   <li>
                     <a href={href('pulse', { view: 'upcoming' })} className="cover-line group">
                       <span className="ui-label text-accent">{local.label} near you</span>
-                      <span className="cover-line-title">{lead.title}</span>
+                      <span className="cover-line-head">
+                        <span className="cover-line-title">{lead.title}</span>
+                        <ArrowRight size={20} aria-hidden className="wander-cue mb-0.5" />
+                      </span>
                       <span className="text-small text-fg-muted">{[formatWhen(lead), lead.venue].filter(Boolean).join(' · ')}</span>
                     </a>
                   </li>
@@ -140,7 +143,10 @@ export default function Home() {
                   <li>
                     <a href={href('drop')} className="cover-line group">
                       <span className="ui-label text-accent">The Weekly Drop · No.{String(latest.issue).padStart(2, '0')}</span>
-                      <span className="cover-line-title">{dropLead.title}</span>
+                      <span className="cover-line-head">
+                        <span className="cover-line-title">{dropLead.title}</span>
+                        <ArrowRight size={20} aria-hidden className="wander-cue mb-0.5" />
+                      </span>
                       <span className="text-small text-fg-muted">{latest.title}</span>
                     </a>
                   </li>
@@ -148,7 +154,10 @@ export default function Home() {
                 <li>
                   <a href={href('collection')} className="cover-line group">
                     <span className="ui-label text-accent">Your space</span>
-                    <span className="cover-line-title">{data.saved.length ? `${data.saved.length} saved, waiting for you` : 'Start your collection'}</span>
+                    <span className="cover-line-head">
+                      <span className="cover-line-title">{data.saved.length ? `${data.saved.length} saved, waiting for you` : 'Start your collection'}</span>
+                      <ArrowRight size={20} aria-hidden className="wander-cue mb-0.5" />
+                    </span>
                     <span className="text-small text-fg-muted">
                       {data.fieldNotes.length ? `${data.fieldNotes.length} field note${data.fieldNotes.length === 1 ? '' : 's'}` : 'Save anything that catches your eye'}
                     </span>
@@ -340,7 +349,10 @@ export default function Home() {
                   <span className="font-jp text-[11px] tracking-[0.2em] text-muted" lang="ja">
                     {p.jp}
                   </span>
-                  <span className="display text-3xl group-hover:text-rust">{p.title}</span>
+                  <span className="flex items-end justify-between gap-3">
+                    <span className="display text-3xl group-hover:text-rust">{p.title}</span>
+                    <ArrowRight size={20} aria-hidden className="wander-cue mb-1" />
+                  </span>
                   <span className="text-sm text-muted">{p.blurb}</span>
                 </a>
               </li>

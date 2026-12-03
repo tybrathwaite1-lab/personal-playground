@@ -123,9 +123,9 @@ function EditionView({ edition, preview, onThread }: { edition: DropEdition; pre
 
       <DropItemCard item={featured} lead onThread={onThread} />
 
-      <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2">
+      <ul className="mt-12 grid grid-cols-1 gap-x-10 gap-y-14 md:grid-cols-2">
         {ordered.map((it) => (
-          <li key={it.id}>
+          <li key={it.id} className="border-t border-rule pt-6">
             <DropItemCard item={it} onThread={onThread} />
           </li>
         ))}
@@ -211,7 +211,9 @@ export function DropItemCard({ item, lead, onThread }: { item: DropItem; lead?: 
             )}
           </p>
         )}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        {/* What you can do with it (Creative Build 02): set apart from the reading by a hairline, so
+            actions and reactions read as controls, not as more text. */}
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-rule pt-4" data-drop-actions="">
           <SaveButton kind="drop" refId={item.id} title={item.title} subtitle={`${meta.name} · ${item.dek}`} url={item.sources[0]?.url} />
           {(item.related?.length ?? 0) > 0 && (
             <button type="button" className="btn" onClick={() => onThread(item.id)}>
