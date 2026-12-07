@@ -473,3 +473,63 @@ Creator-authorised imagery is a promising future policy, not authorised now. The
   - The glow moves into the first screen: mustard from the top corner and orange at the foot.
   - Its strength is capped so that every text pair on the forest cover stays ≥ 4.5:1 across the cover. This is tested from the real CSS.
   - Forest and Afternoon's teal are neighbouring hues. They are told apart by lightness (forest 1.93:1 against the page vs teal 1.46:1), the band (mustard vs cream) and the glow. For creative review.
+
+## 2026-12-07 — The Art of Wandering merged; Creative Study 06 is the benchmark; Creative Integration, Assignment 01
+
+**The Art of Wandering closed:**
+- PR #63 merged as `f3079c1` by owner authorisation, pinned to the reviewed head `4e5ae51`; the trees are identical.
+- Post-merge deploy and smoke, Visual check, the strict style guide and visual publication passed. Production was verified at 1280 and 390 px (STATUS).
+
+**Operating notes (owner):**
+- December 18 is a **progress checkpoint**, not a delivery deadline.
+- The December 11 feature freeze is replaced by an **outcome-based freeze**: creative quality takes priority over arbitrary dates.
+- The work should stay focused, but there is no rush.
+
+**Read-only assessments:**
+1. A creative reconciliation: production presents a set of tools rather than a place; the Living Cover is not yet addressed; there are no technical blockers.
+2. A Creative Study 06 integration assessment. ChatGPT accepted it with revisions, and the owner approved the revised delivery approach.
+
+**Creative Study 06 is the primary visual and experiential benchmark** (owner-approved):
+- Guiding principle: *Structure underneath. Freedom on the surface. Character everywhere.* Character is the priority, intuitive navigation is non-negotiable, and fun is the measure of success.
+- The owner responded positively to:
+  - recognisable cultural imagery;
+  - Future Nostalgia and Ultraviolet;
+  - expressive typography;
+  - cinematic, free-flowing compositions;
+  - fewer hard lines, repetitive cards and visible grids;
+  - persistent mobile navigation;
+  - natural exploration between cultural subjects;
+  - movement between discovery and real-world activities;
+  - the possibility of other people imagining their own Playground.
+- It is distinct from the earlier Experience Lab 06 reference.
+
+**Decisions for this phase** (direction; none authorises implementation by itself):
+- Original generated reference images stay **outside the public repository**. Annotated, rights-conscious references and written specifications are kept in it ([references/creative-study-06](references/creative-study-06/README.md)).
+- **Ultraviolet** is the initial preview appearance. Existing production appearances and functionality are preserved.
+- A **self-hosted, openly licensed expressive display font** is approved in principle; the final choice follows visual review.
+- The **four-tab navigation pattern** is adopted for the eventual preview. Existing headlines and navigation labels are working copy.
+- Begin with **one curated Living Cover issue**. Ongoing editorial cadence is deferred.
+- **Scheduled publication boundaries** are preserved.
+- **Deferred:** third-party media embeds, creator outreach and commissioned artwork.
+- **Persistence:** existing Drop-backed saves may eventually be used, subject to compatibility verification and clear communication of persistence. **No Sync contract changes.**
+- No additional spending.
+
+**Revised implementation sequence:**
+1. Benchmark preservation and imagery feasibility (Assignment 01, this phase).
+2. Ultraviolet shell, navigation and Living Cover entrance.
+3. Connected Discovery and Explore experiences.
+4. Go out and My finds integration.
+5. Cohesion, desktop adaptation and real-device testing.
+6. Independent tester evaluation.
+7. Separate production promotion approval.
+
+Home moves ahead of Discovery because it is the primary expression of the direction and where the owner felt the greatest disconnect. Temporary transitions into existing production pages are acceptable during development, but are not the intended tester experience. Desktop needs an intentional composition before tester release.
+
+**Verification:**
+- All engineering safeguards stay.
+- Comparative visual measurements are diagnostic, not acceptance.
+- Tester evaluation begins with unprompted exploration before scripted tasks.
+- Acceptance uses the Glance, Stranger, Curiosity, Flow, Fun, Return and Ownership tests.
+- Passing CI does not establish creative acceptance.
+
+**Assignment 01 authorised:** benchmark preservation and cultural imagery feasibility, as one documentation-only PR. No application source, dependencies, fonts, routes, navigation, content publication, Sync or storage changes. No reference images or unapproved imagery are published or committed. No Living Cover implementation, spending or contact with creators. Do not merge.

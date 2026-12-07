@@ -1,6 +1,38 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-03 (The Art of Wandering, Creative Build 02)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-07 (Creative Integration, Assignment 01)
+
+**Closeout of the previous checkpoint:**
+- PR #63 (The Art of Wandering) merged by owner authorisation as `f3079c1`, pinned to the reviewed head `4e5ae51`; the trees are identical.
+- Post-merge deploy and smoke (run 47221961907), Visual check (47221962202), the strict style guide (47221961912) and visual publication (47222729180) all passed. Scheduled redeploys of the same commit passed through 2026-12-06.
+- Production was verified at 1280 and 390 px. Real-device verification is still outstanding.
+
+**This PR** (documentation and research only; scope in DECISIONS 2026-12-07):
+- **Benchmark record**, [`references/creative-study-06/`](references/creative-study-06/README.md):
+  - provenance, limitations and approved-vs-illustrative distinctions;
+  - known inaccuracies in the generated images;
+  - unresolved deliverables;
+  - [SPEC](references/creative-study-06/SPEC.md): principles, atmosphere tokens with contrast, typography direction, composition principles, screen-by-screen specification, navigation intent and provisional route mapping, acceptance criteria;
+  - [MANIFEST](references/creative-study-06/MANIFEST.md): stable benchmark IDs, states, provisional preview routes and references;
+  - six annotated, artwork-free SVG wireframes;
+  - a typography specimen.
+  - The original generated PNGs are **not** committed (owner decision).
+- **Research**, [`research/CULTURAL_IMAGERY_FEASIBILITY.md`](research/CULTURAL_IMAGERY_FEASIBILITY.md):
+  - cultural imagery feasibility by area, with candidate images and their Commons source, creator, licence, resolution, rights notes, creative value and remaining verification;
+  - a proposed Issue One composition with alternatives;
+  - a display-font shortlist.
+  - Nothing was downloaded into the repository or approved; image-scout was not run.
+- **Collaboration documents:**
+  - STATUS: the `f3079c1` baseline; current phase; December 18 as a checkpoint; outcome-based freeze.
+  - ROADMAP: the revised sequence.
+  - DECISIONS: 2026-12-07.
+  - IDEA_VAULT: deferred creative-integration items.
+
+**Not changed:** application source, dependencies, fonts, routes, navigation, content and publication, Sync and storage, workflows and harness paths.
+
+**Next decision gate:** independent review of this PR and the research; the owner's decisions on Issue One, imagery and the display face; then the brief for step 2 (the Ultraviolet shell, navigation and Living Cover entrance). Do not merge without owner authorisation.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-03 (The Art of Wandering, Creative Build 02)
 
 **Closeout of the previous checkpoint:**
 - PR #62 (Curiosity to Experience) merged by owner authorisation as `83e94f7`, pinned to the reviewed head `7a6e900`; the trees are identical.
