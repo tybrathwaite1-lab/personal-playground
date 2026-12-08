@@ -1,6 +1,35 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-07 (Creative Integration, Assignment 01)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Creative Integration, Assignment 02: The Cultural Entrance)
+
+**Baseline:** PR #64 merged as `293d435` (pinned to `62d2d4d`, trees identical). Post-merge deploy, smoke, Visual check, style guide and publication all passed. Production serves `293d435`.
+
+**This PR (one focused objective):** the first working Creative Study 06 preview, unlisted at `#/preview/playground`.
+- **Ultraviolet shell:** four destinations, with a light top navigation on desktop and a persistent bottom bar on phones.
+- **Home is Issue One, "Loops & Combos":**
+  - a cinematic Daigo lead;
+  - MF DOOM and Madlib;
+  - Nujabes and Shing02, with a listening card;
+  - Dreamcast objects;
+  - Meikyoku Kissa Lion;
+  - game centers → the Dojo night ticket → Local Playground;
+  - the VMU interlude;
+  - a finite ending.
+- **Explore, Go out and My finds** are interim pages that open today's sections, labelled "current app".
+- **Images:** seven approved images registered with verified provenance. F3 was assessed and not used; F6 is used instead.
+- **Fonts:** Red Hat Display and Unbounded, self-hosted and declared only by the preview.
+- **Tests:** unit and browser tests, and Playground checks in the strict style guide.
+- **Not changed:** production routes and navigation, Sync and storage, content publication, workflows and harness paths. No new dependency.
+
+**Revision (2026-12-08, after review):** Home recomposed as an entrance wall ("Stay curious.", Daigo featured with neighbours in the first view), objects as links, the Studio wall on desktop, editorial corrections and the Dojo re-verified (DECISIONS; research §6).
+
+**Evidence:** the PR description and the style guide evidence bundle (`playground/*`). The clearance record is in [research §6](research/CULTURAL_IMAGERY_FEASIBILITY.md); the decisions are in DECISIONS 2026-12-07 (Assignment 02).
+
+**Closeout (2026-12-08):** creative acceptance granted for `2a2223a`. The one strict style-guide finding (Weekly Drop figure shift, run 47987644250 attempt 1) did not reproduce in four further runs on the same head; its evidence is preserved and the investigation deferred. The stale Lowry Parcade description and the non-blocking refinements are recorded in the Idea Vault. Only collaboration documents changed after `2a2223a`.
+
+**Next decision gate:** owner merge authorisation. Do not merge without it.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-07 (Creative Integration, Assignment 01)
 
 **Closeout of the previous checkpoint:**
 - PR #63 (The Art of Wandering) merged by owner authorisation as `f3079c1`, pinned to the reviewed head `4e5ae51`; the trees are identical.

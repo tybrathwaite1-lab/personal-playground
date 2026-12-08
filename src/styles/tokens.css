@@ -203,3 +203,30 @@
   background-color: rgb(var(--surface));
   color: rgb(var(--fg));
 }
+
+/*
+ * Ultraviolet (Creative Study 06, "Future Nostalgia"): the initial appearance of the unlisted
+ * Creative Study 06 preview only (#/preview/playground, Assignment 02). It is not a production
+ * surface or look: production appearances are unchanged. Working values from the approved
+ * study (collaboration/references/creative-study-06/SPEC.md §2). The semantic tokens are set so
+ * `text-fg`, `bg-surface` and the focus ring work inside it; every pair is checked by
+ * tests/playground.test.ts: fg 15.4:1, muted 9.8:1, pink accent 7.8:1, cyan focus 12.1:1, and
+ * the same text pairs on the raised and nav surfaces.
+ */
+.ultraviolet {
+  --surface: 25 19 46; /* #19132E */
+  --fg: 245 234 255; /* #F5EAFF */
+  --fg-muted: 201 185 229; /* #C9B9E5 */
+  --accent: 255 131 183; /* #FF83B7 pink */
+  --focus: 131 227 241; /* #83E3F1 cyan */
+  --control: 201 185 229; /* = muted */
+  --rule: 74 61 120; /* #4A3D78: decorative only */
+  --duo-art: screen;
+  --uv-orchid: 195 154 255; /* #C39AFF */
+  --uv-cyan: 131 227 241; /* #83E3F1 */
+  --uv-pink: 255 131 183; /* #FF83B7 */
+  --uv-raised: 34 26 62; /* #221A3E: quiet interludes */
+  --uv-nav: 16 13 32; /* #100D20: navigation */
+  --uv-print: 250 247 255; /* #FAF7FF: white studio prints */
+  --uv-print-ink: 25 19 46; /* = surface: text on a print */
+}

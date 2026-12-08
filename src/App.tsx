@@ -20,6 +20,9 @@ const StyleGuide = lazy(() => import('./styleguide/StyleGuide'));
 const MakeItYours = lazy(() => import('./prototype/make-it-yours/MakeItYours'));
 // Discovery experience preview (#/preview/living?d=<id>, PR 3): unlisted, code-split; sets its own title.
 const Living = lazy(() => import('./preview/living/Living'));
+// Creative Study 06 preview, The Cultural Entrance (#/preview/playground, Assignment 02): unlisted,
+// code-split, sets its own title, reads no personal data and saves nothing.
+const Playground = lazy(() => import('./preview/playground/Playground'));
 
 export default function App() {
   const route = useRoute();
@@ -33,7 +36,7 @@ export default function App() {
       document.title = 'Make it yours (prototype) — Personal Playground';
       return;
     }
-    if (route.preview === 'preview/living') return;
+    if (route.preview === 'preview/living' || route.preview === 'preview/playground') return;
     const label = NAV.find((n) => n.route === route.name)?.label ?? (route.name === 'backup' ? 'Backup' : '');
     document.title = route.name === 'home' ? 'Personal Playground' : `${label} — Personal Playground`;
   }, [route.name, route.preview]);
@@ -50,6 +53,14 @@ export default function App() {
     return (
       <Suspense fallback={<p className="p-6 font-mono text-xs uppercase tracking-label text-fg-muted">Loading prototype…</p>}>
         <MakeItYours params={route.params} />
+      </Suspense>
+    );
+  }
+
+  if (route.preview === 'preview/playground') {
+    return (
+      <Suspense fallback={<p className="p-6 font-mono text-xs uppercase tracking-label text-fg-muted">Loading preview…</p>}>
+        <Playground params={route.params} />
       </Suspense>
     );
   }

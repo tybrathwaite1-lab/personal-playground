@@ -1,8 +1,51 @@
 # Status
 
-**As of 2026-12-07.** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
+**As of 2026-12-08.** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
 
 ## Current verified baseline
+
+- **`main` at `293d435f98205d73c7be3339613553e0fc41ab93`** (PR #64, Creative Integration Assignment 01: the Creative Study 06 benchmark and imagery feasibility, documentation only), merged 2026-12-08 by owner authorisation, pinned to the approved head `62d2d4d`; the trees are identical (`dd203f1`).
+- **Post-merge workflows on `293d435`, all passing:** Deploy to GitHub Pages 47969936745 (production smoke: deployed commit matches), Visual check 47969936773, strict style guide 47969936736, Publish visual results 47970557496.
+- **Production** serves `293d435` (its `version.json`, read 2026-12-08). Real-device verification remains outstanding.
+- **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
+
+## Recently completed
+
+- **PR #64, Assignment 01:** benchmark record ([references/creative-study-06](references/creative-study-06/README.md)) and [imagery, Issue One and typography research](research/CULTURAL_IMAGERY_FEASIBILITY.md).
+- **Owner approvals for Assignment 02 (2026-12-07):** Issue One "Loops & Combos" led by Daigo; the imagery clearance shortlist; Red Hat Display and Unbounded; the After Hours × Studio wall desktop direction; asset acquisition through the linked computer (DECISIONS 2026-12-07, Assignment 02).
+
+## Current phase and active objective
+
+**Creative integration against Creative Study 06** (DECISIONS 2026-12-07).
+
+**Active objective: Creative Integration, Assignment 02: The Cultural Entrance** (in review). The first working preview: an isolated, unlisted Ultraviolet shell with four destinations at `#/preview/playground`, and Issue One of the Living Cover as its Home. Production, its navigation, Sync and storage are unchanged.
+
+## Next decision gate
+
+Independent review of the Assignment 02 PR, comparison against the Creative Study 06 benchmark, owner creative review, and owner merge authorisation. Then step 3 of the sequence (connected Discovery and Explore), which needs its own brief.
+
+## Blockers
+
+None technical. Image rights remain the main creative constraint (anime, album and game artwork; see the research). Desktop and full atmosphere references are still outstanding creative deliverables.
+
+## Schedule
+
+- **December 18 is a progress checkpoint, not a delivery deadline.** The freeze is outcome-based: quality over dates.
+- Real-device mobile verification and independent tester evaluation come before any production promotion (ROADMAP).
+
+## Open backlog
+
+Open issues: PP-005 #6, PP-006 #7, PP-007 #8, PP-009 #10, PP-010 #11. Deferred ideas are in the [Idea Vault](IDEA_VAULT.md).
+
+---
+
+## Historical record (preserved; not current)
+
+Written 2026-11-24 to 2026-12-07. Statements in this section ("in progress", "in review", "current", "next") describe the project at the time they were written. Where they conflict with the current section above, the current section is right: for example, Sprint 02's next step, Phase 3.4 and Visual Discovery I's review status have all moved on since.
+
+### Status heading as of 2026-12-07 (Assignment 01 in review)
+
+#### Current verified baseline
 
 - **`main` at `f3079c1a65856198eed27d6b8050a80be55413aa`** (PR #63, The Art of Wandering), merged 2026-12-03 by owner authorisation, pinned to the reviewed head `4e5ae51`; the trees are identical (`28a48fb`).
 - **Post-merge workflows on `f3079c1`, all passing:**
@@ -13,41 +56,35 @@
 - **Production smoke (2026-12-03, `f3079c1`), at 1280 and 390 px:** resting cues, quiet metadata, the phone section label and the forest After hours atmosphere. Limitation: viewport checks in same-origin iframes; **not real-device verification**, which remains outstanding.
 - **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
 
-## Recently completed
+#### Recently completed
 
 - **PR #63, The Art of Wandering (Creative Build 02):** merged as `f3079c1` and verified in production (above).
 - **Read-only assessments (2026-12-07):** the creative reconciliation, then the Creative Study 06 integration assessment, which ChatGPT accepted with revisions and the owner approved as the basis for the revised delivery approach (DECISIONS 2026-12-07).
 - **PR #62, Curiosity to Experience:** merged as `83e94f7`.
 
-## Current phase and active objective
+#### Current phase and active objective
 
 **Creative integration against Creative Study 06** (DECISIONS 2026-12-07). Creative Study 06 is the owner-approved primary visual and experiential benchmark.
 
 **Active objective: Creative Integration, Assignment 01: benchmark preservation and cultural imagery feasibility** (documentation and research only). Its PR holds the benchmark record ([references/creative-study-06](references/creative-study-06/README.md)), the [imagery, Issue One and typography research](research/CULTURAL_IMAGERY_FEASIBILITY.md) and these document updates. **Application implementation is not authorised.**
 
-## Next decision gate
+#### Next decision gate
 
 Independent review of the Assignment 01 PR and research findings by ChatGPT, then the owner's decisions on Issue One, imagery and the display face, then authorisation of the next implementation scope (the Ultraviolet shell, navigation and Living Cover entrance; ROADMAP).
 
-## Blockers
+#### Blockers
 
 None technical. The main constraint is **image rights**: under current policy, recognisable anime, album and game artwork would need rights-holder permission (deferred), and no openly licensed copies were found in the sources investigated. Feasibility research identifies cleared-able alternatives (photographs of real people, places and hardware; owner-supplied local photos; designed objects).
 
-## Schedule
+#### Schedule
 
 - **December 18 is a progress checkpoint, not a delivery deadline.**
 - The December 11 feature freeze is replaced by an **outcome-based freeze**: quality over dates.
 - Real-device mobile verification and independent tester evaluation come before any production promotion (ROADMAP).
 
-## Open backlog
+#### Open backlog
 
 Open issues: PP-005 #6, PP-006 #7, PP-007 #8, PP-009 #10, PP-010 #11. PP-011 #12 is closed (done in #27). Deferred ideas are in the [Idea Vault](IDEA_VAULT.md).
-
----
-
-## Historical record (preserved; not current)
-
-Written 2026-11-24 to 2026-12-03. Statements in this section ("in progress", "in review", "current", "next") describe the project at the time they were written. Where they conflict with the current section above, the current section is right: for example, Sprint 02's next step, Phase 3.4 and Visual Discovery I's review status have all moved on since.
 
 ### Status heading as of 2026-12-03 (The Art of Wandering in review)
 

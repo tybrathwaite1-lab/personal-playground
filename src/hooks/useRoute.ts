@@ -38,12 +38,13 @@ export const ROUTES: RouteName[] = [
  * never part of ROUTES (so the app, its navigation and the standard screenshot matrix are
  * unchanged). Each one is code-split.
  */
-export type PreviewName = 'styleguide' | 'preview/make-it-yours' | 'preview/living';
+export type PreviewName = 'styleguide' | 'preview/make-it-yours' | 'preview/living' | 'preview/playground';
 /**
  * Hidden review routes: #/styleguide, the Creative Slice 02 prototype (#/preview/make-it-yours)
- * and the discovery experience preview (#/preview/living?d=<id>, PR 3). Unlisted, not private.
+ * the discovery experience preview (#/preview/living?d=<id>, PR 3) and the Creative Study 06
+ * preview, The Cultural Entrance (#/preview/playground?tab=<tab>, Assignment 02). Unlisted, not private.
  */
-export const PREVIEWS: PreviewName[] = ['styleguide', 'preview/make-it-yours', 'preview/living'];
+export const PREVIEWS: PreviewName[] = ['styleguide', 'preview/make-it-yours', 'preview/living', 'preview/playground'];
 
 export interface Route {
   name: RouteName;

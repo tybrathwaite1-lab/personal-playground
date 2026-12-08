@@ -1,0 +1,852 @@
+/*
+ * The Cultural Entrance (Creative Study 06 preview, Assignment 02). Ultraviolet only, scoped to
+ * `.pg` and loaded only with this lazy chunk. Colours come from the `.ultraviolet` tokens
+ * (src/styles/tokens.css). Mobile is the primary composition; from 900px the issue becomes an
+ * asymmetric "studio wall" (After Hours × Studio, owner direction 2026-12-07): a dominant
+ * Daigo feature, staggered prints, quiet text interludes. Text never sits directly on a
+ * photograph: it sits on the surface or on a solid band.
+ */
+
+/* Display faces: approved 2026-12-07, self-hosted (src/styles/fonts/<face>/README.md), declared only here so
+   only this preview requests them. */
+@font-face {
+  font-family: 'Red Hat Display';
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../../styles/fonts/red-hat-display/red-hat-display-latin-900-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../styles/fonts/unbounded/unbounded-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.pg {
+  --pg-display: 'Red Hat Display', 'Arial Black', 'Helvetica Neue', system-ui, sans-serif;
+  --pg-accent: 'Unbounded', 'Arial Black', system-ui, sans-serif;
+  --pg-text: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --pg-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --pg-gutter: 1.25rem;
+  --pg-nav-h: 4.5rem;
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: rgb(var(--surface));
+  color: rgb(var(--fg));
+  font-family: var(--pg-text);
+  font-size: 1rem;
+  line-height: 1.6;
+  padding-bottom: calc(var(--pg-nav-h) + env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
+}
+.pg a {
+  color: inherit;
+}
+.pg :focus-visible {
+  outline: 3px solid rgb(var(--focus));
+  outline-offset: 3px;
+}
+
+.pg-skip {
+  position: absolute;
+  left: var(--pg-gutter);
+  top: -4rem;
+  z-index: 80;
+  padding: 0.5rem 0.75rem;
+  background: rgb(var(--fg));
+  color: rgb(var(--surface)) !important;
+  font: 600 0.875rem/1.4 var(--pg-text);
+}
+.pg-skip:focus {
+  top: 0.5rem;
+}
+
+/* ── Top bar: the wordmark and, from 900px, the lightweight navigation ───── */
+.pg-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem var(--pg-gutter);
+}
+.pg-wordmark {
+  font: 700 0.95rem/1.1 var(--pg-accent);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  margin-right: auto;
+  padding: 0.6rem 0;
+}
+.pg-status {
+  margin: 0;
+  font: 500 0.75rem/1 var(--pg-mono);
+  color: rgb(var(--uv-cyan));
+  border: 1px solid rgb(var(--uv-cyan) / 0.6);
+  border-radius: 999px;
+  padding: 0.35rem 0.6rem;
+}
+
+.pg-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+.pg-nav a {
+  text-decoration: none;
+  color: rgb(var(--fg-muted));
+}
+.pg-nav a[aria-current='page'] {
+  color: rgb(var(--accent));
+}
+.pg-nav-top {
+  display: none;
+}
+/* Phones and small tablets: persistent bottom navigation. */
+.pg-nav-bottom {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 60;
+  background: rgb(var(--uv-nav));
+  border-top: 1px solid rgb(var(--rule));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pg-nav-bottom ul {
+  justify-content: space-around;
+}
+.pg-nav-bottom li {
+  flex: 1;
+}
+.pg-nav-bottom a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: var(--pg-nav-h);
+  font: 500 0.78rem/1.2 var(--pg-text);
+  position: relative;
+}
+.pg-nav-bottom a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 30%;
+  right: 30%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: rgb(var(--accent));
+}
+
+/* ── Shared type ─────────────────────────────────────────────────────── */
+.pg-main {
+  padding: 0 var(--pg-gutter);
+  outline: none;
+}
+.pg-kicker {
+  margin: 0 0 0.35rem;
+  font: 500 0.75rem/1.35 var(--pg-mono);
+  color: rgb(var(--uv-cyan));
+}
+.pg-hello-title,
+.pg-obj-title,
+.pg-line,
+.pg-ending-title,
+.pg-interim-title {
+  font-family: var(--pg-display);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  margin: 0;
+  outline: none;
+  text-wrap: balance;
+}
+.pg-dek {
+  margin: 0.9rem 0 0;
+  max-width: 34rem;
+  color: rgb(var(--fg-muted));
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* Buttons for destinations (the ending and the interim pages). */
+.pg-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 2px solid rgb(var(--uv-cyan));
+  border-radius: 999px;
+  font: 600 0.95rem/1.3 var(--pg-text);
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.pg-go:hover {
+  background: rgb(var(--uv-cyan));
+  color: rgb(var(--surface));
+}
+.pg-go-arrow {
+  transition: transform 160ms ease;
+}
+.pg-go:hover .pg-go-arrow {
+  transform: translateX(3px);
+}
+.pg-go-note {
+  font: 500 0.72rem/1.3 var(--pg-mono);
+  color: rgb(var(--fg-muted));
+}
+
+/* ── Photographs, prints and credits ─────────────────────────────────── */
+.pg-photo {
+  margin: 0;
+}
+.pg-photo-box {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--uv-raised));
+  aspect-ratio: 4 / 5;
+}
+.pg-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A print: the photograph on white stock, pinned slightly askew. */
+.pg-print {
+  background: rgb(var(--uv-print));
+  padding: 0.35rem;
+  box-shadow: 0 1rem 2.2rem rgb(var(--uv-nav) / 0.6);
+  transition: translate 180ms ease;
+}
+.pg-print .pg-photo-box {
+  background: rgb(var(--uv-print));
+}
+.pg-white .pg-photo img {
+  object-fit: contain;
+}
+/* Small slots only (originals that can't carry a large slot): never wider than 300px. */
+.pg-small {
+  max-width: min(100%, 15rem);
+}
+.pg-credit {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font: 500 0.68rem/1.45 var(--pg-mono);
+  color: rgb(var(--fg-muted));
+}
+.pg-credit-by {
+  white-space: nowrap;
+}
+.pg-credits {
+  margin-top: 0.9rem;
+}
+.pg-credits-line {
+  display: block;
+}
+.pg-credits-line + .pg-credits-line {
+  margin-top: 0.15rem;
+}
+.pg-credit a {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--fg-muted) / 0.5);
+  text-underline-offset: 2px;
+}
+
+/* ── Objects: a picture and its title are one link ─────────────────── */
+.pg-obj {
+  position: relative;
+  border-radius: 4px;
+}
+.pg-obj-text {
+  margin-top: 0.8rem;
+}
+.pg-obj-title {
+  font-size: 1.2rem;
+  line-height: 1.02;
+}
+.pg-obj-link {
+  text-decoration: none;
+}
+/* The whole object is the link's target area. */
+.pg-obj-link::after {
+  content: '';
+  position: absolute;
+  inset: -0.35rem;
+  z-index: 1;
+}
+.pg-obj-arrow {
+  color: rgb(var(--uv-cyan));
+  font-style: normal;
+}
+.pg-obj:hover .pg-obj-link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.pg-obj:hover .pg-print {
+  translate: 0 -4px;
+}
+@supports selector(:has(a)) {
+  .pg-obj-link:focus-visible {
+    outline: none;
+  }
+  .pg-obj:has(.pg-obj-link:focus-visible) {
+    outline: 3px solid rgb(var(--focus));
+    outline-offset: 0.5rem;
+  }
+}
+.pg-obj-dek {
+  margin: 0.35rem 0 0;
+  max-width: 30rem;
+  color: rgb(var(--fg-muted));
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.pg-obj-dek .pg-go-note {
+  display: inline-block;
+}
+.pg-ticket a {
+  position: relative;
+  z-index: 2;
+}
+
+/* ── The entrance: the Playground's greeting and a wall of objects ───── */
+.pg-hello {
+  padding-top: 0.5rem;
+}
+.pg-hello-title {
+  font-size: clamp(3rem, 2.4rem + 2.6vw, 4rem);
+  line-height: 0.95;
+}
+.pg-breadth {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  font: 700 0.7rem/1.4 var(--pg-accent);
+  letter-spacing: 0.01em;
+  color: rgb(var(--uv-orchid));
+}
+.pg-breadth li:not(:last-child)::after {
+  content: '/';
+  margin: 0 0.45rem;
+  color: rgb(var(--fg-muted));
+}
+.pg-issue-meta {
+  margin: 0.55rem 0 0;
+  font: 500 0.72rem/1.4 var(--pg-mono);
+  color: rgb(var(--fg-muted));
+}
+.pg-issue-meta span:first-child {
+  color: rgb(var(--fg));
+}
+.pg-stage {
+  margin-top: 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 1.25rem 1rem;
+  align-items: start;
+}
+.pg-stage .pg-obj-lead {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.pg-stage .pg-obj-pair,
+.pg-stage .pg-obj-objects {
+  grid-column: 2;
+}
+.pg-stage .pg-obj-lead .pg-obj-title {
+  font-size: 1.45rem;
+}
+.pg-stage .pg-obj-pair .pg-obj-dek,
+.pg-stage .pg-obj-objects .pg-obj-dek {
+  font-size: 0.82rem;
+}
+.pg-stage-credits {
+  margin-top: 1.25rem;
+}
+
+/* Prints in the entrance */
+.pg-obj-lead .pg-print-1 {
+  rotate: -1deg;
+}
+.pg-obj-pair .pg-print-1 {
+  rotate: 2.5deg;
+}
+.pg-obj-pair .pg-print-2 {
+  width: 68%;
+  margin: -2.5rem 0 0 auto;
+  rotate: -3.5deg;
+  position: relative;
+}
+.pg-obj-pair .pg-print-2 .pg-photo-box {
+  aspect-ratio: 1;
+}
+.pg-obj-objects .pg-photo-box {
+  aspect-ratio: 4 / 3;
+}
+.pg-obj-objects .pg-print-1 {
+  rotate: -2deg;
+}
+.pg-obj-objects .pg-print-2 {
+  width: 70%;
+  margin: -1.25rem 0 0 30%;
+  rotate: 3deg;
+  position: relative;
+}
+
+/* ── A quiet line between the entrance and the wall ─────────────────── */
+.pg-line {
+  margin: 3.5rem 0 3rem;
+  max-width: 20ch;
+  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.6rem);
+  line-height: 1.02;
+  color: rgb(var(--uv-orchid));
+}
+
+/* ── The wall (phones) ──────────────────────────────────────────────── */
+.pg-wall {
+  display: grid;
+  gap: 4rem;
+}
+.pg-wall .pg-obj-title {
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem);
+}
+.pg-wall .pg-obj-dek {
+  font-size: 1rem;
+}
+
+.pg-obj-listening .pg-visual {
+  display: flex;
+  align-items: flex-end;
+}
+.pg-card {
+  position: relative;
+  flex: none;
+  width: 62%;
+  aspect-ratio: 1;
+  background: rgb(var(--uv-orchid));
+  color: rgb(var(--surface));
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  rotate: -2deg;
+  box-shadow: 0 1rem 2.2rem rgb(var(--uv-nav) / 0.6);
+  overflow: hidden;
+}
+.pg-card-side {
+  font: 500 0.68rem/1.2 var(--pg-mono);
+}
+.pg-card-grooves {
+  position: absolute;
+  right: -28%;
+  bottom: -28%;
+  width: 92%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgb(var(--surface) / 0.85) 0 1px, transparent 1px 5px);
+  opacity: 0.55;
+}
+.pg-card-artist {
+  margin-top: auto;
+  font: italic 900 clamp(1.6rem, 1.2rem + 2vw, 2.4rem) / 0.95 var(--pg-display);
+}
+.pg-card-with,
+.pg-card-work {
+  position: relative;
+  font: 600 0.82rem/1.35 var(--pg-text);
+}
+.pg-card-note {
+  position: relative;
+  font: 700 0.62rem/1.3 var(--pg-accent);
+  margin-top: 0.4rem;
+}
+.pg-obj-listening .pg-print-1 {
+  width: 44%;
+  margin: 0 0 -1.25rem -6%;
+  rotate: 2deg;
+  position: relative;
+}
+.pg-obj-listening .pg-photo-box {
+  aspect-ratio: 2 / 3;
+}
+.pg-obj-listening .pg-obj-text {
+  margin-top: 2rem;
+}
+
+.pg-obj-interruption {
+  margin: 0 calc(-1 * var(--pg-gutter));
+  padding-bottom: 1.5rem;
+  background: rgb(var(--uv-raised));
+}
+.pg-obj-interruption .pg-print {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.pg-obj-interruption .pg-photo-box {
+  aspect-ratio: 16 / 9;
+}
+.pg-obj-interruption .pg-obj-text {
+  padding: 0 var(--pg-gutter);
+}
+
+.pg-obj-bridge .pg-print-1 {
+  width: 86%;
+  rotate: -1.5deg;
+}
+.pg-obj-bridge .pg-photo-box {
+  aspect-ratio: 3 / 2;
+}
+.pg-ticket {
+  position: relative;
+  width: 84%;
+  margin: -2.25rem 0 0 auto;
+  padding: 1rem 1.1rem 0.9rem 1.4rem;
+  background: rgb(var(--uv-pink));
+  color: rgb(var(--surface));
+  border-left: 3px dashed rgb(var(--surface) / 0.55);
+  rotate: 2deg;
+  box-shadow: 0 1rem 2.2rem rgb(var(--uv-nav) / 0.6);
+}
+.pg-ticket p {
+  margin: 0;
+}
+.pg-ticket-admit {
+  font: 500 0.7rem/1.3 var(--pg-mono);
+}
+.pg-ticket-name {
+  margin: 0.2rem 0 0.6rem !important;
+  font: 700 1.05rem/1.15 var(--pg-accent);
+}
+.pg-ticket dl {
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.pg-ticket dl div {
+  display: grid;
+  grid-template-columns: 3.6rem 1fr;
+  gap: 0.5rem;
+}
+.pg-ticket dt {
+  font: 500 0.72rem/1.4 var(--pg-mono);
+}
+.pg-ticket dd {
+  margin: 0;
+  font: 600 0.85rem/1.4 var(--pg-text);
+}
+.pg-ticket-check {
+  margin-top: 0.4rem !important;
+}
+.pg-ticket-check a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  font: 600 0.85rem/1.3 var(--pg-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pg-obj-interlude {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.pg-obj-interlude .pg-visual {
+  flex: none;
+  width: 34%;
+}
+.pg-obj-interlude .pg-print-1 {
+  rotate: -4deg;
+}
+.pg-obj-interlude .pg-photo-box {
+  aspect-ratio: 3 / 4;
+}
+.pg-obj-interlude .pg-obj-text {
+  margin: 0;
+}
+.pg-wall .pg-obj-interlude .pg-obj-title {
+  font-size: clamp(1.35rem, 1.15rem + 1vw, 1.9rem);
+}
+
+.pg-ending {
+  margin: 4.5rem 0 3rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid rgb(var(--rule));
+}
+.pg-ending-title {
+  font-size: clamp(2.2rem, 1.7rem + 2.6vw, 4rem);
+  line-height: 0.98;
+}
+.pg-ending p {
+  margin: 0.6rem 0 0;
+  color: rgb(var(--fg-muted));
+}
+.pg-ending-links,
+.pg-interim-links {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ── The other destinations, for now ─────────────────────────────────── */
+.pg-interim {
+  padding: 3rem 0 4rem;
+  max-width: 40rem;
+}
+.pg-interim-title {
+  font-size: clamp(2.6rem, 1.85rem + 3.6vw, 5rem);
+  line-height: 0.98;
+}
+.pg-interim-links {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.pg-interim-links li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.pg-footer {
+  padding: 1.5rem var(--pg-gutter) 2rem;
+  border-top: 1px solid rgb(var(--rule));
+  font-size: 0.875rem;
+  color: rgb(var(--fg-muted));
+}
+.pg-footer p {
+  margin: 0 0 0.6rem;
+  max-width: 44rem;
+}
+.pg-quiet-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline-block;
+  padding: 0.6rem 0;
+}
+
+/* ── Desktop: the studio wall ────────────────────────────────────────── */
+@media (min-width: 900px) {
+  .pg {
+    --pg-gutter: clamp(2rem, 4vw, 4rem);
+    padding-bottom: 0;
+  }
+  .pg-nav-bottom {
+    display: none;
+  }
+  .pg-nav-top {
+    display: block;
+  }
+  .pg-nav-top ul {
+    gap: 0.25rem;
+  }
+  .pg-nav-top a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    font: 500 0.95rem/1 var(--pg-text);
+    border-bottom: 2px solid transparent;
+  }
+  .pg-nav-top a:hover {
+    color: rgb(var(--fg));
+  }
+  .pg-nav-top a[aria-current='page'] {
+    border-bottom-color: rgb(var(--accent));
+  }
+  .pg-top {
+    max-width: 90rem;
+    margin: 0 auto;
+    padding: 1rem var(--pg-gutter);
+    gap: 1.5rem;
+  }
+  .pg-wordmark {
+    font-size: 1.05rem;
+  }
+  .pg-main,
+  .pg-footer {
+    max-width: 90rem;
+    margin: 0 auto;
+  }
+
+  /* The entrance: the greeting to the left, the wall of objects to the right. */
+  .pg-entrance {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1.25rem, 2vw, 2.5rem);
+    align-items: center;
+    padding-top: 1rem;
+  }
+  .pg-hello {
+    grid-column: 1 / 5;
+    grid-row: 1;
+    align-self: start;
+    padding: clamp(3rem, 12vh, 8rem) 0 0;
+  }
+  .pg-hello-title {
+    font-size: clamp(4rem, 1rem + 5.6vw, 7.25rem);
+    line-height: 0.9;
+  }
+  .pg-breadth {
+    margin-top: 1.25rem;
+    font-size: 0.78rem;
+  }
+  .pg-issue-meta {
+    margin-top: 0.9rem;
+    font-size: 0.78rem;
+  }
+  .pg-stage {
+    grid-column: 5 / 13;
+    grid-row: 1;
+    margin: 0;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 1.75rem 0;
+  }
+  /* Square on desktop, framed to keep the venue's pole out of shot. */
+  .pg-stage .pg-obj-lead .pg-photo-box {
+    aspect-ratio: 1;
+  }
+  .pg-stage .pg-obj-lead .pg-photo img {
+    object-position: 18% 40% !important;
+  }
+  .pg-stage .pg-obj-pair .pg-print-1 .pg-photo-box {
+    aspect-ratio: 1;
+  }
+  .pg-stage .pg-obj-lead .pg-obj-title {
+    font-size: 2rem;
+  }
+  .pg-stage .pg-obj-lead .pg-obj-dek {
+    font-size: 1rem;
+    max-width: 32rem;
+  }
+  /* Neighbours share space: the prints overlap the lead's edge. */
+  .pg-stage .pg-obj-pair,
+  .pg-stage .pg-obj-objects {
+    margin-left: -1.5rem;
+    z-index: 3;
+  }
+  .pg-stage .pg-obj-pair {
+    margin-top: 0.5rem;
+  }
+  .pg-stage .pg-obj-pair .pg-print-1 {
+    width: 86%;
+  }
+  .pg-stage .pg-obj-pair .pg-obj-text,
+  .pg-stage .pg-obj-objects .pg-obj-text {
+    padding-left: 2rem;
+  }
+  /* The Dreamcast steps in under the lead, staggered: the wall, not a column. */
+  .pg-stage .pg-obj-lead {
+    grid-row: 1;
+  }
+  .pg-stage .pg-obj-objects {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    margin: -0.5rem 0 0 34%;
+    width: 46%;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    column-gap: 1.5rem;
+    align-items: end;
+  }
+  .pg-stage .pg-obj-objects .pg-obj-text {
+    padding: 0;
+  }
+  .pg-stage-credits {
+    grid-column: 5 / 13;
+    grid-row: 2;
+    margin-top: 1.5rem;
+  }
+
+  .pg-line {
+    margin: 5rem 0 4rem calc(100% / 12);
+  }
+
+  /* The wall: neighbouring discoveries share rows, staggered, no grid of cards. */
+  .pg-wall {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1.25rem, 2vw, 2.5rem);
+    row-gap: 5rem;
+    align-items: start;
+  }
+  .pg-obj-listening {
+    grid-column: 1 / 6;
+    grid-row: 1;
+    margin-top: 2rem;
+  }
+  .pg-obj-interruption {
+    grid-column: 7 / 13;
+    grid-row: 1;
+    margin: 0 calc(-1 * var(--pg-gutter)) 0 0;
+  }
+  .pg-obj-interruption .pg-photo-box {
+    aspect-ratio: 3 / 2;
+  }
+  .pg-obj-interruption .pg-obj-text {
+    padding: 0 2rem;
+  }
+  .pg-obj-bridge {
+    grid-column: 2 / 8;
+    grid-row: 2;
+  }
+  .pg-obj-bridge .pg-visual {
+    display: flex;
+    align-items: flex-start;
+  }
+  .pg-obj-bridge .pg-print-1 {
+    width: 64%;
+    flex: none;
+  }
+  .pg-obj-bridge .pg-ticket {
+    width: 44%;
+    flex: none;
+    margin: 3rem 0 0 -8%;
+  }
+  .pg-obj-bridge .pg-obj-text {
+    max-width: 30rem;
+  }
+  .pg-obj-interlude {
+    grid-column: 9 / 13;
+    grid-row: 2;
+    align-self: center;
+  }
+  .pg-obj-interlude .pg-visual {
+    width: 40%;
+  }
+  .pg-ending {
+    margin: 6rem 0 4rem calc(100% / 12);
+    max-width: 52rem;
+  }
+  .pg-interim {
+    padding: 5rem 0 6rem calc(100% / 12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-go,
+  .pg-go-arrow,
+  .pg-print {
+    transition: none;
+  }
+  .pg-obj:hover .pg-print {
+    translate: none;
+  }
+  .pg-go:hover .pg-go-arrow {
+    transform: none;
+  }
+}

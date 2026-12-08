@@ -145,3 +145,44 @@ Specimen: [`typography-specimen.jpg`](../references/creative-study-06/typography
   - a metric-matched local fallback (`size-adjust`) to keep layout shift down;
   - loaded only where it's used (the precedent is Newsreader, D1).
 - **Final selection is a visual review** (ChatGPT and owner) against the benchmark, ideally on real phones.
+
+## 6. Clearance record (Assignment 02, 2026-12-07 to 2026-12-08)
+
+The owner approved the shortlist on 2026-12-07 (DECISIONS, Assignment 02). Each image was re-checked before integration.
+
+**Retrieval and provenance:**
+- Each original was downloaded from its `upload.wikimedia.org` URL (the Commons API's `imageinfo.url`), through the built-in browser on the owner's linked computer. This workspace has no route to Wikimedia.
+- Every file's **SHA-1 matched the Commons `imageinfo.sha1`**.
+- The originals were used only to make local development variants with the existing `scripts/images/process.ts`. `public/images/editorial/` is gitignored; CI builds its own copies from the same URLs with `scripts/images/fetch.ts`. **No image file is committed.**
+
+| Registry id | Commons file | SHA-1 (original) | Licence evidence | Identity | Technical |
+|---|---|---|---|---|---|
+| `img-daigo-evo-2011` (F1) | `Daigo_playing.jpg`, Andy L | `2429d09befae47f301fe4d1d42f9e213a370638e` | CC BY-SA 2.0. **FlickreviewR passed 2021-04-29** (author andy liang, source flickr.com/photos/30923616@N00/6005694115). **The Flickr original returned 404 on 2026-12-07**; CC licences are irrevocable, so the Commons review is the preserved evidence. | Commons category "Evolution Championship 2011"; taken 2011-07-29 (Evo 2011, Las Vegas). Captioned as 2011, never as the 2004 match. | 4272×2848 → 1200×800 and 600×400 WebP. Phones use a portrait crop at `38% 40%`, which avoids the vertical pole. Spectators are identifiable: editorial use only. Share-alike applies to the variants (IMAGE_CREDITS.md). |
+| `img-mf-doom-2011` (H1) | `MF_Doom_-_23_July_2011_02.jpg`, possan | `552364bd1bb5f03e15b6248169ae0ce3ec1fb4f7` | CC BY 2.0. **Flickr licence confirmed live 2026-12-07** (by/2.0). FlickreviewR passed 2021-01-04. | Commons category "MF Doom in 2011"; Flickr date taken 2011-07-23 | 1996×3000 |
+| `img-shing02-bpm-2011` (H5) | `Shing02 & DJ Ice Water @ b.p.m. 9/24/11 - 13`, May S. Young | `afc3409868636cc10835aac8593c12e0f5b56863` | CC BY 2.0. **Flickr licence confirmed live**. FlickreviewR passed. | Shing02 at b.p.m., New York, 2011-09-24. Captioned as Shing02, never as Nujabes. | **683×1024: small slot only.** The page uses the 600 px file (no `srcset`) in a slot capped at 240 px. The pipeline never enlarges (its 1200 variant stays 683 px wide and is not used). Checked by tests and the strict style guide. |
+| `img-meikyoku-kissa-lion-2020` (H6) | `Lion_front.jpg`, 遡雨祈胡 | `b0f2dd87c0b791f7281800e93c4e95d84e4e565d` | CC BY-SA 4.0, own work | Commons category "Meikyoku Kissa Lion"; 2020-06-19 | 4128×2336. Architecture in Japan (freedom of panorama); signage incidental. |
+| `img-dreamcast-controller-vmu` (D1) | `Sega-Dreamcast-Cont-n-VMU.jpg`, Evan-Amos | `0b9dabac750f9a461fcfdf383103df74dcd83c2b` | Public domain (PD-self) | Commons categories: controller, VMU | 4410×3390. Shown as a white studio print (no cut-out). |
+| `img-dreamcast-console` (D2) | `Sega-Dreamcast-Console-BR.jpg`, Evan-Amos | `d45f70f9d6565c53b2f38d1e6d5a5e03fa7ddc3a` | Public domain | The console from the rear (its ports), as captioned | 3720×2730 |
+| `img-dreamcast-vmu` (D3) | `Sega-Dreamcast-VMU.jpg`, Evan-Amos | `d784c5f837e6c7c1d63c562dc518c2c90afdca0b` | Public domain | VMU, without cap | 2600×3500 |
+
+**F3 (`Japanese_shmup_arcade.jpg`, Hey arcade): assessed, not used.**
+- The Taito Egret II cabinets carry Taito's trademark, used descriptively.
+- The gameplay on the screens is incidental: several screens, partly obscured and motion-blurred, with no title screens or logos legible.
+- **Above the cabinets, however, hang promotional posters with prominent illustrated key art (third-party artwork).** The existing pipeline doesn't crop, and every stored variant would keep them.
+- Following the owner's rule ("use existing cleared F6 if uncertain"), the bridge uses **F6, Game Center Mikado**.
+
+**Designed objects** (type only, no imitation of any cover or logo):
+- the Nujabes **listening card**, alongside the H5 print;
+- the **Dojo night ticket**, which repeats only what the Local Playground record says (monthly Sunday, Lowry Parcade, 1213 W Waters Ave, about $5 dojo + $10 entry) with no invented date (tests/playground.test.ts).
+
+### Creative revision of PR #65 (2026-12-08): Dojo facts re-verified
+
+Checked against Lowry Parcade's own event pages on 2026-12-08:
+- **Listing:** "Tampa Gaming Dojo – Monthly Tournament" on Sundays, 1–7 pm. **Not every month:** 2026 editions on 22 Feb, 29 Mar, 24 May, 14 Jun, 27 Sep, 18 Oct and 6 Dec.
+- **Latest edition (6 Dec 2026):** Tekken 8, Ultra Street Fighter 4 and Street Fighter 6. **No 3rd Strike.**
+- **Fees:** "Dojo Fee – $5 / Entry Fee $10 (100% entry goes to players)". Bring your own controller.
+- **No Dojo date listed** between 10 and 25 December.
+
+The ticket now says "Sunday, 1–7 pm, most months" and "$5 dojo fee + $10 entry", lists the latest games, and links to **https://lowryparcade.com/events/list/** as the route to upcoming dates. That is the venue's events list, where Dojo editions appear. The venue's tournament link (start.gg/gamingdojo) only redirects to the latest, already-past bracket.
+
+**Note for the owner (not changed here, outside this scope):** the Local Playground record for Lowry Parcade (`src/data/places.ts`, production content) still mentions 3rd Strike among recent games and a "monthly" schedule. A separate content update could refresh it.

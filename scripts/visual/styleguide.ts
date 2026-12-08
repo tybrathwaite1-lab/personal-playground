@@ -1038,6 +1038,114 @@ async function shellChecks(browser: Browser, origin: string, blocked: Set<string
 }
 
 /** Bundle facts from dist/: font files, the style guide chunk, and the app entry. */
+/**
+ * Creative Integration Assignment 02, The Cultural Entrance (#/preview/playground): the
+ * unlisted Creative Study 06 preview in Ultraviolet. Issue One at phone and desktop widths and
+ * one interim destination, with axe, overflow, broken words in headings, page errors, every
+ * named photograph loaded (or explicitly reported missing), the Shing02 photo in its small slot
+ * from the 600 px file, and the approved display faces requested here and nowhere else (the
+ * app's Home is checked too). The clock is after Drop issue 3, so the whole issue shows.
+ */
+const PG_TIME = '2026-12-08T20:00:00-05:00';
+const PG_STATES: { name: string; tab: string; widths: number[] }[] = [
+  { name: 'home', tab: '', widths: [360, 390, 430, 1280, 1440] },
+  { name: 'go-out', tab: 'go-out', widths: [390, 1280] },
+];
+const PG_HEIGHTS: Record<number, number> = { 360: 780, 390: 844, 430: 932, 1280: 800, 1440: 900 };
+interface PlaygroundResult {
+  state: string;
+  width: number;
+  broken: string[];
+  images: { id: string; loaded: boolean; width: number; src: string }[];
+  problems: string[];
+  fonts: string[];
+  overflowPx: number;
+  offenders: string[];
+  pageErrors: string[];
+  axe: WidthResult['axe'];
+  files: string[];
+}
+async function playgroundChecks(browser: Browser, origin: string, blocked: Set<string>) {
+  const out: PlaygroundResult[] = [];
+  await mkdir(join(OUT, 'playground'), { recursive: true });
+  for (const st of PG_STATES)
+    for (const width of st.widths) {
+      const ctx = await browser.newContext({ viewport: { width, height: PG_HEIGHTS[width] }, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'America/New_York', reducedMotion: 'reduce', serviceWorkers: 'block' });
+      await ctx.addInitScript(NAME_SHIM);
+      await ctx.route('**/*', (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin) return route.continue();
+        blocked.add(url.host);
+        return route.abort('blockedbyclient');
+      });
+      const faces: string[] = [];
+      ctx.on('request', (r) => /red-hat-display|unbounded/i.test(r.url()) && faces.push(r.url().replace(/^.*\//, '')));
+      const { page, errors } = await open(ctx, origin, `#/preview/playground${st.tab ? `?tab=${st.tab}` : ''}`, PG_TIME);
+      await page.waitForFunction((v) => document.querySelector('main')?.getAttribute('data-playground-view') === v, st.tab || 'home');
+      await hideBodyGrain(page);
+      // Load every lazy photograph before measuring and capturing.
+      await page.evaluate(async () => {
+        for (const i of document.images) i.loading = 'eager';
+        await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined)));
+      });
+      await page.waitForTimeout(250);
+      const broken = await page.evaluate(() => {
+        const bad: string[] = [];
+        for (const el of document.querySelectorAll('main h1, main h2, .pg-card-artist, .pg-ticket-name')) {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const text = n.textContent ?? '';
+            for (const m of text.matchAll(/\S+/g)) {
+              const r = document.createRange();
+              r.setStart(n, m.index!);
+              r.setEnd(n, m.index! + m[0].length);
+              if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) bad.push(m[0]);
+            }
+          }
+        }
+        return bad;
+      });
+      const images = await page.evaluate(() =>
+        [...document.querySelectorAll('figure[data-image] img')].map((i) => ({
+          id: i.closest('figure')!.getAttribute('data-image')!,
+          loaded: (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0,
+          width: Math.round(i.getBoundingClientRect().width),
+          src: (i as HTMLImageElement).currentSrc.replace(/^.*\//, ''),
+        })),
+      );
+      const problems: string[] = [];
+      for (const i of images) if (!i.loaded) problems.push(`${i.id} did not load`);
+      const shing = images.find((i) => i.id === 'img-shing02-bpm-2011');
+      if (st.name === 'home' && !shing) problems.push('Shing02 missing');
+      if (shing && (!/-600\.webp$/.test(shing.src) || shing.width > 300)) problems.push(`Shing02 outside its small slot (${shing.src}, ${shing.width}px)`);
+      if (st.name === 'home' && images.length !== 9) problems.push(`expected 9 photographs, found ${images.length}`);
+      const loadedFaces = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded' && /Red Hat Display|Unbounded/.test(f.family)).map((f) => `${f.family.replace(/"/g, '')} ${f.weight} ${f.style}`));
+      if (!loadedFaces.includes('Red Hat Display 900 italic') || !loadedFaces.includes('Unbounded 700 normal')) problems.push(`display faces not applied: ${loadedFaces.join(', ') || 'none'}`);
+      const axe = (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.map((v) => ({
+        id: v.id,
+        impact: v.impact ?? null,
+        nodes: v.nodes.length,
+        targets: v.nodes.slice(0, 4).map((n) => n.target.join(' ')),
+      }));
+      const { overflowPx, offenders } = await measureOverflow(page);
+      const files = [`playground/${st.name}-${width}-fold.jpg`, `playground/${st.name}-${width}.jpg`];
+      await page.screenshot({ path: join(OUT, files[0]), type: 'jpeg', quality: 82 });
+      await page.screenshot({ path: join(OUT, files[1]), type: 'jpeg', quality: 74, fullPage: true });
+      out.push({ state: st.name, width, broken, images, problems, fonts: [...new Set(faces)], overflowPx, offenders, pageErrors: errors, axe, files });
+      await ctx.close();
+    }
+  // The app's own Home never requests the preview's faces.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await ctx.addInitScript(NAME_SHIM);
+  await ctx.route('**/*', (route) => (new URL(route.request().url()).origin === origin ? route.continue() : route.abort('blockedbyclient')));
+  const appFaces: string[] = [];
+  ctx.on('request', (r) => /red-hat-display|unbounded/i.test(r.url()) && appFaces.push(r.url().replace(/^.*\//, '')));
+  const { page: home } = await open(ctx, origin, '#/', FROZEN_TIME);
+  await home.waitForTimeout(300);
+  await ctx.close();
+  return { states: out, appHomeFaceRequests: appFaces };
+}
+
 async function bundle() {
   const assets = await readdir(join(DIST, 'assets'));
   const size = async (f: string) => {
@@ -1070,6 +1178,10 @@ async function bundle() {
     // PR 3: the discovery preview stays out of the entry bundle.
     entryContainsLiving: /Follow a thread|Editorial connection|living-discovery|data\/preview\/living\.json/.test(entryText),
     livingChunks: living,
+    // Assignment 02: the Creative Study 06 preview stays out of the entry bundle, with its faces.
+    entryContainsPlayground: /Loops & Combos|pg-lead|Red Hat Display|Unbounded/.test(entryText),
+    playgroundChunks: await Promise.all(assets.filter((f) => /^Playground-.*\.(js|css)$/.test(f)).map(size)),
+    playgroundFontFiles: assets.filter((f) => /red-hat-display|unbounded/i.test(f)),
   };
 }
 
@@ -1107,6 +1219,13 @@ function markdown(r: Awaited<ReturnType<typeof run>>) {
   for (const x of r.living)
     L.push(
       `- ${!x.broken.length && !x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.view}${x.composition ? `, composition ${x.composition}` : ''}${x.connections !== null ? `, ${x.connections} connection(s)` : ''}; axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; ${x.broken.length ? `BROKEN words: ${x.broken.join(', ')}` : 'no broken words'}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
+    );
+  L.push('');
+  L.push('## The Cultural Entrance (Assignment 02, #/preview/playground)', '');
+  L.push(`Clock ${PG_TIME} (after Drop issue 3). App Home requested the preview's faces: ${r.playground.appHomeFaceRequests.length ? r.playground.appHomeFaceRequests.join(', ') : 'no'}. Entry bundle contains the preview: ${r.bundle.entryContainsPlayground ? 'YES' : 'no'}; chunks: ${r.bundle.playgroundChunks.map((c) => `${c.file} ${c.bytes} B (${c.gzip} B gzip)`).join(', ') || 'NONE'}; font files: ${r.bundle.playgroundFontFiles.join(', ') || 'NONE'}.`, '');
+  for (const x of r.playground.states)
+    L.push(
+      `- ${!x.broken.length && !x.problems.length && !x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.images.length} photograph(s), ${x.images.filter((i) => i.loaded).length} loaded${x.problems.length ? `; PROBLEMS: ${x.problems.join('; ')}` : ''}; faces requested: ${x.fonts.join(', ') || 'none'}; axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; ${x.broken.length ? `BROKEN words: ${x.broken.join(', ')}` : 'no broken words'}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
     );
   L.push('');
   L.push('## Visual Discovery I: authentic imagery', '');
@@ -1161,6 +1280,7 @@ async function run() {
     const prototype = await prototypeChecks(browser, origin, blocked);
     const shell = await shellChecks(browser, origin, blocked);
     const living = await livingChecks(browser, origin, blocked);
+    const playground = await playgroundChecks(browser, origin, blocked);
     const visualDiscovery = await visualDiscoveryChecks(browser, origin, blocked);
     const vdWeights = await visualDiscoveryWeights();
     const b = await bundle();
@@ -1190,8 +1310,11 @@ async function run() {
       living.reduce((n, x) => n + x.broken.length + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
       visualDiscovery.reduce((n, x) => n + x.problems.length + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length + (x.figureShift > 0.01 ? 1 : 0), 0) +
       (b.entryContainsLiving || !b.livingChunks.length ? 1 : 0) +
+      playground.states.reduce((n, x) => n + x.broken.length + x.problems.length + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
+      (playground.appHomeFaceRequests.length ? 1 : 0) +
+      (b.entryContainsPlayground || !b.playgroundChunks.length || b.playgroundFontFiles.length !== 2 ? 1 : 0) +
       (fontOk ? 0 : 1);
-    return { branch: opt('branch') ?? 'local', commit: opt('commit') ?? 'local', findings, widths, reducedMotion: motion, cover, atmospheres, prototype, shell, living, visualDiscovery, vdWeights, home, bundle: b, blockedHosts: [...blocked].sort() };
+    return { branch: opt('branch') ?? 'local', commit: opt('commit') ?? 'local', findings, widths, reducedMotion: motion, cover, atmospheres, prototype, shell, living, playground, visualDiscovery, vdWeights, home, bundle: b, blockedHosts: [...blocked].sort() };
   } finally {
     await browser.close();
     server.close();

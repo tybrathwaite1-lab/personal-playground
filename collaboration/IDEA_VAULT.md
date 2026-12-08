@@ -72,16 +72,39 @@ Seeded 2026-12-03 from DECISIONS, HANDOFF, ROADMAP, STATUS and the architecture 
 | Anime imagery beyond writing and connections | [Imagery feasibility](research/CULTURAL_IMAGERY_FEASIBILITY.md) | Rights-holder permission or embeds (both deferred) | — |
 | Graffiti imagery | As above | Per-photo artist-rights review (no freedom of panorama for 2D works in the US or Japan); Drop issue 7's date | — |
 
+## Cohesion pass (non-blocking refinements from PR #65 review, 2026-12-08; deferred)
+
+Recorded at creative acceptance of `2a2223a`; for the later cohesion pass (step 5 of the sequence), not separate scope.
+
+| Refinement | Origin | What it would need |
+|---|---|---|
+| Quieter photo attribution under the entrance (five credit lines on phones) | PR #65 revision handoff | A design for compact but honest credits, keeping every photo credited |
+| A more cinematic desktop lead (Daigo is a square print, traded for overlapping neighbours) | PR #65 revision | Composition study against the After Hours × Studio wall reference |
+| Madlib reads small on phones (tucked under DOOM) | PR #65 revision | Stack proportions |
+| Daigo's original is 3:2; phone portrait crops render the 1200 px file at about 1.4× on 2× screens | PR #65 | A portrait-friendly source or crop policy; no pipeline-wide change |
+| "Opens the current app" notes wrap in the narrow entrance column at 360 px | PR #65 revision captures | Copy or placement |
+| The Dojo ticket: owner photography of Lowry Parcade could join or replace the designed ticket | Owner, 2026-12-07 | Owner photos (EXIF/GPS stripped, DECISIONS 2026-11-17) |
+| Explore, Go out and My finds are simple interim pages | PR #65 (by design) | Steps 3–4 of the sequence |
+| The After Hours × Studio wall desktop reference file has not been received | Assignment 02 | The reference, then a comparison |
+| Real-device and stranger testing of the preview | Acceptance criteria | Testers and devices (step 5–6) |
+
 ## Reliability and data (non-essential engineering)
 
 These are recorded here so they aren't lost; confirmed security or data-integrity defects are never deferred here (PROTOCOL rule 7).
 
 | Idea | Origin | Notes |
 |---|---|---|
+| **Intermittent figure shift on the Weekly Drop (Quiet Room, 390 px)** in the strict style guide | PR #65, run 47987644250 attempt 1 (2026-12-08): 1 finding, figure shift 0.06 (threshold 0.01) | Not reproduced: attempt 2 and three dispatched runs on the same head (48082133496, 48083916668, 48085887058) measured 0, as did the 8 strict runs before it. The page-level CLS of that state varies between runs (0, 0.018, 0.03), so a timing-dependent shift above the figure (fonts or data) can occasionally move it. The final captures of both attempts are byte-identical. Evidence package `pr65-styleguide-attempt1-evidence.zip` (SHA-256 `cbbb30b1…ecbf5`), kept by the owner. A read-only investigation of what shifts before the figure; the threshold stays. |
 | Contact the St. Petersburg Arts Alliance about the HTTP 403 | STATUS (since 2026-11-18) | Access restrictions are not circumvented. Deferred unless material defects emerge (ratified 2026-12-03). |
 | A pending valid backup stays offered after a malformed file is chosen (low-priority UX ambiguity) | M2-6 | — |
 | Sprint 01 follow-ups: cited venue coordinates, excluding non-event listings, tombstone expiry, planner refinements, branch cleanup | HANDOFF (Sprint 01) | — |
 | The React Sync hook's stale-state guard has code review only | STATUS | Covered by PP-010 real-device work. |
+
+## Content corrections (deferred)
+
+| Correction | Origin | Notes |
+|---|---|---|
+| **Lowry Parcade's Local Playground description is stale** (`pl-lowry-parcade` in `src/data/places.ts`, production content) | Dojo re-verification, PR #65 (2026-12-08) | It still lists 3rd Strike among recent games and calls the Dojo monthly. Lowry Parcade's event pages (checked 2026-12-08): Sundays 1–7 pm in most months but not all (2026: Feb, Mar, May, Jun, Sep, Oct, Dec); the latest edition (6 Dec) ran Tekken 8, Ultra Street Fighter 4 and Street Fighter 6; $5 dojo fee + $10 entry. A small content PR with re-verification; not changed in PR #65 (scope). |
 
 ## Moved out
 
