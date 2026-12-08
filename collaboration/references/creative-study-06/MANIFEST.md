@@ -7,6 +7,7 @@ This file maps each future preview screen and state to its reference, so that co
 - **Routes are proposals.** No preview route exists yet, and none is authorised by this record.
 - **Mobile references** are at a 390 px wide viewport.
 - **Desktop references** are outstanding (README, unresolved deliverables).
+- **Reference filenames** (`01-home.png` and so on) are the actual names in the private package (README, "The wireframes"), not proposed names.
 
 ## Benchmark entries
 

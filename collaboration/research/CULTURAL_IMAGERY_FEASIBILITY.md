@@ -4,6 +4,8 @@
 
 **Researched:** 2026-12-07, against `main` at `f3079c1`. Licence, author, date and resolution come from the Wikimedia Commons API (`imageinfo` and `extmetadata`) and each file's licence templates, read on that date. Font facts come from Google Fonts' `METADATA.pb` and the Google Fonts CSS API on the same date.
 
+**Scope of the search.** The search covered Wikimedia Commons only: category listings, Commons file search, and per-file metadata, all on 2026-12-07. Other openly licensed sources (Flickr directly, Openverse, institutional archives, museum collections) were not searched. Rights holders were not contacted. So "not found", "none" and "not feasible" below are **findings within the sources investigated on that date**, not claims that no such image exists anywhere. A wider search, new uploads or permissions could change any verdict.
+
 **Benchmark:** [Creative Study 06](../references/creative-study-06/README.md).
 
 ## 1. The standard applied
@@ -14,7 +16,7 @@
   - **contextual:** depicts a real person, place or object directly connected to it;
   - **atmospheric:** sets a mood; in today's code this is the `illustrative` kind, captioned as such;
   - **designed object:** type and graphics made by us, never imitating someone else's artwork.
-- **What the study shows can't be used:** anime stills and characters, album covers, game box art, logos and screenshots. They aren't openly licensed, and generated look-alikes are excluded (DECISIONS 2026-11-17 item 6: AI-assisted illustration is for artwork only, checked for resemblance to existing characters, logos or sprites).
+- **What the study shows can't be used:** anime stills and characters, album covers, game box art, logos and screenshots. Such artwork is normally owned by studios, labels and publishers; no openly licensed copy was found in the sources investigated, and using it would need the rights holder's permission (deferred). Generated look-alikes are excluded (DECISIONS 2026-11-17 item 6: AI-assisted illustration is for artwork only, checked for resemblance to existing characters, logos or sprites).
 - **No stock filler.** A subject that can't be shown compellingly gets a different subject or a deliberate designed treatment.
 
 ## 2. Findings by cultural area
@@ -22,14 +24,14 @@
 | Area | Verdict | Why |
 |---|---|---|
 | Underground hip-hop | **Strong** | MF DOOM performing in the mask (several CC BY 2.0 photos), plus the existing Madlib subject image. Instantly recognisable without reading. |
-| Japanese music culture (Nujabes) | **Partial** | No openly licensed photo of Nujabes exists on Commons (the category is empty). Shing02, his Luv(sic) collaborator, has CC BY 2.0 performance photos, but small (683 px wide). Listening culture is well covered: Meikyoku Kissa Lion (Shibuya, since 1926). |
+| Japanese music culture (Nujabes) | **Partial** | No openly licensed photo of Nujabes was found in the sources investigated (Commons has no Nujabes category, and a file search found nothing). Shing02, his Luv(sic) collaborator, has CC BY 2.0 performance photos, but small (683 px wide). Listening culture is well covered: Meikyoku Kissa Lion (Shibuya, since 1926). |
 | Retro gaming and Dreamcast hardware | **Strong** | Evan-Amos's studio photographs: console, controller, VMU. Several are public domain, high resolution and clean-edged, ideal as collage objects. Super Potato (Akihabara retro shop) for place. |
 | Fighting games and arcade culture | **Strong** | Daigo Umehara playing at what the date indicates is Evo 2011 (CC BY-SA 2.0, 4272 px). A Hey arcade interior in Akihabara (CC BY-SA 4.0, 5312 px, cinematic blue light). The Evo 2017 arena. The existing Game Center Mikado image. Connects to Lowry Parcade, where the Tampa Gaming Dojo still runs 3rd Strike. |
-| Anime and manga | **Not feasible as imagery** | Only creator portraits exist: Shinichirō Watanabe 2025 (CC BY 4.0, low creative value) and Yoko Kanno 1999 (256 px). Recognisable anime imagery needs rights-holder permission or official embeds; both are deferred. Anime stays present through writing and connections (the Nujabes and Samurai Champloo thread), not as a lead image. |
+| Anime and manga | **Not feasible as imagery within the sources investigated** | Only creator portraits were found on Commons: Shinichirō Watanabe 2025 (CC BY 4.0, low creative value) and Yoko Kanno 1999 (256 px). Recognisable anime imagery needs rights-holder permission or official embeds; both are deferred. Anime stays present through writing and connections (the Nujabes and Samurai Champloo thread), not as a lead image. |
 | Graffiti | **Not recommended now** | Photos of graffiti reproduce the writer's 2D artwork. The US and Japan have no freedom of panorama for 2D works, so each photo needs the artist's rights checked. The Drop's graffiti issue (007) is also scheduled for 25 December. |
 | Streetwear | **Moderate** | BAPE interiors and storefronts (CC BY 2.0, CC BY-SA 4.0). They show logo-heavy products, a trademark consideration. Possible, not a priority for Issue One. |
 | Japanese architecture and design | **Moderate** | Nakagin (existing image). Meikyoku Kissa Lion's façade. Kawase Hasui prints before 1931 are public domain in the US, but the Commons scans checked are small (for example 335 px). Strong as an interlude, weaker for personal recognition. |
-| Local (Tampa Bay) | **Gap** | No Commons image of Lowry Parcade, the Tampa Gaming Dojo, local record shops or the Skatepark of Tampa. Existing policy already allows **owner-supplied photos of real places**, with EXIF and GPS stripped (DECISIONS 2026-11-17 item 6). That is the most personal and rights-clean route; it needs no spending. |
+| Local (Tampa Bay) | **Gap** | No Commons image was found of Lowry Parcade, the Tampa Gaming Dojo, local record shops or the Skatepark of Tampa. Existing policy already allows **owner-supplied photos of real places**, with EXIF and GPS stripped (DECISIONS 2026-11-17 item 6). That is the most personal and rights-clean route; it needs no spending. |
 
 ## 3. Candidate images (evidence)
 
@@ -76,14 +78,14 @@ All are on Wikimedia Commons. "Flickr review" means the file carries the Commons
 | S1 | Inside BAPE (**contextual** for streetwear). [File:Inside BAPE (3276951891).jpg](https://commons.wikimedia.org/wiki/File:Inside_BAPE_(3276951891).jpg) | paranoidnotandroid · 2009 | CC BY 2.0 | 3072 × 2304 | Product and logo display: a trademark consideration. Relates to Drop `bape-ura-harajuku` (issue 4, live by date). |
 | S2 | Bape Store Harajuku (**contextual**). [File:Bape Store Harajuku 2015.jpg](https://commons.wikimedia.org/wiki/File:Bape_Store_Harajuku_2015.jpg) | Wpcpey · 2015 | CC BY-SA 4.0 | 2112 × 1408 | As S1 |
 
-**Checked and rejected:**
-- **Nujabes:** no free images found.
-- **Hiroshi Yoshimura:** no free images; also scheduled for 1 January.
-- **3rd Strike, Cowboy Bebop and Samurai Champloo artwork:** not free.
-- **Yoko Kanno:** 256 px only.
-- **Kavinsky:** 399 px.
-- **Hasui scans:** small.
-- **Skatepark of Tampa and Lowry Parcade:** none on Commons.
+**Checked and set aside** (within the sources investigated):
+- **Nujabes:** no openly licensed image found.
+- **Hiroshi Yoshimura:** no openly licensed image found; his Drop item is also scheduled for 1 January.
+- **3rd Strike, Cowboy Bebop and Samurai Champloo artwork:** no openly licensed copy found; these works are commercially owned.
+- **Yoko Kanno:** the only file found is 256 px.
+- **Kavinsky:** the only file found is 399 px.
+- **Hasui scans:** those checked are small.
+- **Skatepark of Tampa and Lowry Parcade:** none found on Commons.
 
 ### Verification still needed for any selected image
 1. Re-read the Commons page and the upstream Flickr licence; record both in `src/data/imageLicenses.ts`.

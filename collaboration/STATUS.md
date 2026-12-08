@@ -31,7 +31,7 @@ Independent review of the Assignment 01 PR and research findings by ChatGPT, the
 
 ## Blockers
 
-None technical. The main constraint is **image rights**: recognisable anime, album and game artwork can't be used. Feasibility research identifies cleared-able alternatives (photographs of real people, places and hardware; owner-supplied local photos; designed objects).
+None technical. The main constraint is **image rights**: under current policy, recognisable anime, album and game artwork would need rights-holder permission (deferred), and no openly licensed copies were found in the sources investigated. Feasibility research identifies cleared-able alternatives (photographs of real people, places and hardware; owner-supplied local photos; designed objects).
 
 ## Schedule
 

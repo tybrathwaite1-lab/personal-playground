@@ -32,7 +32,7 @@
 | [05-my-finds.svg](wireframes/05-my-finds.svg) | My finds: things worth keeping | `05-my-finds.png` |
 | [06-appearance.svg](wireframes/06-appearance.svg) | Appearance: choose an atmosphere | `06-appearance.png` |
 
-The package also had `00-overview.png` (all six screens together) and a README; their guidance is folded into SPEC.md.
+These are the **actual filenames** in the private package `Personal_Playground_Creative_Study_06.zip` (folder `Creative_Study_06/`), as received on 2026-12-07. The package holds exactly eight files: `00-overview.png` (all six screens together), `01-home.png` to `06-appearance.png`, and `README.md`. The overview and package README are folded into SPEC.md.
 
 ## Approved direction vs illustrative detail
 
