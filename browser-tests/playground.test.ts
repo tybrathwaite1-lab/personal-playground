@@ -30,11 +30,11 @@ for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as c
     await open('preview/playground');
     await view(page, 'home');
     const before = await page.evaluate(() => Object.keys(localStorage).sort());
-    assert.equal(await page.locator('h1').innerText(), 'Everyone leans in when Daigo plays.');
+    assert.equal(await page.locator('h1').innerText(), 'Stay curious.');
     assert.equal(await page.locator('h1').count(), 1);
-    assert.deepEqual(await entries(page), ['daigo', 'madvillain', 'nujabes', 'dreamcast', 'lion', 'dojo', 'vmu']);
-    assert.equal(await page.locator('[data-slot="ending"] h2').innerText(), 'That’s the issue.');
-    assert.match(await page.title(), /^Issue One: Loops & Combos \(preview\) — Personal Playground$/);
+    assert.deepEqual(await entries(page), ['daigo', 'madvillain', 'dreamcast', 'nujabes', 'lion', 'dojo', 'vmu']);
+    assert.equal(await page.locator('[data-slot="ending"] h2').innerText(), 'That’s all for now.');
+    assert.equal(await page.title(), 'Home (preview) — Personal Playground');
     assert.equal(await page.locator('meta[name="robots"][content="noindex, nofollow"]').count(), 1);
     // Desktop: the light top navigation; phones: the bottom bar. Only one is shown.
     const top = page.locator('nav.pg-nav-top');
@@ -49,12 +49,32 @@ for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as c
       assert.ok(box && Math.round(box.y + box.height) === MOBILE.height, 'the bar sits at the bottom of the screen');
       for (const a of await bottom.locator('a').all()) assert.ok(((await a.boundingBox())?.height ?? 0) >= 44, 'a 44px target');
     }
-    // The lead link stays in the preview; a link into today's app says so.
-    const lead = page.locator('[data-entry="daigo"] a.pg-go');
+    // The first view: the greeting, the featured Daigo and at least one recognisable neighbour,
+    // above the bottom bar on phones.
+    const fold = label === 'phone' ? MOBILE.height - 74 : 800;
+    for (const sel of ['h1', '[data-entry="daigo"] .pg-print-1', '[data-entry="madvillain"] .pg-print-1']) {
+      const box = await page.locator(sel).boundingBox();
+      assert.ok(box && box.y + box.height * 0.5 < fold, `${sel} is in the first view (${box?.y})`);
+    }
+    // Each object is one link, named by its title; no destination is offered twice in an entry.
+    for (const e of await page.locator('[data-entry]').all()) {
+      const id = await e.getAttribute('data-entry');
+      const links = e.locator('a.pg-obj-link');
+      assert.equal(await links.count(), id === 'vmu' ? 0 : 1, `${id}: one object link`);
+      const hrefs = await e.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      assert.equal(new Set(hrefs).size, hrefs.length, `${id}: no redundant targets`);
+    }
+    const lead = page.locator('[data-entry="daigo"] a.pg-obj-link');
     assert.equal(await lead.getAttribute('href'), '#/preview/living?d=japanese-game-centers');
+    assert.equal(await lead.evaluate((a) => (a.textContent ?? '').replace(/\s*→\s*$/, '')), 'Daigo at Evo 2011');
+    assert.equal(await lead.getAttribute('aria-describedby'), 'pg-d-daigo');
     const dojo = page.locator('[data-entry="dojo"]');
-    assert.equal(await dojo.locator('a.pg-go').getAttribute('href'), '#/local?place=pl-lowry-parcade');
-    assert.equal(await dojo.locator('.pg-go-note').innerText(), 'Opens the current app');
+    assert.equal(await dojo.locator('a.pg-obj-link').getAttribute('href'), '#/local?place=pl-lowry-parcade');
+    assert.equal(await dojo.locator('.pg-go-note').innerText(), 'Opens the current app.');
+    // The ticket's verified route to upcoming Dojo dates opens the venue's own events page.
+    const src = dojo.locator('a[data-ticket-source]');
+    assert.equal(await src.getAttribute('href'), 'https://lowryparcade.com/events/list/');
+    assert.equal(await src.getAttribute('rel'), 'noopener noreferrer');
     // Every photo is credited where it appears.
     for (const id of ['img-daigo-evo-2011', 'img-mf-doom-2011', 'img-shing02-bpm-2011', 'img-mikado-takadanobaba-2024']) assert.equal(await page.locator(`[data-credits~="${id}"]`).count(), 1, id);
     // Shing02: the 600 px file only, never wider than 300 CSS px.
@@ -118,4 +138,28 @@ test('the skip link moves focus to the issue; an unknown tab shows Home', scenar
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Skip to the issue');
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'main');
+}));
+
+test('the picture is part of the link: clicking Daigo’s photograph opens his thread; credits stay separately clickable', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {
+  await stubImages(page);
+  await open('preview/playground');
+  await view(page, 'home');
+  // A credit link is above the object's target area (not swallowed by it).
+  const credit = page.locator('[data-credits~="img-daigo-evo-2011"] a').first();
+  await credit.scrollIntoViewIfNeeded();
+  assert.equal(await credit.evaluate((a) => document.elementFromPoint(a.getBoundingClientRect().x + 3, a.getBoundingClientRect().y + 3) === a), true);
+  // A visitor clicks the photograph itself; the object's link covers it, by design.
+  const photo = page.locator('[data-entry="daigo"] .pg-print-1');
+  await photo.scrollIntoViewIfNeeded();
+  const box = (await photo.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(() => location.hash.startsWith('#/preview/living?d=japanese-game-centers'));
+  await page.goBack();
+  await view(page, 'home');
+  // Keyboard: the object link takes focus, and the whole object shows the focus ring.
+  await page.locator('h1').focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-entry]')?.getAttribute('data-entry')), 'daigo', 'the next stop after the greeting is the featured object');
+  const ring = await page.locator('[data-entry="daigo"]').evaluate((e) => getComputedStyle(e).outlineStyle);
+  assert.equal(ring, 'solid');
 }));

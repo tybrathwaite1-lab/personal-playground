@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IMAGES } from '../src/data/images.ts';
 import { SEED_PLACES } from '../src/data/places.ts';
-import { DOJO_TICKET, INTERIM, ISSUE_ONE, liveEntries, newYorkDate, tabFrom, TABS } from '../src/preview/playground/issue.ts';
+import { DOJO_TICKET, HELLO, INTERIM, ISSUE_ONE, liveEntries, newYorkDate, tabFrom, TABS } from '../src/preview/playground/issue.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -79,19 +79,36 @@ test('Issue One names only approved photographs, each explicitly, and Shing02 on
   assert.ok(!IMAGES.some((m) => /shmup|hey.arcade/i.test(m.id + m.download)), 'F3 not registered');
 });
 
-test('Daigo leads; the issue is finite, with the approved supporting subjects and one cultural-to-local bridge', () => {
+test('Home greets as the Playground; Daigo is featured on an entrance wall with neighbours; the issue is supporting metadata', () => {
+  assert.equal(HELLO.title, 'Stay curious.');
+  assert.ok(HELLO.breadth.length >= 4, 'the breadth of the Playground, at a glance');
   assert.equal(ISSUE_ONE.title, 'Loops & Combos');
-  assert.deepEqual(ISSUE_ONE.entries.map((e) => [e.id, e.slot]), [
-    ['daigo', 'lead'],
-    ['madvillain', 'pair'],
-    ['nujabes', 'listening'],
-    ['dreamcast', 'objects'],
-    ['lion', 'interruption'],
-    ['dojo', 'bridge'],
-    ['vmu', 'interlude'],
+  assert.deepEqual(ISSUE_ONE.entries.map((e) => [e.id, e.slot, e.group]), [
+    ['daigo', 'lead', 'stage'],
+    ['madvillain', 'pair', 'stage'],
+    ['dreamcast', 'objects', 'stage'],
+    ['nujabes', 'listening', 'wall'],
+    ['lion', 'interruption', 'wall'],
+    ['dojo', 'bridge', 'wall'],
+    ['vmu', 'interlude', 'wall'],
   ]);
   assert.equal(ISSUE_ONE.entries[0].images[0].id, 'img-daigo-evo-2011');
+  // Short words on the wall: no entry reads like an article.
+  for (const e of ISSUE_ONE.entries) assert.ok(e.dek.length <= 140, `${e.id}: ${e.dek.length} characters`);
+  // One link per entry, its own destination: no two entries lead to the same place.
+  const hrefs = ISSUE_ONE.entries.filter((e) => e.link).map((e) => e.link!.href);
+  assert.equal(new Set(hrefs).size, hrefs.length, 'no redundant destinations');
   assert.ok(ISSUE_ONE.ending.title.length > 0);
+});
+
+test('editorial corrections (review of PR #65): no inaccurate or assumed claims', () => {
+  const words = JSON.stringify(ISSUE_ONE) + JSON.stringify(HELLO) + JSON.stringify(DOJO_TICKET);
+  assert.doesNotMatch(words, /never showed his face/i, 'MF DOOM performed unmasked early in his career');
+  assert.doesNotMatch(words, /minutes from (your )?home|from home/i, 'no assumed travel time');
+  assert.doesNotMatch(words, /Nothing else loads|nothing plays on its own/i, 'the ending does not explain the page');
+  // The Dojo: only what the venue's own event pages say, checked on a date.
+  const dojo = ISSUE_ONE.entries.find((e) => e.id === 'dojo')!;
+  assert.doesNotMatch(dojo.dek + DOJO_TICKET.recent, /3rd Strike/, 'the latest edition (6 Dec 2026) ran Tekken 8, SF6 and USF4');
 });
 
 test('every link leads somewhere that exists, and says honestly where it goes', () => {
@@ -138,13 +155,16 @@ test('scheduled content is never shown early: Drop-backed entries carry their ed
   assert.deepEqual(at('2026-11-27T00:00:00-05:00'), ISSUE_ONE.entries.map((e) => e.id));
 });
 
-test('the Dojo ticket repeats only what the Local Playground record says, with no invented date', () => {
+test('the Dojo ticket: verified against the venue on its date, with a route to upcoming events and no invented date', () => {
+  assert.equal(DOJO_TICKET.verifiedAt, '2026-12-08');
+  assert.equal(DOJO_TICKET.source.href, 'https://lowryparcade.com/events/list/');
+  assert.equal(DOJO_TICKET.fee, '$5 dojo fee + $10 entry');
+  assert.match(DOJO_TICKET.when, /^Sunday, 1–7 pm, most months$/);
   const place = SEED_PLACES.find((p) => p.id === 'pl-lowry-parcade')!;
-  assert.ok(place.address.startsWith(DOJO_TICKET.where.split(' · ')[1].replace(', Tampa', '')));
-  assert.match(place.description, /monthly Sunday tournament/);
-  assert.match(place.costNote!, /\$5 dojo \+ \$10 entry/);
-  assert.match(place.description, /3rd Strike/);
-  assert.equal(/\b(19|20)\d\d\b|January|February|March|April|May|June|July|August|September|October|November|December/.test(Object.values(DOJO_TICKET).join(' ')), false, 'no date on the ticket');
+  assert.ok(place.address.startsWith('1213 W Waters Ave'));
+  assert.ok(DOJO_TICKET.where.includes('1213 W Waters Ave'));
+  const shown = [DOJO_TICKET.admit, DOJO_TICKET.name, DOJO_TICKET.when, DOJO_TICKET.where, DOJO_TICKET.fee, DOJO_TICKET.recent].join(' ');
+  assert.equal(/\b(19|20)\d\d\b|January|February|March|April|May|June|July|August|September|October|November|December/.test(shown), false, 'no date on the ticket');
 });
 
 test('the approved display faces: self-hosted, OFL, declared only by the preview, exactly as recorded', () => {

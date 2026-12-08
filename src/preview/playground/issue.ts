@@ -11,7 +11,10 @@
  * it has passed, so the preview never shows scheduled content early.
  */
 
-export type Slot = 'lead' | 'pair' | 'listening' | 'objects' | 'interruption' | 'bridge' | 'interlude';
+export type Slot = 'lead' | 'pair' | 'objects' | 'listening' | 'interruption' | 'bridge' | 'interlude';
+
+/** Where an entry sits: the entrance wall (seen first) or the wall below it. */
+export type Group = 'stage' | 'wall';
 
 export interface IssueImage {
   /** An id from src/data/images.ts. */
@@ -25,7 +28,6 @@ export interface IssueImage {
 
 export interface IssueLink {
   href: string;
-  label: string;
   /**
    * Where the link goes, said honestly: another part of this preview, or the current app (a
    * temporary development transition until that part of the preview is built).
@@ -36,7 +38,9 @@ export interface IssueLink {
 export interface IssueEntry {
   id: string;
   slot: Slot;
+  group: Group;
   kicker: string;
+  /** Also the link text: the object and its title are one link. */
   title: string;
   dek: string;
   images: IssueImage[];
@@ -50,97 +54,119 @@ export interface Issue {
   title: string;
   /** The issue's own date (YYYY-MM-DD). */
   date: string;
-  intro: string;
+  /** One line, after the entrance: what ties the issue together. */
+  line: string;
   entries: IssueEntry[];
   ending: { title: string; text: string };
 }
+
+/** The Playground's own greeting: the identity of Home, above any one issue. */
+export const HELLO = {
+  title: 'Stay curious.',
+  /** The breadth of the Playground, said in a glance (not links). */
+  breadth: ['Fighting games', 'Hip-hop', 'Retro hardware', 'Listening rooms', 'Tampa'],
+} as const;
 
 export const ISSUE_ONE: Issue = {
   number: 1,
   title: 'Loops & Combos',
   date: '2026-12-07',
-  intro: 'Practise one loop, one combo, until it feels like weather. A few rooms where people care about that, from record crates to arcade cabinets, and one twenty minutes from home.',
+  line: 'Practise one loop, one combo, until it feels like weather.',
   entries: [
     {
       id: 'daigo',
       slot: 'lead',
-      kicker: 'Fighting games · Evo 2011',
-      title: 'Everyone leans in when Daigo plays.',
-      dek: 'Daigo Umehara turned patience into spectacle: his 2004 parry comeback in Street Fighter III: 3rd Strike is still the clip people show you first. Here he is seven years later, with a room that knows what might happen next.',
+      group: 'stage',
+      kicker: 'Featured · Fighting games',
+      title: 'Daigo at Evo 2011',
+      dek: 'His 2004 parry in Street Fighter III: 3rd Strike is still the clip people show you first. Seven years on, the room still leans in.',
       images: [{ id: 'img-daigo-evo-2011' }],
-      link: { href: '#/preview/living?d=japanese-game-centers', label: 'Follow the thread to Japan’s game centers', opens: 'preview' },
+      link: { href: '#/preview/living?d=japanese-game-centers', opens: 'preview' },
     },
     {
       id: 'madvillain',
       slot: 'pair',
+      group: 'stage',
       kicker: 'Underground hip-hop',
-      title: 'The mask, and the man in the vaults.',
-      dek: 'MF DOOM rapped as a villain and never showed his face. Madlib, his partner on Madvillainy (2004), had just been let loose in the Blue Note vaults.',
+      title: 'MF DOOM & Madlib',
+      dek: 'The masked villain and the beat-digger behind Madvillainy (2004).',
       images: [{ id: 'img-mf-doom-2011' }, { id: 'img-madlib-echoplex-2014' }],
-      link: { href: '#/drop?issue=3&item=madlib-shades-of-blue', label: 'Open the Madlib thread in the Weekly Drop', opens: 'current-app' },
-      dropPublishDate: '2026-11-27',
-    },
-    {
-      id: 'nujabes',
-      slot: 'listening',
-      kicker: 'Nujabes & Shing02',
-      title: 'A Shibuya record shop, scored for late nights.',
-      dek: 'Nujabes made jazz-rap the sound of an anime and of a generation of late nights. Shing02 wrote the Luv(sic) series over his beats, six parts across more than a decade.',
-      images: [{ id: 'img-shing02-bpm-2011', smallOnly: true }],
-      link: { href: '#/drop?issue=3&item=nujabes-champloo', label: 'Open the Nujabes thread in the Weekly Drop', opens: 'current-app' },
+      link: { href: '#/drop?issue=3&item=madlib-shades-of-blue', opens: 'current-app' },
       dropPublishDate: '2026-11-27',
     },
     {
       id: 'dreamcast',
       slot: 'objects',
+      group: 'stage',
       kicker: 'Retro hardware',
-      title: 'Dreamcast, still online.',
-      dek: 'Sega’s last console shipped with a modem in 1999. Hobbyists have kept it talking to the internet ever since.',
+      title: 'Dreamcast, still online',
+      dek: 'Sega’s last console, kept talking to the internet by hobbyists.',
       images: [{ id: 'img-dreamcast-controller-vmu' }, { id: 'img-dreamcast-console' }],
-      link: { href: '#/drop?issue=2&item=dreamcast-today', label: 'Open the Dreamcast thread in the Weekly Drop', opens: 'current-app' },
+      link: { href: '#/drop?issue=2&item=dreamcast-today', opens: 'current-app' },
       dropPublishDate: '2026-11-20',
+    },
+    {
+      id: 'nujabes',
+      slot: 'listening',
+      group: 'wall',
+      kicker: 'Japanese hip-hop',
+      title: 'Nujabes & Shing02',
+      dek: 'Jazz-rap for late nights, and the Luv(sic) series they made together.',
+      images: [{ id: 'img-shing02-bpm-2011', smallOnly: true }],
+      link: { href: '#/drop?issue=3&item=nujabes-champloo', opens: 'current-app' },
+      dropPublishDate: '2026-11-27',
     },
     {
       id: 'lion',
       slot: 'interruption',
-      kicker: 'Something unexpected',
-      title: 'A room where listening is the only rule.',
-      dek: 'Meikyoku Kissa Lion in Shibuya has been playing classical records to a quiet room for almost a century. Tokyo’s listening cafés, jazz kissa among them, treat a record as an event.',
+      group: 'wall',
+      kicker: 'A listening room',
+      title: 'Meikyoku Kissa Lion',
+      dek: 'In Shibuya, classical records play to a quiet room. A cousin of the jazz kissa.',
       images: [{ id: 'img-meikyoku-kissa-lion-2020' }],
-      link: { href: '#/preview/living?d=jazz-kissa', label: 'Discover jazz kissa', opens: 'preview' },
+      link: { href: '#/preview/living?d=jazz-kissa', opens: 'preview' },
     },
     {
       id: 'dojo',
       slot: 'bridge',
+      group: 'wall',
       kicker: 'From Tokyo to Tampa',
-      title: 'From Takadanobaba to Waters Ave.',
-      dek: 'Japan’s game centers kept arcade fighting games alive for decades. In Tampa, the Tampa Gaming Dojo holds a monthly Sunday tournament at Lowry Parcade, and recent ones have run 3rd Strike.',
+      title: 'The Dojo at Lowry Parcade',
+      dek: 'Japan’s game centers have a cousin up the road: Tampa’s fighting-game regulars meet on a Sunday afternoon most months.',
       images: [{ id: 'img-mikado-takadanobaba-2024' }],
-      link: { href: '#/local?place=pl-lowry-parcade', label: 'Find the Dojo in Local Playground', opens: 'current-app' },
+      link: { href: '#/local?place=pl-lowry-parcade', opens: 'current-app' },
     },
     {
       id: 'vmu',
       slot: 'interlude',
+      group: 'wall',
       kicker: 'Interlude',
       title: 'The smallest screen we ever loved.',
-      dek: 'A memory card with a screen, a d-pad and two buttons. You could take a tiny game with you.',
+      dek: 'A memory card with a screen, a d-pad and two buttons.',
       images: [{ id: 'img-dreamcast-vmu' }],
     },
   ],
   ending: {
-    title: 'That’s the issue.',
-    text: 'Issue One ends here. Nothing else loads and nothing plays on its own. Come back to it, or go and find a room of your own.',
+    title: 'That’s all for now.',
+    text: 'Pick one and go.',
   },
 };
 
-/** The Dojo night ticket: a designed object (type only), with facts from the Local Playground record. */
+/**
+ * The Dojo night ticket: a designed object (type only), from the venue's own event pages,
+ * checked on its verification date. The link is the venue's events list, where upcoming Dojo
+ * editions appear ("Tampa Gaming Dojo – Monthly Tournament"). Lowry Parcade lists them on
+ * Sundays, 1–7 pm, in most months but not all (2026: Feb, Mar, May, Jun, Sep, Oct, Dec).
+ */
 export const DOJO_TICKET = {
   admit: 'Admit one',
   name: 'Tampa Gaming Dojo',
-  when: 'A Sunday each month',
+  when: 'Sunday, 1–7 pm, most months',
   where: 'Lowry Parcade · 1213 W Waters Ave, Tampa',
-  fee: 'About $5 dojo + $10 entry',
-  check: 'Check the next date before you go',
+  fee: '$5 dojo fee + $10 entry',
+  recent: 'Tekken 8, Street Fighter 6, Ultra Street Fighter IV',
+  source: { href: 'https://lowryparcade.com/events/list/', label: 'Upcoming at Lowry Parcade' },
+  verifiedAt: '2026-12-08',
 } as const;
 
 /** The Nujabes listening card: a designed object (type only), never an imitation of a cover. */
@@ -181,7 +207,7 @@ export const tabHref = (t: Tab) => (t === 'home' ? '#/preview/playground' : `#/p
 export const INTERIM: Record<Exclude<Tab, 'home'>, { title: string; intro: string; links: { href: string; label: string; note: string }[] }> = {
   explore: {
     title: 'Go wandering.',
-    intro: 'Explore will gather the discoveries, the Weekly Drop and Digital into one place to wander. Until it’s built, these open what exists today.',
+    intro: 'Somewhere to wander between subjects is on its way. Until then:',
     links: [
       { href: '#/preview/living', label: 'Discoveries', note: 'The discovery preview' },
       { href: '#/drop', label: 'The Weekly Drop', note: 'Current app' },
@@ -190,7 +216,7 @@ export const INTERIM: Record<Exclude<Tab, 'home'>, { title: string; intro: strin
   },
   'go-out': {
     title: 'The day is yours.',
-    intro: 'Go out will turn inspiration into a real outing. Until it’s built, these open the tools that already do that.',
+    intro: 'Turning a spark into a real outing is on its way here. Until then:',
     links: [
       { href: '#/local', label: 'Local Playground', note: 'Current app' },
       { href: '#/pulse', label: 'Pulse: what’s on', note: 'Current app' },
@@ -200,7 +226,7 @@ export const INTERIM: Record<Exclude<Tab, 'home'>, { title: string; intro: strin
   },
   finds: {
     title: 'Things worth keeping.',
-    intro: 'My finds will be a familiar shelf for what you keep. Until it’s built, your saved things live where they always have.',
+    intro: 'A shelf for what you keep is on its way. Until then, your saved things live here:',
     links: [
       { href: '#/collection', label: 'My Collection', note: 'Current app' },
       { href: '#/rediscover', label: 'Rediscover', note: 'Current app' },

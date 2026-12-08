@@ -21,6 +21,8 @@
 - **Tests:** unit and browser tests, and Playground checks in the strict style guide.
 - **Not changed:** production routes and navigation, Sync and storage, content publication, workflows and harness paths. No new dependency.
 
+**Revision (2026-12-08, after review):** Home recomposed as an entrance wall ("Stay curious.", Daigo featured with neighbours in the first view), objects as links, the Studio wall on desktop, editorial corrections and the Dojo re-verified (DECISIONS; research §6).
+
 **Evidence:** the PR description and the style guide evidence bundle (`playground/*`). The clearance record is in [research §6](research/CULTURAL_IMAGERY_FEASIBILITY.md); the decisions are in DECISIONS 2026-12-07 (Assignment 02).
 
 **Next decision gate:** independent review, comparison against the benchmark, owner creative review and merge authorisation. Do not merge without owner authorisation.

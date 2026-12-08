@@ -1,17 +1,18 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { InPageLink } from '../../components/InPageLink';
 import { LICENSE_URLS } from '../../data/imageLicenses';
 import { IMAGES, imageLabel, type EditorialImageMeta } from '../../data/images';
-import { DOJO_TICKET, INTERIM, ISSUE_ONE, LISTENING_CARD, liveEntries, tabFrom, TABS, type IssueEntry, type IssueImage, type Tab } from './issue';
+import { DOJO_TICKET, HELLO, INTERIM, ISSUE_ONE, LISTENING_CARD, liveEntries, tabFrom, TABS, type IssueEntry, type IssueImage, type Tab } from './issue';
 import './playground.css';
 
 /**
  * The Cultural Entrance (Creative Integration, Assignment 02): the first working preview of the
  * owner-approved Creative Study 06 direction, in Ultraviolet. Unlisted (#/preview/playground),
  * code-split and isolated: nothing in the app links here, it reads no personal data, saves
- * nothing and tracks nothing. Four destinations (Home, Explore, Go out, My finds): Home is Issue
- * One of the Living Cover; the other three gather existing functionality in the current app
- * until their part of the preview is built, and say so.
+ * nothing and tracks nothing. Four destinations (Home, Explore, Go out, My finds): Home is the
+ * Playground's entrance, a wall of cultural objects (this week, Issue One of the Living Cover);
+ * the other three gather existing functionality in the current app until their part of the
+ * preview is built, and say so.
  */
 export default function Playground({ params }: { params: URLSearchParams }) {
   const tab = tabFrom(params.get('tab'));
@@ -29,7 +30,7 @@ export default function Playground({ params }: { params: URLSearchParams }) {
 
   useEffect(() => {
     const label = TABS.find((t) => t.id === tab)!.label;
-    document.title = `${tab === 'home' ? `Issue One: ${ISSUE_ONE.title}` : label} (preview) — Personal Playground`;
+    document.title = `${label} (preview) — Personal Playground`;
     // Moving between destinations starts at the top, with focus on the new heading (not on
     // first arrival).
     if (first.current) {
@@ -122,15 +123,16 @@ const byId = (id: string): EditorialImageMeta | undefined => IMAGES.find((i) => 
 const BASE = `${import.meta.env.BASE_URL}images/editorial/`;
 
 /**
- * A photograph from the registry, by explicit id only. Fixed aspect box (no layout shift); the
- * 1200 px file only where the slot is large; `smallOnly` images use the 600 px file at most.
+ * A photograph from the registry, by explicit id only, in a fixed aspect box (no layout shift;
+ * the ratio comes from the composition's CSS). The 1200 px file only where the slot is large;
+ * `smallOnly` images use the 600 px file at most. Captions are given per object (Credits).
  */
-function Photo({ image, ratio, sizes, priority = false, className = '', caption = false }: { image: IssueImage; ratio: string; sizes: string; priority?: boolean; className?: string; caption?: boolean }) {
+function Photo({ image, sizes, priority = false, className = '' }: { image: IssueImage; sizes: string; priority?: boolean; className?: string }) {
   const meta = byId(image.id);
   if (!meta) return null;
   return (
     <figure className={`pg-photo ${className}`} data-image={meta.id} data-kind={meta.kind}>
-      <div className="pg-photo-box" style={{ aspectRatio: ratio }}>
+      <div className="pg-photo-box">
         <img
           src={`${BASE}${meta.id}-${image.smallOnly ? 600 : 1200}.webp`}
           srcSet={image.smallOnly ? undefined : `${BASE}${meta.id}-600.webp 600w, ${BASE}${meta.id}-1200.webp 1200w`}
@@ -142,11 +144,6 @@ function Photo({ image, ratio, sizes, priority = false, className = '', caption 
           data-small-only={image.smallOnly ? '' : undefined}
         />
       </div>
-      {caption && (
-        <figcaption className="pg-credit">
-          <CreditText meta={meta} />
-        </figcaption>
-      )}
     </figure>
   );
 }
@@ -169,12 +166,12 @@ function CreditText({ meta }: { meta: EditorialImageMeta }) {
   );
 }
 
-/** A block's photo credits, together under its prints (prints stay clean, like real prints). */
-function Credits({ images }: { images: IssueImage[] }) {
+/** Photo credits, together, beside the objects they belong to. */
+function Credits({ images, className = '' }: { images: IssueImage[]; className?: string }) {
   const metas = images.map((i) => byId(i.id)).filter((m): m is EditorialImageMeta => Boolean(m));
   if (!metas.length) return null;
   return (
-    <p className="pg-credit pg-credits" data-credits={metas.map((m) => m.id).join(' ')}>
+    <p className={`pg-credit pg-credits ${className}`} data-credits={metas.map((m) => m.id).join(' ')}>
       {metas.map((m) => (
         <span key={m.id} className="pg-credits-line">
           <CreditText meta={m} />
@@ -184,75 +181,147 @@ function Credits({ images }: { images: IssueImage[] }) {
   );
 }
 
-function Go({ entry }: { entry: IssueEntry }) {
-  if (!entry.link) return null;
-  return (
-    <p className="pg-go-row">
-      <a href={entry.link.href} className="pg-go" data-opens={entry.link.opens}>
-        <span>{entry.link.label}</span>
-        <span className="pg-go-arrow" aria-hidden>
-          →
-        </span>
-      </a>
-      {entry.link.opens === 'current-app' && <span className="pg-go-note">Opens the current app</span>}
-    </p>
-  );
-}
+/** The sizes hint for each composition's photographs (phone, then desktop). */
+const SIZES: Record<string, string> = {
+  lead: '(min-width: 900px) 40vw, 56vw',
+  pair: '(min-width: 900px) 16vw, 38vw',
+  objects: '(min-width: 900px) 16vw, 38vw',
+  interruption: '(min-width: 900px) 46vw, 100vw',
+  bridge: '(min-width: 900px) 30vw, 80vw',
+  interlude: '(min-width: 900px) 12vw, 34vw',
+};
 
-function Words({ entry, level = 'h2', heading }: { entry: IssueEntry; level?: 'h1' | 'h2'; heading?: RefObject<HTMLHeadingElement> }) {
-  const H = level;
-  const title = entry.slot === 'lead' ? highlight(entry.title, 'Daigo') : entry.title;
+/** The objects of an entry: photographs as prints, and the designed objects. */
+function Visual({ entry }: { entry: IssueEntry }) {
+  const sizes = SIZES[entry.slot] ?? '50vw';
+  const prints = entry.images.map((img, n) => (
+    <Photo key={img.id} image={img} sizes={sizes} priority={entry.slot === 'lead'} className={`pg-print pg-print-${n + 1}${entry.slot === 'objects' || entry.slot === 'interlude' ? ' pg-white' : ''}${img.smallOnly ? ' pg-small' : ''}`} />
+  ));
   return (
-    <div className="pg-words">
-      <p className="pg-kicker">{entry.kicker}</p>
-      <H id={`pg-h-${entry.id}`} className={level === 'h1' ? 'pg-lead-title' : 'pg-title'} ref={heading} tabIndex={heading ? -1 : undefined}>
-        {title}
-      </H>
-      <p className="pg-dek">{entry.dek}</p>
-      <Go entry={entry} />
+    <div className="pg-visual">
+      {entry.slot === 'listening' && (
+        <div className="pg-card" aria-hidden>
+          <span className="pg-card-side">{LISTENING_CARD.side}</span>
+          <span className="pg-card-grooves" />
+          <span className="pg-card-artist">{LISTENING_CARD.artist}</span>
+          <span className="pg-card-with">{LISTENING_CARD.with}</span>
+          <span className="pg-card-work">{LISTENING_CARD.work}</span>
+          <span className="pg-card-note">{LISTENING_CARD.note}</span>
+        </div>
+      )}
+      {prints}
+      {entry.slot === 'bridge' && <Ticket />}
     </div>
   );
 }
 
-function highlight(text: string, word: string): ReactNode {
-  const i = text.indexOf(word);
-  if (i < 0) return text;
+function Ticket() {
   return (
-    <>
-      {text.slice(0, i)}
-      <span className="pg-accent">{word}</span>
-      {text.slice(i + word.length)}
-    </>
+    <div className="pg-ticket" role="group" aria-label="Tampa Gaming Dojo, at a glance">
+      <p className="pg-ticket-admit">{DOJO_TICKET.admit}</p>
+      <p className="pg-ticket-name">{DOJO_TICKET.name}</p>
+      <dl>
+        <div>
+          <dt>When</dt>
+          <dd>{DOJO_TICKET.when}</dd>
+        </div>
+        <div>
+          <dt>Where</dt>
+          <dd>{DOJO_TICKET.where}</dd>
+        </div>
+        <div>
+          <dt>Entry</dt>
+          <dd>{DOJO_TICKET.fee}</dd>
+        </div>
+        <div>
+          <dt>Lately</dt>
+          <dd>{DOJO_TICKET.recent}</dd>
+        </div>
+      </dl>
+      <p className="pg-ticket-check">
+        <a href={DOJO_TICKET.source.href} target="_blank" rel="noopener noreferrer" data-ticket-source="">
+          {DOJO_TICKET.source.label}
+        </a>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * One discovery as an object on the wall: its picture and its title are a single link (the
+ * title is the link; the whole object is its target area), with a short line beneath. Credit
+ * and source links stay separately reachable above that target area.
+ */
+function Obj({ entry, credits = true, heading }: { entry: IssueEntry; credits?: boolean; heading?: RefObject<HTMLHeadingElement> }) {
+  const dek = `pg-d-${entry.id}`;
+  return (
+    <article className={`pg-obj pg-obj-${entry.slot}`} data-entry={entry.id} data-slot={entry.slot} aria-labelledby={`pg-h-${entry.id}`}>
+      <Visual entry={entry} />
+      <div className="pg-obj-text">
+        <p className="pg-kicker">{entry.kicker}</p>
+        <h2 id={`pg-h-${entry.id}`} className="pg-obj-title" ref={heading} tabIndex={heading ? -1 : undefined}>
+          {entry.link ? (
+            <a href={entry.link.href} className="pg-obj-link" data-opens={entry.link.opens} aria-describedby={dek}>
+              {entry.title}
+              <span className="pg-obj-arrow" aria-hidden>
+                {' '}
+                →
+              </span>
+            </a>
+          ) : (
+            entry.title
+          )}
+        </h2>
+        <p id={dek} className="pg-obj-dek">
+          {entry.dek}
+          {entry.link?.opens === 'current-app' && (
+            <>
+              {' '}
+              <span className="pg-go-note">Opens the current app.</span>
+            </>
+          )}
+        </p>
+        {credits && <Credits images={entry.images} />}
+      </div>
+    </article>
   );
 }
 
 function Home({ heading }: { heading: RefObject<HTMLHeadingElement> }) {
   const entries = liveEntries(ISSUE_ONE, Date.now());
-  const lead = entries.find((e) => e.slot === 'lead')!;
-  const rest = entries.filter((e) => e.slot !== 'lead');
+  const stage = entries.filter((e) => e.group === 'stage');
+  const wall = entries.filter((e) => e.group === 'wall');
   return (
-    <article className="pg-issue" data-issue={ISSUE_ONE.number} aria-labelledby={`pg-h-${lead.id}`}>
-      <section className="pg-lead" aria-labelledby={`pg-h-${lead.id}`} data-slot="lead" data-entry={lead.id}>
-        <Photo image={lead.images[0]} ratio="4 / 5" sizes="(min-width: 900px) 64vw, 100vw" priority className="pg-lead-photo" />
-        <div className="pg-lead-band">
-          <p className="pg-issue-label">
+    <div className="pg-home" data-issue={ISSUE_ONE.number}>
+      <section className="pg-entrance" aria-labelledby="pg-hello">
+        <div className="pg-hello">
+          <h1 id="pg-hello" ref={heading} tabIndex={-1} className="pg-hello-title">
+            {HELLO.title}
+          </h1>
+          <ul className="pg-breadth" aria-label="In this Playground">
+            {HELLO.breadth.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+          <p className="pg-issue-meta">
             <span>Issue One</span> <span>{ISSUE_ONE.title}</span>
           </p>
-          <Words entry={lead} level="h1" heading={heading} />
-          <Credits images={lead.images} />
         </div>
+        <div className="pg-stage" data-count={stage.length}>
+          {stage.map((e) => (
+            <Obj key={e.id} entry={e} credits={false} />
+          ))}
+        </div>
+        <Credits images={stage.flatMap((e) => e.images)} className="pg-stage-credits" />
       </section>
 
-      <section className="pg-intro" aria-labelledby="pg-h-intro">
-        <h2 id="pg-h-intro" className="pg-intro-title">
-          In the mix
-        </h2>
-        <p>{ISSUE_ONE.intro}</p>
-      </section>
+      <p className="pg-line">{ISSUE_ONE.line}</p>
 
-      {rest.map((e) => (
-        <Entry key={e.id} entry={e} />
-      ))}
+      <div className="pg-wall">
+        {wall.map((e) => (
+          <Obj key={e.id} entry={e} />
+        ))}
+      </div>
 
       <section className="pg-ending" aria-labelledby="pg-h-end" data-slot="ending">
         <h2 id="pg-h-end" className="pg-ending-title">
@@ -278,105 +347,8 @@ function Home({ heading }: { heading: RefObject<HTMLHeadingElement> }) {
           </li>
         </ul>
       </section>
-    </article>
+    </div>
   );
-}
-
-function Entry({ entry }: { entry: IssueEntry }) {
-  const common = { 'aria-labelledby': `pg-h-${entry.id}`, 'data-slot': entry.slot, 'data-entry': entry.id };
-  switch (entry.slot) {
-    case 'pair':
-      return (
-        <section className="pg-block pg-pair" {...common}>
-          <div className="pg-pair-prints">
-            <Photo image={entry.images[0]} ratio="3 / 4" sizes="(min-width: 900px) 26vw, 48vw" className="pg-print pg-tilt-l" />
-            <Photo image={entry.images[1]} ratio="4 / 5" sizes="(min-width: 900px) 22vw, 44vw" className="pg-print pg-tilt-r pg-drop" />
-          </div>
-          <Credits images={entry.images} />
-          <Words entry={entry} />
-        </section>
-      );
-    case 'listening':
-      return (
-        <section className="pg-block pg-listening" {...common}>
-          <div className="pg-listening-objects">
-            <div className="pg-card" aria-hidden>
-              <span className="pg-card-side">{LISTENING_CARD.side}</span>
-              <span className="pg-card-grooves" />
-              <span className="pg-card-artist">{LISTENING_CARD.artist}</span>
-              <span className="pg-card-with">{LISTENING_CARD.with}</span>
-              <span className="pg-card-work">{LISTENING_CARD.work}</span>
-              <span className="pg-card-note">{LISTENING_CARD.note}</span>
-            </div>
-            <Photo image={entry.images[0]} ratio="2 / 3" sizes="260px" className="pg-print pg-small pg-tilt-r" />
-          </div>
-          <Credits images={entry.images} />
-          <Words entry={entry} />
-        </section>
-      );
-    case 'objects':
-      return (
-        <section className="pg-block pg-objects" {...common}>
-          <Words entry={entry} />
-          <div className="pg-objects-prints">
-            <Photo image={entry.images[0]} ratio="4 / 3" sizes="(min-width: 900px) 30vw, 72vw" className="pg-print pg-white pg-tilt-r" />
-            <Photo image={entry.images[1]} ratio="4 / 3" sizes="(min-width: 900px) 24vw, 60vw" className="pg-print pg-white pg-tilt-l pg-drop" />
-          </div>
-          <Credits images={entry.images} />
-        </section>
-      );
-    case 'interruption':
-      return (
-        <section className="pg-block pg-interruption" {...common}>
-          <div className="pg-wide-wrap">
-            <Photo image={entry.images[0]} ratio="16 / 9" sizes="(min-width: 900px) 58vw, 100vw" className="pg-wide" />
-            <Credits images={entry.images} />
-          </div>
-          <Words entry={entry} />
-        </section>
-      );
-    case 'bridge':
-      return (
-        <section className="pg-block pg-bridge" {...common}>
-          <div className="pg-bridge-objects">
-            <Photo image={entry.images[0]} ratio="3 / 2" sizes="(min-width: 900px) 34vw, 86vw" className="pg-print pg-tilt-l" />
-            <div className="pg-ticket" aria-label="Tampa Gaming Dojo, at a glance" role="group">
-              <p className="pg-ticket-admit">{DOJO_TICKET.admit}</p>
-              <p className="pg-ticket-name">{DOJO_TICKET.name}</p>
-              <dl>
-                <div>
-                  <dt>When</dt>
-                  <dd>{DOJO_TICKET.when}</dd>
-                </div>
-                <div>
-                  <dt>Where</dt>
-                  <dd>{DOJO_TICKET.where}</dd>
-                </div>
-                <div>
-                  <dt>Entry</dt>
-                  <dd>{DOJO_TICKET.fee}</dd>
-                </div>
-              </dl>
-              <p className="pg-ticket-check">{DOJO_TICKET.check}</p>
-            </div>
-          </div>
-          <Credits images={entry.images} />
-          <Words entry={entry} />
-        </section>
-      );
-    case 'interlude':
-      return (
-        <section className="pg-block pg-interlude" {...common}>
-          <Photo image={entry.images[0]} ratio="3 / 4" sizes="(min-width: 900px) 14vw, 36vw" className="pg-print pg-white pg-object" />
-          <div className="pg-words-wrap">
-            <Words entry={entry} />
-            <Credits images={entry.images} />
-          </div>
-        </section>
-      );
-    default:
-      return null;
-  }
 }
 
 function Interim({ tab, heading }: { tab: Exclude<Tab, 'home'>; heading: RefObject<HTMLHeadingElement> }) {

@@ -174,3 +174,15 @@ The owner approved the shortlist on 2026-12-07 (DECISIONS, Assignment 02). Each 
 **Designed objects** (type only, no imitation of any cover or logo):
 - the Nujabes **listening card**, alongside the H5 print;
 - the **Dojo night ticket**, which repeats only what the Local Playground record says (monthly Sunday, Lowry Parcade, 1213 W Waters Ave, about $5 dojo + $10 entry) with no invented date (tests/playground.test.ts).
+
+### Creative revision of PR #65 (2026-12-08): Dojo facts re-verified
+
+Checked against Lowry Parcade's own event pages on 2026-12-08:
+- **Listing:** "Tampa Gaming Dojo – Monthly Tournament" on Sundays, 1–7 pm. **Not every month:** 2026 editions on 22 Feb, 29 Mar, 24 May, 14 Jun, 27 Sep, 18 Oct and 6 Dec.
+- **Latest edition (6 Dec 2026):** Tekken 8, Ultra Street Fighter 4 and Street Fighter 6. **No 3rd Strike.**
+- **Fees:** "Dojo Fee – $5 / Entry Fee $10 (100% entry goes to players)". Bring your own controller.
+- **No Dojo date listed** between 10 and 25 December.
+
+The ticket now says "Sunday, 1–7 pm, most months" and "$5 dojo fee + $10 entry", lists the latest games, and links to **https://lowryparcade.com/events/list/** as the route to upcoming dates. That is the venue's events list, where Dojo editions appear. The venue's tournament link (start.gg/gamingdojo) only redirects to the latest, already-past bracket.
+
+**Note for the owner (not changed here, outside this scope):** the Local Playground record for Lowry Parcade (`src/data/places.ts`, production content) still mentions 3rd Strike among recent games and a "monthly" schedule. A separate content update could refresh it.

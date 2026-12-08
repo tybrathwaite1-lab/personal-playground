@@ -557,3 +557,15 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 - **F3 not used.** The cabinet screens are incidental, but promotional posters with prominent illustrated key art hang above the cabinets, and the pipeline can't crop them out of the stored files. Under the owner's rule, F6 (Mikado) is used instead.
 - **The preview's route** is `#/preview/playground?tab=<home|explore|go-out|finds>`. The hash router matches whole paths, so the MANIFEST's provisional sub-paths become a `tab` parameter.
 - **The fonts** are self-hosted from the same pinned Fontsource commit as Newsreader (`5a72889`), one file each (14.7 KB and 21.1 KB). They are declared only by the preview's lazy stylesheet.
+
+**Creative revision of PR #65 (2026-12-08), after independent review.** The first version read as a sequence of articles rather than a home base. Revised within the same scope (no new imagery, fonts, dependencies, navigation, Sync, storage or publication changes):
+- **Home greets as the Playground:** "Stay curious.", a glance at its breadth, and the issue title as supporting metadata.
+- **Entrance wall:** Daigo is featured on a wall with MF DOOM and Madlib and the Dreamcast as neighbours, all within the 390 × 844 first view.
+- **Objects are links:** each object and its title are one link (one target, named by the title), with short lines instead of paragraphs. Credits stay separately reachable.
+- **Desktop:** the Studio wall, with neighbours sharing rows and much less separation (page height 4,912 → about 3,050 px at 1280).
+- **Editorial corrections:**
+  - MF DOOM no longer described as never showing his face;
+  - no assumed travel time;
+  - Dojo facts re-verified against the venue, with a route to upcoming dates;
+  - less explanatory copy;
+  - a natural ending.
