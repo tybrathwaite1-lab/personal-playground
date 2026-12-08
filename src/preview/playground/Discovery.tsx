@@ -8,7 +8,7 @@ import { canKeep, constellation, discoveryHref, hasMore, keepInput, kickerOf, pl
 /** Product shots on white (public-domain studio photographs): shown whole, as objects. */
 const WHITE = new Set(['img-dreamcast-console', 'img-dreamcast-controller-vmu']);
 /** A discovery with a designed object instead of a photograph. */
-const CARDS: Record<string, () => JSX.Element> = { 'nujabes-champloo': ListeningCard };
+const CARDS: Partial<Record<string, () => JSX.Element>> = { 'nujabes-champloo': ListeningCard };
 
 const SKY: Record<Place, { title: string; note: (backOnly: boolean) => string }> = {
   crossroads: { title: 'Paths from here', note: () => 'Several threads leave from here. Pick a star.' },
