@@ -11,7 +11,7 @@ Seeded 2026-12-03 from DECISIONS, HANDOFF, ROADMAP, STATUS and the architecture 
 | Idea | Origin | What it would need | Showcase |
 |---|---|---|---|
 | **Living Constellation** (PR 4): visual association map around a discovery | Blueprint V2; [assessment](ARCHITECTURE_ASSESSMENT_V2.md) PR 4; on hold (DECISIONS 2026-12-02) | Decisions D-G (limits, visited marking) and D-K (`sessionStorage` trail) | P2: deferred (ratified 2026-12-03) |
-| **Living Cover** (PR 5): the cover as a composition of discoveries | [Living Cover Spec v1](LIVING_COVER_SPEC_V1.md); assessment PR 5 | Decision D-H (`CoverIssue` model, cadence, ownership) | P2: deferred (ratified 2026-12-03) |
+| **Living Cover** (PR 5): the cover as a composition of discoveries | [Living Cover Spec v1](LIVING_COVER_SPEC_V1.md); assessment PR 5 | Decision D-H (`CoverIssue` model, cadence, ownership). 2026-12-07: one curated issue (Issue One) is step 2 of the revised sequence (ROADMAP), pending its own brief; **ongoing cadence stays deferred here** | Superseded by the 2026-12-07 sequence |
 | **Collection and My Finds** (PR 6), including "Keep this" | Assessment PR 6; DECISIONS 2026-11-25 (not built in PR 3) | Decision D-I (naming, relabelling "Discoveries") | — |
 | **"Look closer"** (a deeper observation per discovery) | DECISIONS 2026-11-25 | A content field and authored copy; no record has one | — |
 | **More cultural-to-real-world connections** beyond the first curated journey: further invitations, local → cultural links, Pulse events or outings as destinations | Blueprint V2 §18 ("eventually"); Curiosity to Experience (2026-12-03) built the first | Each new journey is new scope (owner approval); no automated matching | — |
@@ -59,6 +59,18 @@ Seeded 2026-12-03 from DECISIONS, HANDOFF, ROADMAP, STATUS and the architecture 
 | A route from the Living preview back into the app's sections (today only the wordmark) | Experience audit F7 | Small; preview only | — |
 | Quieter page openers on section pages (catalogue numbering such as `03A`, repeated Japanese subtitles) | Experience audit F6 | Owner decision: these are identity elements and are kept for now | — |
 | Feedback buttons' 32 px height (below the 44 px target used elsewhere) | Experience audit, Drop | Layout check on Drop and Pulse | — |
+
+## Creative integration (from Creative Study 06, 2026-12-07; deferred)
+
+| Idea | Origin | What it would need | Status |
+|---|---|---|---|
+| **Third-party media embeds** (tap-to-load official players) for recognisable album, game and anime artwork | Creative Study 06 integration assessment | A privacy and performance decision; a test that nothing loads before the tap | Deferred (owner, 2026-12-07) |
+| **Commissioned artwork** | As above | Spending approval; resemblance checks (DECISIONS 2026-11-17 item 6) | Deferred (owner, 2026-12-07) |
+| **Ongoing Living Cover cadence** after Issue One | As above; D-H | Editorial ownership and cadence decision | Deferred (owner, 2026-12-07) |
+| **Daydream and After Hours as full atmospheres** (character, not recolouring) | [Creative Study 06](references/creative-study-06/README.md) | Full compositions from ChatGPT; naming against the time-of-day "After hours" | Unresolved creative deliverable |
+| **A saved kind for standalone discoveries** (B6) | Assessment B6 | A Sync contract change: explicit separate approval | Not approved (no Sync changes, 2026-12-07) |
+| Anime imagery beyond writing and connections | [Imagery feasibility](research/CULTURAL_IMAGERY_FEASIBILITY.md) | Rights-holder permission or embeds (both deferred) | — |
+| Graffiti imagery | As above | Per-photo artist-rights review (no freedom of panorama for 2D works in the US or Japan); Drop issue 7's date | — |
 
 ## Reliability and data (non-essential engineering)
 

@@ -2,20 +2,30 @@
 
 Prioritised outcomes and milestone scope. Rules for using it are in [PROTOCOL](PROTOCOL.md); the current baseline and active objective are in [STATUS](STATUS.md). A priority here is not implementation authorisation: each objective still needs its own brief and owner approval.
 
-**Reconciled:** 2026-12-03, against `main` at `0d080b9` (PR #61), independently verified; the showcase decisions were ratified the same day.
+**Reconciled:** 2026-12-07, against `main` at `f3079c1` (PR #63). The owner approved Creative Study 06 as the benchmark and the revised delivery approach the same day (DECISIONS 2026-12-07).
 
 ## Now
 
-**Active implementation objective: The Art of Wandering (Creative Build 02), in review.**
-- Resting cues on editorial links and entries.
-- Quiet, unboxed metadata, distinct from controls.
-- On phones, the current section is named when it has no tab.
-- Calmer rhythm on Home, the Drop and the Living preview.
-- A forest After hours atmosphere.
+**Phase: creative integration against [Creative Study 06](references/creative-study-06/README.md).**
 
-Curiosity to Experience (Creative Build 01) is complete: merged as `83e94f7` and verified in production. See STATUS and HANDOFF.
+**Active objective: Creative Integration, Assignment 01: benchmark preservation and cultural imagery feasibility** (documentation and research only; in review). Application implementation is not authorised.
 
-## December 18 showcase checkpoint (ratified 2026-12-03)
+### Revised implementation sequence (approved direction; each step needs its own brief and approval)
+1. Benchmark preservation and imagery feasibility (Assignment 01).
+2. Ultraviolet shell, navigation and Living Cover entrance (Issue One), at a preview route.
+3. Connected Discovery and Explore experiences.
+4. Go out and My finds integration.
+5. Cohesion, desktop adaptation and real-device testing.
+6. Independent tester evaluation (unprompted exploration first).
+7. Separate production promotion approval.
+
+The Art of Wandering (Creative Build 02) is complete: merged as `f3079c1` and verified in production. Curiosity to Experience (Creative Build 01) is complete: merged as `83e94f7`. See STATUS.
+
+**Schedule (2026-12-07):** December 18 is a progress checkpoint, not a delivery deadline. The December 11 freeze is replaced by an outcome-based freeze; quality over dates.
+
+## December 18 showcase checkpoint (ratified 2026-12-03; schedule superseded 2026-12-07)
+
+*As of 2026-12-07, December 18 is a progress checkpoint and the freeze is outcome-based (above). The outcomes below are kept for reference.*
 
 An **internal** showcase using the **unlisted discovery preview**; not a public launch, and **no public promotion**. **Feature freeze: December 11.** After the freeze, only fixes, content corrections and showcase preparation. Ratified by the owner on 2026-12-03 (DECISIONS); showcase priorities supersede the previously proposed PR sequence, while technical dependencies and safeguards are preserved.
 
@@ -83,6 +93,7 @@ Existing GitHub issues remain authoritative for their backlog items; there is no
 | **Discovery experience** | D-N thread-node URL hardening (#55); PR 1 discovery foundation (#56); PR 2 editorial content foundation (#57); PR 3 discovery experience, unlisted preview (#58) | `2936d98` |
 | **Visual Discovery I: authentic imagery** | Subject and contextual image kinds; Madlib, Game Center Mikado, Nakagin; Chigusa omitted after rights review (#59); late-image test fix (#60) | `e3e8c23` |
 | **Curiosity to Experience (Creative Build 01)** | One curated journey, Japanese game centers → Lowry Parcade, in the unlisted preview (#62) | `83e94f7` |
+| **The Art of Wandering (Creative Build 02)** | Resting cues, quiet metadata, phone orientation, calmer rhythm, forest After hours (#63) | `f3079c1` |
 
 ## Deferred and on hold
 
