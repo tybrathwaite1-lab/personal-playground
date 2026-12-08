@@ -620,7 +620,8 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 - **One graph, one module.** `src/preview/playground/world.ts` is the only Playground module that imports `src/discovery`. It builds the graph from `useDrop()`'s published editions and thread nodes, with today's New York date. Standalone discoveries are not part of this world yet.
 - **Stars** are the inner ring of the existing `neighbourhood()`, at depth 1 with an inner limit of 5, in the graph's order (authored order, then incoming).
   - Each star shows one authored note: the centre's own claim if it made one, otherwise the other's.
-  - A star is "documented" if any claim between the pair is documented; otherwise it is an editorial association (dotted line, hollow star).
+  - A star takes its basis from the one claim it shows: documented (solid line) or editorial association (dotted line, hollow star). The note, its label and the line always describe the same claim (review of PR #66, revision 1).
+- **Look closer starts collapsed on every discovery**, including one returned to with Back: the open state is not carried between discoveries or remembered (review of PR #66, revision 1).
   - Placement is a fixed table per count: a left and a right column with labels at most 30% wide, plus one top-centre position. Labels are clamped to three lines; the full title stays the link's name and appears in the list below.
 - **The trail** records the order of arrival (`nextTrail`): arriving at a discovery already on it shortens the trail back to that point; Home starts a new one. It never reads or writes `history`.
   - Behaviour noted for review: after the browser's Back, the trail continues from wherever you are, in arrival order. It is a simplified picture of your path, not a mirror of the history stack.

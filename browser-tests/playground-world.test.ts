@@ -310,3 +310,50 @@ test('touch at 360 px: stars are tappable, never overlap, and their labels stay 
   // Reduced motion: the stars appear without animation.
   assert.equal(await page.locator('a.pg-star').first().evaluate((a) => getComputedStyle(a).animationName), 'none');
 }));
+
+test('Look closer starts collapsed on every discovery: open on one, move to another, come back (review of PR #66)', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {
+  await stubImages(page);
+  await open('preview/playground?d=nujabes-champloo');
+  await at(page, 'nujabes-champloo');
+  await page.locator('.pg-closer').click();
+  assert.equal(await page.locator('.pg-closer').getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator('[data-more]').isVisible(), true);
+  // Another Drop discovery begins collapsed.
+  await choose(page, 'madlib-shades-of-blue');
+  assert.equal(await page.locator('.pg-closer').getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('[data-more]').isVisible(), false);
+  assert.equal(await page.locator('.pg-closer').innerText(), 'Look closer');
+  // Back to the first: also collapsed (the open state is not remembered between discoveries).
+  await page.goBack();
+  await at(page, 'nujabes-champloo');
+  assert.equal(await page.locator('.pg-closer').getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('[data-more]').isVisible(), false);
+  // Forward again: still collapsed.
+  await page.goForward();
+  await at(page, 'madlib-shades-of-blue');
+  assert.equal(await page.locator('.pg-closer').getAttribute('aria-expanded'), 'false');
+}));
+
+test('a pair with a documented and an editorial claim: each side’s note, label, star and line agree (fixture, review of PR #66)', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {
+  const fixture = {
+    generatedAt: '2026-12-01T00:00:00Z',
+    editions: [],
+    nodes: [
+      { id: 'pair-a', title: 'Pair A', type: 'artist', summary: 'A.', related: [{ to: 'pair-b', relation: 'kindred spirit', note: 'Our pairing: an editorial hunch.', basis: 'editorial' }] },
+      { id: 'pair-b', title: 'Pair B', type: 'artist', summary: 'B.', related: [{ to: 'pair-a', relation: 'sampled', note: 'B sampled A on record.', basis: 'fact' }] },
+    ],
+  };
+  await page.route(/\/data\/drop\.json/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fixture) }));
+  const seen = async () =>
+    page.evaluate(() => ({
+      star: document.querySelector('a.pg-star')?.getAttribute('data-basis'),
+      line: document.querySelector('.pg-sky-lines line')?.getAttribute('data-basis'),
+      thread: document.querySelector('.pg-threads li')?.getAttribute('data-basis'),
+      note: document.querySelector('.pg-thread-note')?.textContent?.trim(),
+    }));
+  await open('preview/playground?d=pair-a');
+  await at(page, 'pair-a');
+  assert.deepEqual(await seen(), { star: 'editorial', line: 'editorial', thread: 'editorial', note: 'Our pairing: an editorial hunch. Editorial association' });
+  await choose(page, 'pair-b');
+  assert.deepEqual(await seen(), { star: 'fact', line: 'fact', thread: 'fact', note: 'B sampled A on record. Documented' });
+}));

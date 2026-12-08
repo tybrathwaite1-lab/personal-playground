@@ -47,7 +47,8 @@ export function DiscoveryView({
   return (
     <article className={`pg-disc pg-disc-${d.kind}`} data-discovery={d.id} data-kind={d.kind} data-place={place} aria-labelledby="pg-h-disc">
       <Trail before={before} />
-      <Head d={d} heading={heading} />
+      {/* Keyed by discovery: each one starts with Look closer collapsed. */}
+      <Head key={d.id} d={d} heading={heading} />
       <section className="pg-sky-wrap" aria-labelledby="pg-h-sky" data-place={place}>
         <div className="pg-sky-text">
           <h2 id="pg-h-sky" className="pg-sky-title">

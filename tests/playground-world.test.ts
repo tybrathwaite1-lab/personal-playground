@@ -260,3 +260,18 @@ test('imagery: only cleared photographs of the subject itself, named explicitly;
   for (const id of ['samurai-champloo', 'shinichiro-watanabe', 'cowboy-bebop', 'yoko-kanno', 'blue-note', 'shing02-luvsic', 'nujabes-champloo']) assert.equal(visualFor(w.get(id)!), undefined, id);
   assert.deepEqual(visualFor(w.get('madlib-shades-of-blue')!), { id: 'img-madlib-echoplex-2014' }, 'the item’s own image');
 });
+
+test('a star’s basis is the basis of the claim it shows, even when the pair has a documented and an editorial claim (review of PR #66)', () => {
+  // Fixture: A makes an editorial claim about B; B makes a documented claim about A.
+  const a = node('pair-a', [{ to: 'pair-b', relation: 'kindred spirit', note: 'Our pairing: an editorial hunch.', basis: 'editorial' }]);
+  const b = node('pair-b', [{ to: 'pair-a', relation: 'sampled', note: 'B sampled A on record.', basis: 'fact' }]);
+  const w = buildWorld([], [a, b], '2026-02-01');
+  const fromA = constellation(w, 'pair-a');
+  assert.equal(fromA.length, 1);
+  assert.deepEqual([fromA[0].claim.from, fromA[0].claim.note, fromA[0].claim.basis, fromA[0].basis], ['pair-a', 'Our pairing: an editorial hunch.', 'editorial', 'editorial'], 'A shows its own editorial claim, as editorial');
+  const fromB = constellation(w, 'pair-b');
+  assert.deepEqual([fromB[0].claim.from, fromB[0].claim.note, fromB[0].claim.basis, fromB[0].basis], ['pair-b', 'B sampled A on record.', 'fact', 'fact'], 'B shows its own documented claim, as documented');
+  // And on the real content, every star agrees with its claim.
+  const real = world(TODAY);
+  for (const d of real.all()) for (const s of constellation(real, d.id)) assert.equal(s.basis, s.claim.basis, `${d.id} → ${s.discovery.id}`);
+});

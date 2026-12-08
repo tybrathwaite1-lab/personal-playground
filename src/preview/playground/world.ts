@@ -45,7 +45,7 @@ export interface Star {
   discovery: Discovery;
   /** The claim shown: one the current discovery made if there is one, otherwise the other's. */
   claim: RelationView['claim'];
-  /** Documented if any claim between the two is documented; editorial otherwise. */
+  /** The shown claim's own basis, so the note, its label and the line always agree. */
   basis: 'fact' | 'editorial';
   /** Where the star sits in the sky, in percent of its box (deterministic for a given discovery). */
   x: number;
@@ -97,7 +97,7 @@ export function constellation(world: DiscoveryGraph, id: string): Star[] {
     return {
       discovery: entry.discovery,
       claim: shown.claim,
-      basis: entry.relations.some((r) => r.claim.basis === 'fact') ? 'fact' : 'editorial',
+      basis: shown.claim.basis,
       x,
       y,
     };
