@@ -54,6 +54,8 @@ export interface ScenarioOptions {
   time?: string;
   /** Fake timers too (Playwright clock.install), so a scenario can fast-forward minutes. */
   fakeTimers?: boolean;
+  /** A touch screen (Playwright hasTouch), so a scenario can tap. */
+  touch?: boolean;
 }
 
 export interface Session {
@@ -114,6 +116,7 @@ export function scenario(opts: ScenarioOptions, fn: (s: Session) => Promise<void
     const viewport = opts.viewport ?? DESKTOP;
     const ctx = await browser.newContext({
       viewport,
+      ...(opts.touch && { hasTouch: true }),
       deviceScaleFactor: 1,
       locale: 'en-US',
       timezoneId: 'America/New_York',

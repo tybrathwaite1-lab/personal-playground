@@ -1047,9 +1047,33 @@ async function shellChecks(browser: Browser, origin: string, blocked: Set<string
  * app's Home is checked too). The clock is after Drop issue 3, so the whole issue shows.
  */
 const PG_TIME = '2026-12-08T20:00:00-05:00';
-const PG_STATES: { name: string; tab: string; widths: number[] }[] = [
+const PG_STATES: { name: string; tab: string; d?: string; open?: boolean; widths: number[] }[] = [
   { name: 'home', tab: '', widths: [360, 390, 430, 1280, 1440] },
   { name: 'go-out', tab: 'go-out', widths: [390, 1280] },
+  // Assignment 03, the connected world: a crossroads (designed object), its depth opened, a
+  // full discovery with a photograph, thread objects in type and in a photograph, a small-only
+  // photograph, a quiet corner, and the games crossroads.
+  { name: 'd-nujabes', tab: '', d: 'nujabes-champloo', widths: [360, 390, 430, 1280] },
+  { name: 'd-nujabes-closer', tab: '', d: 'nujabes-champloo', open: true, widths: [390, 1280] },
+  { name: 'd-shades-of-blue', tab: '', d: 'madlib-shades-of-blue', widths: [360, 390, 430, 1280] },
+  { name: 'd-samurai-champloo', tab: '', d: 'samurai-champloo', widths: [360, 390, 430, 1280] },
+  { name: 'd-shing02', tab: '', d: 'shing02', widths: [390, 1280] },
+  { name: 'd-mf-doom', tab: '', d: 'mf-doom', widths: [360, 390, 430, 1280] },
+  { name: 'd-dreamcast', tab: '', d: 'dreamcast', widths: [360, 1280] },
+];
+/** A complete journey, captured step by step: in from Home, a loop, a quiet corner, the way back. */
+const PG_JOURNEY: { step: string; act: { star?: string; entry?: string; back?: 'previous' | 'origin' | 'home'; history?: 'back' | 'forward' } }[] = [
+  { step: 'enter-from-home', act: { entry: 'nujabes' } },
+  { step: 'star-shing02', act: { star: 'shing02' } },
+  { step: 'star-luvsic', act: { star: 'shing02-luvsic' } },
+  { step: 'loop-back-to-nujabes', act: { star: 'nujabes-champloo' } },
+  { step: 'star-shades-of-blue', act: { star: 'madlib-shades-of-blue' } },
+  { step: 'star-madlib', act: { star: 'madlib' } },
+  { step: 'endpoint-mf-doom', act: { star: 'mf-doom' } },
+  { step: 'browser-back', act: { history: 'back' } },
+  { step: 'browser-forward', act: { history: 'forward' } },
+  { step: 'where-you-started', act: { back: 'origin' } },
+  { step: 'home', act: { back: 'home' } },
 ];
 const PG_HEIGHTS: Record<number, number> = { 360: 780, 390: 844, 430: 932, 1280: 800, 1440: 900 };
 interface PlaygroundResult {
@@ -1080,8 +1104,9 @@ async function playgroundChecks(browser: Browser, origin: string, blocked: Set<s
       });
       const faces: string[] = [];
       ctx.on('request', (r) => /red-hat-display|unbounded/i.test(r.url()) && faces.push(r.url().replace(/^.*\//, '')));
-      const { page, errors } = await open(ctx, origin, `#/preview/playground${st.tab ? `?tab=${st.tab}` : ''}`, PG_TIME);
-      await page.waitForFunction((v) => document.querySelector('main')?.getAttribute('data-playground-view') === v, st.tab || 'home');
+      const { page, errors } = await open(ctx, origin, `#/preview/playground${st.d ? `?d=${st.d}` : st.tab ? `?tab=${st.tab}` : ''}`, PG_TIME);
+      await page.waitForFunction((v) => document.querySelector('main')?.getAttribute('data-playground-view') === v, st.d ? 'discovery' : st.tab || 'home');
+      if (st.open) await page.locator('.pg-closer').click();
       await hideBodyGrain(page);
       // Load every lazy photograph before measuring and capturing.
       await page.evaluate(async () => {
@@ -1119,6 +1144,7 @@ async function playgroundChecks(browser: Browser, origin: string, blocked: Set<s
       if (st.name === 'home' && !shing) problems.push('Shing02 missing');
       if (shing && (!/-600\.webp$/.test(shing.src) || shing.width > 300)) problems.push(`Shing02 outside its small slot (${shing.src}, ${shing.width}px)`);
       if (st.name === 'home' && images.length !== 9) problems.push(`expected 9 photographs, found ${images.length}`);
+      if (st.d) problems.push(...(await skyProblems(page)));
       const loadedFaces = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded' && /Red Hat Display|Unbounded/.test(f.family)).map((f) => `${f.family.replace(/"/g, '')} ${f.weight} ${f.style}`));
       if (!loadedFaces.includes('Red Hat Display 900 italic') || !loadedFaces.includes('Unbounded 700 normal')) problems.push(`display faces not applied: ${loadedFaces.join(', ') || 'none'}`);
       const axe = (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.map((v) => ({
@@ -1134,6 +1160,53 @@ async function playgroundChecks(browser: Browser, origin: string, blocked: Set<s
       out.push({ state: st.name, width, broken, images, problems, fonts: [...new Set(faces)], overflowPx, offenders, pageErrors: errors, axe, files });
       await ctx.close();
     }
+  // A complete journey at a phone and a desktop width, one capture per step.
+  const journey: { width: number; steps: { step: string; at: string; trail: string[]; file: string }[]; problems: string[] }[] = [];
+  for (const width of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: PG_HEIGHTS[width] }, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'America/New_York', reducedMotion: 'reduce', serviceWorkers: 'block' });
+    await ctx.addInitScript(NAME_SHIM);
+    await ctx.route('**/*', (route) => (new URL(route.request().url()).origin === origin ? route.continue() : route.abort('blockedbyclient')));
+    const { page } = await open(ctx, origin, '#/preview/playground', PG_TIME);
+    await hideBodyGrain(page);
+    const steps: { step: string; at: string; trail: string[]; file: string }[] = [];
+    const problems: string[] = [];
+    let n = 0;
+    for (const j of PG_JOURNEY) {
+      const before = page.url();
+      const target = j.act.star
+        ? page.locator(`a.pg-star[data-star="${j.act.star}"]`)
+        : j.act.entry
+          ? page.locator(`[data-entry="${j.act.entry}"] a.pg-obj-link`)
+          : j.act.back
+            ? page.locator(`.pg-back a[data-back="${j.act.back}"]`)
+            : null;
+      if (target) {
+        await target.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+        await target.click();
+      } else if (j.act.history === 'back') await page.goBack();
+      else await page.goForward();
+      await page.waitForFunction((u) => location.href !== u, before);
+      await page.waitForFunction(() => !!document.querySelector('[data-playground-view="discovery"], [data-playground-view="home"]'));
+      await page.evaluate(async () => {
+        for (const i of document.images) i.loading = 'eager';
+        await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined)));
+      });
+      await page.waitForTimeout(200);
+      const state = await page.evaluate(() => ({ at: document.querySelector('[data-discovery]')?.getAttribute('data-discovery') ?? 'home', trail: [...document.querySelectorAll('.pg-trail li')].map((l) => (l.textContent ?? '').trim()) }));
+      const file = `playground/journey-${width}-${String(++n).padStart(2, '0')}-${j.step}.jpg`;
+      // The sky (where the choice is made), or the top of the page for Home.
+      const sky = page.locator('.pg-sky-wrap');
+      if (await sky.count()) await sky.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      else await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 78 });
+      steps.push({ ...state, file });
+      if (state.at !== 'home') problems.push(...(await skyProblems(page)).map((p) => `${j.step}: ${p}`));
+    }
+    const expected = ['nujabes-champloo', 'shing02', 'shing02-luvsic', 'nujabes-champloo', 'madlib-shades-of-blue', 'madlib', 'mf-doom', 'madlib', 'mf-doom', 'nujabes-champloo', 'home'];
+    if (steps.map((x) => x.at).join() !== expected.join()) problems.push(`journey went ${steps.map((x) => x.at).join(' → ')}`);
+    journey.push({ width, steps, problems });
+    await ctx.close();
+  }
   // The app's own Home never requests the preview's faces.
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await ctx.addInitScript(NAME_SHIM);
@@ -1143,7 +1216,27 @@ async function playgroundChecks(browser: Browser, origin: string, blocked: Set<s
   const { page: home } = await open(ctx, origin, '#/', FROZEN_TIME);
   await home.waitForTimeout(300);
   await ctx.close();
-  return { states: out, appHomeFaceRequests: appFaces };
+  return { states: out, journey, appHomeFaceRequests: appFaces };
+}
+
+/** In the constellation: every star a 44 px target, none overlapping another, all on screen. */
+async function skyProblems(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const vw = document.documentElement.clientWidth;
+    const r = [...document.querySelectorAll('a.pg-star')].map((a) => ({ id: a.getAttribute('data-star'), b: a.getBoundingClientRect() }));
+    for (const x of r) {
+      if (x.b.width < 44 || x.b.height < 44) out.push(`star ${x.id} is smaller than 44px (${Math.round(x.b.width)}×${Math.round(x.b.height)})`);
+      if (x.b.left < 0 || x.b.right > vw) out.push(`star ${x.id} is off screen`);
+    }
+    for (let i = 0; i < r.length; i++)
+      for (let j = i + 1; j < r.length; j++) {
+        const a = r[i].b;
+        const b = r[j].b;
+        if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push(`stars ${r[i].id} and ${r[j].id} overlap`);
+      }
+    return out;
+  });
 }
 
 async function bundle() {
@@ -1227,6 +1320,11 @@ function markdown(r: Awaited<ReturnType<typeof run>>) {
     L.push(
       `- ${!x.broken.length && !x.problems.length && !x.axe.length && x.overflowPx <= 1 && !x.pageErrors.length ? '✅' : '❌'} ${x.state} @ ${x.width}px: ${x.images.length} photograph(s), ${x.images.filter((i) => i.loaded).length} loaded${x.problems.length ? `; PROBLEMS: ${x.problems.join('; ')}` : ''}; faces requested: ${x.fonts.join(', ') || 'none'}; axe ${x.axe.length ? x.axe.map((a) => `\`${a.id}\` (${a.impact}, ${a.nodes}) ${a.targets.join(' / ')}`).join('; ') : 'no violations'}; overflow ${x.overflowPx}px${x.offenders.length ? ` (${x.offenders.join(', ')})` : ''}; ${x.broken.length ? `BROKEN words: ${x.broken.join(', ')}` : 'no broken words'}; errors ${x.pageErrors.length ? x.pageErrors.join(' / ') : 'none'} (${x.files.map((f) => `[${f}](${f})`).join(' · ')})`,
     );
+  L.push('', '### The connected world: a complete journey (Assignment 03)', '');
+  for (const jr of r.playground.journey) {
+    L.push(`- ${jr.problems.length ? '❌' : '✅'} ${jr.width}px: ${jr.steps.map((x) => `[${x.at}](${x.file})`).join(' → ')}${jr.problems.length ? `; PROBLEMS: ${jr.problems.join('; ')}` : ''}`);
+    L.push(`  - trail at each step: ${jr.steps.map((x) => (x.trail.length ? x.trail.join(' / ') : '—')).join(' | ')}`);
+  }
   L.push('');
   L.push('## Visual Discovery I: authentic imagery', '');
   L.push(`States are captured with the clock at ${VD_TIME}, when Drop issue 3 (with Madlib) is current. Each state has an explicit expectation: the named photo, loaded, with its exact caption, or (for type-only states) no image at all. Any mismatch is a finding. CLS is the page's total layout shift during load, from any cause (fonts, data, images); it is reported for comparison with the before run and is not a finding. "Figure shift" is the part of that total from shifts in which a moved element is an image, a figure or inside a figure; it shows which elements moved, not what caused the move. Figure shift above 0.01 counts as a finding. That a photo loading does not move the content around it is tested separately, with a held image response, in browser-tests/visual-discovery.test.ts. Curiosity to Experience: each discovery state also has an explicit "Beyond the screen" expectation (game centers invites to \`pl-lowry-parcade\` via \`#/local?place=pl-lowry-parcade\`; the others show no invitation); a missing, misdirected or unexpected invitation is a finding, and where one is shown, a \`-beyond.jpg\` screenshot shows it in context.`, '');
@@ -1312,6 +1410,7 @@ async function run() {
       (b.entryContainsLiving || !b.livingChunks.length ? 1 : 0) +
       playground.states.reduce((n, x) => n + x.broken.length + x.problems.length + x.axe.length + (x.overflowPx > 1 ? 1 : 0) + x.pageErrors.length, 0) +
       (playground.appHomeFaceRequests.length ? 1 : 0) +
+      playground.journey.reduce((n, x) => n + x.problems.length, 0) +
       (b.entryContainsPlayground || !b.playgroundChunks.length || b.playgroundFontFiles.length !== 2 ? 1 : 0) +
       (fontOk ? 0 : 1);
     return { branch: opt('branch') ?? 'local', commit: opt('commit') ?? 'local', findings, widths, reducedMotion: motion, cover, atmospheres, prototype, shell, living, playground, visualDiscovery, vdWeights, home, bundle: b, blockedHosts: [...blocked].sort() };

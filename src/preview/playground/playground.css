@@ -850,3 +850,604 @@
     transform: none;
   }
 }
+
+/* ── The connected world: one discovery and its Living Constellation (Assignment 03) ──
+   A discovery is one place, not an article: its object (a photograph with its own caption, a
+   designed object, or type alone), a short introduction, optional depth that opens in place,
+   then the sky. Thread objects (an artist, a console) are small labels with character, not
+   articles with missing parts. The sky is the one bold moment; everything around it is quiet. */
+.pg-disc {
+  padding: 1rem 0 3rem;
+}
+.pg-trail ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.15rem;
+  font: 500 0.75rem/1.3 var(--pg-mono);
+  color: rgb(var(--fg-muted));
+}
+.pg-trail li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.pg-trail li + li::before {
+  content: '/';
+  padding: 0 0.4rem;
+  opacity: 0.6;
+}
+.pg-trail a {
+  display: inline-block;
+  max-width: 13rem;
+  padding: 0.75rem 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--fg-muted) / 0.45);
+  text-underline-offset: 3px;
+}
+.pg-trail a:hover {
+  color: rgb(var(--fg));
+}
+
+.pg-disc-head {
+  margin-top: 0.75rem;
+}
+.pg-disc-print {
+  max-width: 24rem;
+  margin: 0 0 1.75rem;
+}
+.pg-disc-print.pg-small {
+  max-width: min(100%, 15rem);
+}
+.pg-disc-print .pg-photo-box {
+  aspect-ratio: 4 / 3;
+}
+.pg-disc-print.pg-small .pg-photo-box,
+.pg-disc-thread-node .pg-disc-print .pg-photo-box {
+  aspect-ratio: 4 / 5;
+}
+.pg-white.pg-disc-print .pg-photo-box {
+  aspect-ratio: 4 / 3;
+}
+/* The caption belongs to the photograph: on the print's own margin, not in a block elsewhere. */
+.pg-caption {
+  padding: 0.45rem 0.15rem 0.1rem;
+  color: rgb(var(--uv-print-ink) / 0.78);
+}
+.pg-caption a {
+  text-decoration-color: rgb(var(--uv-print-ink) / 0.4);
+}
+.pg-disc-object {
+  max-width: 19rem;
+  margin: 0 0 1.75rem;
+}
+.pg-disc-title {
+  margin: 0;
+  font-family: var(--pg-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(2.1rem, 1.6rem + 2.6vw, 3.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  outline: none;
+}
+.pg-disc-type .pg-disc-title {
+  font-size: clamp(2.6rem, 1.8rem + 4vw, 4.75rem);
+  line-height: 0.94;
+}
+.pg-disc-year {
+  color: rgb(var(--fg-muted));
+}
+.pg-disc-context {
+  margin: 0.9rem 0 0;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: rgb(var(--fg-muted));
+}
+
+/* A thread object in type: a small label with its own character (what it is, in the accent
+   face; the name, large). Only when there is no photograph of it. */
+.pg-disc-thread-node .pg-disc-type .pg-disc-intro {
+  position: relative;
+  max-width: 30rem;
+  padding: 1.25rem 1.25rem 1.4rem;
+  border: 2px solid rgb(var(--uv-orchid));
+  border-radius: 4px;
+  background: rgb(var(--uv-raised));
+}
+.pg-disc-thread-node .pg-kicker {
+  font: 700 0.8rem/1.3 var(--pg-accent);
+  letter-spacing: 0.02em;
+  color: rgb(var(--uv-orchid));
+}
+.pg-disc-thread-node .pg-disc-year {
+  font: 500 0.75rem/1 var(--pg-mono);
+}
+.pg-disc-thread-node .pg-disc-type .pg-disc-intro::after {
+  content: '';
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: rgb(var(--uv-orchid));
+  box-shadow: 0 0 0 5px rgb(var(--uv-orchid) / 0.18);
+}
+.pg-disc-thread-node .pg-disc-title {
+  margin-top: 0.15rem;
+}
+.pg-disc-thread-node .pg-disc-type .pg-disc-title {
+  font-size: clamp(2.3rem, 1.7rem + 3vw, 3.75rem);
+}
+
+.pg-disc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.25rem;
+}
+.pg-keep .ui-button {
+  border-radius: 999px;
+  border-width: 2px;
+  border-color: rgb(var(--uv-cyan));
+  text-transform: none;
+  letter-spacing: 0;
+  font: 600 0.9rem/1 var(--pg-text);
+  padding: 0 1rem;
+}
+.pg-keep .ui-button[aria-pressed='true'] {
+  background: rgb(var(--uv-cyan));
+  color: rgb(var(--surface));
+}
+.pg-keep .ui-button[aria-pressed='true'] svg {
+  color: inherit;
+}
+.pg-closer {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: rgb(var(--fg));
+  font: 600 0.95rem/1 var(--pg-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--accent));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.pg-ref {
+  display: inline-block;
+  padding: 0.6rem 0;
+  font: 500 0.78rem/1.35 var(--pg-mono);
+  color: rgb(var(--fg-muted));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--fg-muted) / 0.45);
+  text-underline-offset: 3px;
+}
+.pg-disc-thread-node .pg-disc-type .pg-disc-actions {
+  margin-top: 0.9rem;
+}
+
+/* Look closer: depth in place, in a narrow reading column; nothing moves you away. */
+.pg-more {
+  margin-top: 1.25rem;
+  padding: 0.25rem 0 0 1rem;
+  border-left: 2px solid rgb(var(--accent));
+  max-width: 36rem;
+}
+.pg-more[hidden] {
+  display: none;
+}
+.pg-more p {
+  margin: 0 0 0.9rem;
+}
+.pg-more-who {
+  color: rgb(var(--fg-muted));
+  font-size: 0.95rem;
+}
+.pg-more-title {
+  margin: 1.1rem 0 0.25rem;
+  font: 500 0.75rem/1.3 var(--pg-mono);
+  color: rgb(var(--uv-cyan));
+}
+.pg-more-sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.pg-more-sources a {
+  display: inline-block;
+  padding: 0.35rem 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── The sky ──────────────────────────────────────────────────────────── */
+.pg-sky-wrap {
+  margin-top: 2.75rem;
+}
+.pg-sky-title {
+  margin: 0;
+  font-family: var(--pg-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.6rem;
+  line-height: 1.05;
+}
+.pg-sky-note {
+  margin: 0.35rem 0 0;
+  color: rgb(var(--fg-muted));
+  font-size: 0.95rem;
+}
+.pg-sky {
+  --dot: 0.85rem;
+  position: relative;
+  margin: 1rem calc(-1 * var(--pg-gutter)) 0;
+  aspect-ratio: 1 / 1.08;
+  min-height: 21rem;
+  max-height: 30rem;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(var(--uv-orchid) / 0.16), transparent 58%),
+    radial-gradient(1px 1px at 12% 32%, rgb(var(--fg) / 0.5), transparent 70%),
+    radial-gradient(1px 1px at 62% 8%, rgb(var(--fg) / 0.4), transparent 70%),
+    radial-gradient(1px 1px at 91% 37%, rgb(var(--fg) / 0.45), transparent 70%),
+    radial-gradient(1px 1px at 38% 64%, rgb(var(--fg) / 0.35), transparent 70%),
+    radial-gradient(1.5px 1.5px at 7% 91%, rgb(var(--fg) / 0.4), transparent 70%),
+    radial-gradient(1px 1px at 55% 96%, rgb(var(--fg) / 0.35), transparent 70%),
+    radial-gradient(1px 1px at 96% 72%, rgb(var(--fg) / 0.4), transparent 70%),
+    rgb(var(--uv-nav));
+}
+.pg-sky[data-count='0'] {
+  aspect-ratio: auto;
+  min-height: 12rem;
+}
+/* The field the stars are placed in, inset so their labels have room at the edges. */
+.pg-sky-field {
+  position: absolute;
+  inset: 3.4rem 1rem 3.4rem;
+}
+.pg-sky[data-count='0'] .pg-sky-field {
+  inset: 1.5rem 1rem 4rem;
+}
+.pg-sky-lines,
+.pg-stars,
+.pg-star-centre {
+  position: absolute;
+}
+.pg-sky-lines {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pg-sky-lines line {
+  stroke: rgb(var(--uv-orchid) / 0.7);
+  stroke-width: 1.5;
+}
+.pg-sky-lines line[data-basis='editorial'] {
+  stroke: rgb(var(--uv-pink) / 0.75);
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+.pg-stars {
+  inset: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pg-star {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: max-content;
+  max-width: 30%;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+  z-index: 1;
+}
+.pg-star-c {
+  align-items: center;
+  text-align: center;
+}
+.pg-star-l {
+  align-items: flex-start;
+  text-align: left;
+}
+.pg-star-r {
+  align-items: flex-end;
+  text-align: right;
+}
+.pg-star-up {
+  flex-direction: column-reverse;
+}
+/* The dot sits exactly on the line's end; the label hangs away from the centre. */
+.pg-star-c.pg-star-down {
+  transform: translate(-50%, calc(var(--dot) * -0.5 - 0.6rem));
+}
+.pg-star-c.pg-star-up {
+  transform: translate(-50%, calc(-100% + var(--dot) * 0.5 + 0.6rem));
+}
+.pg-star-l.pg-star-down {
+  transform: translate(calc(var(--dot) * -0.5 - 0.6rem), calc(var(--dot) * -0.5 - 0.6rem));
+}
+.pg-star-l.pg-star-up {
+  transform: translate(calc(var(--dot) * -0.5 - 0.6rem), calc(-100% + var(--dot) * 0.5 + 0.6rem));
+}
+.pg-star-r.pg-star-down {
+  transform: translate(calc(-100% + var(--dot) * 0.5 + 0.6rem), calc(var(--dot) * -0.5 - 0.6rem));
+}
+.pg-star-r.pg-star-up {
+  transform: translate(calc(-100% + var(--dot) * 0.5 + 0.6rem), calc(-100% + var(--dot) * 0.5 + 0.6rem));
+}
+.pg-star-dot {
+  flex: none;
+  box-sizing: content-box;
+  width: var(--dot);
+  height: var(--dot);
+  margin: 0.6rem;
+  border-radius: 50%;
+  background: rgb(var(--fg));
+  box-shadow:
+    0 0 0 4px rgb(var(--uv-orchid) / 0.25),
+    0 0 18px 4px rgb(var(--uv-orchid) / 0.45);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.pg-star[data-basis='editorial'] .pg-star-dot {
+  background: rgb(var(--uv-nav));
+  border: 2px solid rgb(var(--uv-pink));
+  width: calc(var(--dot) - 4px);
+  height: calc(var(--dot) - 4px);
+  box-shadow: 0 0 14px 3px rgb(var(--uv-pink) / 0.35);
+}
+/* Somewhere you've been on this visit: a faint second ring, nothing louder. */
+.pg-star[data-seen] .pg-star-dot {
+  box-shadow:
+    0 0 0 4px rgb(var(--uv-nav)),
+    0 0 0 5.5px rgb(var(--uv-cyan) / 0.75),
+    0 0 18px 4px rgb(var(--uv-orchid) / 0.35);
+}
+.pg-star-label {
+  /* Three lines at most in the sky (the full title is the link's name, and is in the list below). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: -0.3rem 0;
+  padding: 0 0.15rem;
+  font: 600 0.84rem/1.22 var(--pg-text);
+  color: rgb(var(--fg));
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+a.pg-star:hover .pg-star-label {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--accent));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+a.pg-star:hover .pg-star-dot,
+a.pg-star:focus-visible .pg-star-dot {
+  transform: scale(1.3);
+}
+.pg-star.pg-star-centre {
+  z-index: 0;
+  max-width: 34%;
+}
+.pg-star-centre .pg-star-dot {
+  --dot: 1.35rem;
+  background: rgb(var(--uv-pink));
+  box-shadow:
+    0 0 0 6px rgb(var(--uv-pink) / 0.22),
+    0 0 34px 10px rgb(var(--uv-pink) / 0.4);
+}
+.pg-star-centre.pg-star-c.pg-star-down {
+  transform: translate(-50%, calc(1.35rem * -0.5 - 0.6rem));
+}
+.pg-star-centre .pg-star-label {
+  font: italic 900 0.95rem/1.1 var(--pg-display);
+  color: rgb(var(--fg));
+}
+/* Arriving: the stars come out around the centre, once. */
+.pg-stars .pg-star {
+  animation: pg-star-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pg-sky-lines line {
+  animation: pg-line-in 600ms ease both 80ms;
+}
+@keyframes pg-star-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pg-line-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The same connections in words. */
+.pg-threads {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1.1rem;
+  max-width: 36rem;
+}
+.pg-threads li {
+  display: grid;
+  gap: 0.15rem;
+  padding-left: 1.1rem;
+  position: relative;
+}
+.pg-threads li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: rgb(var(--fg));
+}
+.pg-threads li[data-basis='editorial']::before {
+  background: none;
+  border: 1.5px solid rgb(var(--uv-pink));
+}
+.pg-thread-link {
+  justify-self: start;
+  font: 600 1rem/1.35 var(--pg-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--accent));
+  text-underline-offset: 4px;
+  padding: 0.2rem 0;
+}
+.pg-thread-note {
+  color: rgb(var(--fg-muted));
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.pg-basis {
+  font: 500 0.68rem/1.3 var(--pg-mono);
+  color: rgb(var(--fg-muted) / 0.9);
+  white-space: nowrap;
+}
+
+/* The way back. */
+.pg-back ul {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.pg-back .pg-go span:last-child {
+  overflow-wrap: anywhere;
+}
+.pg-loading {
+  padding: 3rem 0;
+  font: 500 0.8rem/1.3 var(--pg-mono);
+  color: rgb(var(--fg-muted));
+}
+
+@media (min-width: 900px) {
+  .pg-disc {
+    padding: 0.5rem 0 4rem;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1.25rem, 2vw, 2.5rem);
+  }
+  .pg-trail,
+  .pg-disc-head,
+  .pg-sky-wrap,
+  .pg-back {
+    grid-column: 1 / 13;
+  }
+  .pg-disc-head {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: end;
+    margin-top: 1.5rem;
+  }
+  .pg-disc-object {
+    grid-column: 1 / 6;
+    max-width: none;
+    margin: 0;
+  }
+  .pg-disc-print {
+    grid-column: 1 / 5;
+    max-width: none;
+    margin: 0;
+  }
+  .pg-disc-print.pg-small {
+    grid-column: 2 / 5;
+    max-width: 15rem;
+    justify-self: end;
+  }
+  .pg-disc-intro {
+    grid-column: 6 / 13;
+    padding-bottom: 0.5rem;
+  }
+  .pg-disc-type .pg-disc-intro {
+    grid-column: 1 / 9;
+  }
+  .pg-disc-thread-node .pg-disc-type .pg-disc-intro {
+    grid-column: 1 / 7;
+  }
+  .pg-disc-title {
+    font-size: clamp(2.6rem, 1rem + 3.2vw, 4.25rem);
+  }
+  .pg-disc-type .pg-disc-title {
+    font-size: clamp(3.25rem, 1rem + 4.6vw, 6rem);
+  }
+  .pg-disc-thread-node .pg-disc-type .pg-disc-title {
+    font-size: clamp(2.75rem, 1rem + 3.4vw, 4.5rem);
+  }
+  .pg-sky-wrap {
+    display: grid;
+    grid-template-columns: subgrid;
+    margin-top: 4rem;
+    align-items: start;
+  }
+  .pg-sky-text {
+    grid-column: 1 / 9;
+  }
+  .pg-sky {
+    --dot: 0.95rem;
+    grid-column: 1 / 9;
+    margin: 1rem 0 0;
+    aspect-ratio: 16 / 10;
+    max-height: none;
+    border-radius: 6px;
+  }
+  .pg-sky-field {
+    inset: 3.75rem 2.5rem 3.75rem;
+  }
+  .pg-star-label {
+    font-size: 0.92rem;
+  }
+  .pg-threads {
+    grid-column: 9 / 13;
+    grid-row: 2;
+    margin: 1rem 0 0;
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-stars .pg-star,
+  .pg-sky-lines line {
+    animation: none;
+  }
+  .pg-star-dot {
+    transition: none;
+  }
+  a.pg-star:hover .pg-star-dot,
+  a.pg-star:focus-visible .pg-star-dot {
+    transform: none;
+  }
+}

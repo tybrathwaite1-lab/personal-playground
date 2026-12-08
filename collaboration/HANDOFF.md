@@ -1,6 +1,36 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Creative Integration, Assignment 02: The Cultural Entrance)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Creative Integration, Assignment 03: The Connected World, PR #66)
+
+**Baseline:** PR #65 merged as `2d1e405` (pinned to `5bc6119`, trees identical). Post-merge deploy and smoke (48092935256), Visual check (48092935064), style guide (48092935107) and publication (48095675983) all passed. Production serves `2d1e405`, and the preview was checked there at 390 and 1280 px.
+
+**This PR (one focused objective):** the first slice of the connected world in the unlisted preview, within the owner's four decisions (DECISIONS 2026-12-08).
+- **Addresses:** one discovery per address, `#/preview/playground?d=<id>`.
+- **Discovery presentation:**
+  - Weekly Drop discoveries have Look closer, which opens in place, and Save, through the `drop` kind.
+  - Thread objects are small type labels or the subject's own cleared photograph.
+  - Captions sit on the photograph.
+- **The Living Constellation:**
+  - up to five authored connections, in a fixed placement;
+  - documented links solid, editorial ones dotted;
+  - a subtle familiarity ring;
+  - the same connections in words.
+- **Natural endpoints:** quiet corners.
+- **Trail:** in memory, separate from browser history.
+- **Home:** Nujabes, Madvillain and Dreamcast enter the world.
+- **Not changed:** relationships, data files, dependencies, saved kinds, Sync, storage, production routes and navigation, workflows, harness paths.
+
+**Evidence:**
+- the PR description;
+- the style guide evidence bundle: `playground/d-*` states at 360/390/430/1280 and the step-by-step journey `playground/journey-*` at 390 and 1280;
+- the unit and browser tests listed in the PR.
+
+**Next decision gate:**
+1. Independent engineering and creative review.
+2. Owner creative evaluation: character, curiosity, flow, fun.
+3. Owner merge authorisation. Do not merge without it.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Creative Integration, Assignment 02: The Cultural Entrance)
 
 **Baseline:** PR #64 merged as `293d435` (pinned to `62d2d4d`, trees identical). Post-merge deploy, smoke, Visual check, style guide and publication all passed. Production serves `293d435`.
 

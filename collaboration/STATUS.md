@@ -4,29 +4,45 @@
 
 ## Current verified baseline
 
-- **`main` at `293d435f98205d73c7be3339613553e0fc41ab93`** (PR #64, Creative Integration Assignment 01: the Creative Study 06 benchmark and imagery feasibility, documentation only), merged 2026-12-08 by owner authorisation, pinned to the approved head `62d2d4d`; the trees are identical (`dd203f1`).
-- **Post-merge workflows on `293d435`, all passing:** Deploy to GitHub Pages 47969936745 (production smoke: deployed commit matches), Visual check 47969936773, strict style guide 47969936736, Publish visual results 47970557496.
-- **Production** serves `293d435` (its `version.json`, read 2026-12-08). Real-device verification remains outstanding.
+- **`main` at `2d1e405591b42550a78f4a8fa3510ab5bbc7e8b2`** (PR #65, Creative Integration Assignment 02: The Cultural Entrance), merged 2026-12-08 by owner authorisation, pinned to the approved head `5bc6119`; the trees are identical (`5ef86da`).
+- **Post-merge workflows on `2d1e405`, all passing:**
+  - Deploy to GitHub Pages 48092935256 (production smoke: deployed commit matches);
+  - Visual check 48092935064;
+  - strict style guide 48092935107;
+  - Publish visual results 48095675983.
+- **Production** serves `2d1e405` (its `version.json`, read 2026-12-08). The unlisted preview was checked at 390 and 1280 px:
+  - 9/9 photographs;
+  - both display faces;
+  - `noindex`;
+  - no overflow;
+  - bottom and top navigation as designed.
+- Real-device verification by Claude remains outstanding. The owner has tested the preview on a physical phone (DECISIONS 2026-12-08).
 - **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
 
 ## Recently completed
 
-- **PR #64, Assignment 01:** benchmark record ([references/creative-study-06](references/creative-study-06/README.md)) and [imagery, Issue One and typography research](research/CULTURAL_IMAGERY_FEASIBILITY.md).
-- **Owner approvals for Assignment 02 (2026-12-07):** Issue One "Loops & Combos" led by Daigo; the imagery clearance shortlist; Red Hat Display and Unbounded; the After Hours × Studio wall desktop direction; asset acquisition through the linked computer (DECISIONS 2026-12-07, Assignment 02).
+- **PR #65, Assignment 02:** the Cultural Entrance at `#/preview/playground` (Issue One "Loops & Combos").
+- **Assignment 03 decisions (2026-12-08):**
+  - creative principles approved (Studies 06–09);
+  - natural endpoints;
+  - the data source, relationships, saving and Look closer;
+  - addresses, history and the constellation (DECISIONS 2026-12-08).
 
 ## Current phase and active objective
 
 **Creative integration against Creative Study 06** (DECISIONS 2026-12-07).
 
-**Active objective: Creative Integration, Assignment 02: The Cultural Entrance** (in review). The first working preview: an isolated, unlisted Ultraviolet shell with four destinations at `#/preview/playground`, and Issue One of the Living Cover as its Home. Production, its navigation, Sync and storage are unchanged.
+**Active objective: Creative Integration, Assignment 03: The Connected World** (in review). One discovery at `#/preview/playground?d=<id>`, with Look closer, Save (Weekly Drop items only) and the Living Constellation. The journey starts at Home's Nujabes object, crosses music and anime, reaches quiet corners, and leads back. Production, its navigation, Sync, storage and the Weekly Drop are unchanged.
 
 ## Next decision gate
 
-Independent review of the Assignment 02 PR, comparison against the Creative Study 06 benchmark, owner creative review, and owner merge authorisation. Then step 3 of the sequence (connected Discovery and Explore), which needs its own brief.
+1. Independent engineering and creative review of the Assignment 03 PR.
+2. Owner creative evaluation: character, curiosity, flow, fun and the wish to keep exploring.
+3. Owner merge authorisation.
 
 ## Blockers
 
-None technical. Image rights remain the main creative constraint (anime, album and game artwork; see the research). Desktop and full atmosphere references are still outstanding creative deliverables.
+None technical. Image rights remain the main creative constraint: anime, album and game artwork; anime subjects in the journey are presented in type. The After Hours × Studio wall desktop reference file has not been received.
 
 ## Schedule
 

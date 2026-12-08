@@ -6,9 +6,10 @@
  *
  * Every entry names its photographs explicitly (owner-approved, 2026-12-07; provenance in
  * collaboration/research/CULTURAL_IMAGERY_FEASIBILITY.md §6) and leads to something that already
- * exists: a discovery in the unlisted discovery preview, a Weekly Drop thread or a Local
- * Playground place. Drop-backed entries carry their edition's publish date and are hidden until
- * it has passed, so the preview never shows scheduled content early.
+ * exists: a discovery in this preview's connected world (?d=, Assignment 03), a discovery in the
+ * unlisted Living preview or a Local Playground place. Drop-backed entries carry their edition's
+ * publish date and are hidden until it has passed, so the preview never shows scheduled content
+ * early.
  */
 
 export type Slot = 'lead' | 'pair' | 'objects' | 'listening' | 'interruption' | 'bridge' | 'interlude';
@@ -91,7 +92,7 @@ export const ISSUE_ONE: Issue = {
       title: 'MF DOOM & Madlib',
       dek: 'The masked villain and the beat-digger behind Madvillainy (2004).',
       images: [{ id: 'img-mf-doom-2011' }, { id: 'img-madlib-echoplex-2014' }],
-      link: { href: '#/drop?issue=3&item=madlib-shades-of-blue', opens: 'current-app' },
+      link: { href: '#/preview/playground?d=madlib-shades-of-blue', opens: 'preview' },
       dropPublishDate: '2026-11-27',
     },
     {
@@ -102,7 +103,7 @@ export const ISSUE_ONE: Issue = {
       title: 'Dreamcast, still online',
       dek: 'Sega’s last console, kept talking to the internet by hobbyists.',
       images: [{ id: 'img-dreamcast-controller-vmu' }, { id: 'img-dreamcast-console' }],
-      link: { href: '#/drop?issue=2&item=dreamcast-today', opens: 'current-app' },
+      link: { href: '#/preview/playground?d=dreamcast-today', opens: 'preview' },
       dropPublishDate: '2026-11-20',
     },
     {
@@ -113,7 +114,7 @@ export const ISSUE_ONE: Issue = {
       title: 'Nujabes & Shing02',
       dek: 'Jazz-rap for late nights, and the Luv(sic) series they made together.',
       images: [{ id: 'img-shing02-bpm-2011', smallOnly: true }],
-      link: { href: '#/drop?issue=3&item=nujabes-champloo', opens: 'current-app' },
+      link: { href: '#/preview/playground?d=nujabes-champloo', opens: 'preview' },
       dropPublishDate: '2026-11-27',
     },
     {
