@@ -165,7 +165,7 @@ function Head({ d, heading }: { d: D; heading: RefObject<HTMLHeadingElement> }) 
             {ref && isSafeUrl(ref.href) && (
               <a href={ref.href} target="_blank" rel="noopener noreferrer" className="pg-ref" data-reference="">
                 {ref.label}
-                <span aria-hidden> ↗</span>
+                <span aria-hidden>{'\u00a0↗'}</span>
               </a>
             )}
           </div>
