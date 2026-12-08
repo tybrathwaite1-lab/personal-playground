@@ -1,23 +1,48 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { InPageLink } from '../../components/InPageLink';
-import { LICENSE_URLS } from '../../data/imageLicenses';
-import { IMAGES, imageLabel, type EditorialImageMeta } from '../../data/images';
-import { DOJO_TICKET, HELLO, INTERIM, ISSUE_ONE, LISTENING_CARD, liveEntries, tabFrom, TABS, type IssueEntry, type IssueImage, type Tab } from './issue';
+import { useDrop } from '../../hooks/useDrop';
+import { DiscoveryView } from './Discovery';
+import { DOJO_TICKET, HELLO, INTERIM, ISSUE_ONE, liveEntries, newYorkDate, tabFrom, TABS, type IssueEntry, type Tab } from './issue';
+import { Credits, ListeningCard, Photo } from './parts';
+import { buildWorld, findDiscovery, nextTrail } from './world';
 import './playground.css';
 
 /**
  * The Cultural Entrance (Creative Integration, Assignment 02): the first working preview of the
  * owner-approved Creative Study 06 direction, in Ultraviolet. Unlisted (#/preview/playground),
- * code-split and isolated: nothing in the app links here, it reads no personal data, saves
- * nothing and tracks nothing. Four destinations (Home, Explore, Go out, My finds): Home is the
- * Playground's entrance, a wall of cultural objects (this week, Issue One of the Living Cover);
- * the other three gather existing functionality in the current app until their part of the
- * preview is built, and say so.
+ * code-split and isolated: nothing in the app links here and it tracks nothing. Four
+ * destinations (Home, Explore, Go out, My finds): Home is the Playground's entrance, a wall of
+ * cultural objects (this week, Issue One of the Living Cover); the other three gather existing
+ * functionality in the current app until their part of the preview is built, and say so.
+ *
+ * The connected world (Assignment 03): `?d=<id>` opens one discovery from the Weekly Drop's
+ * public file and its Living Constellation (./Discovery.tsx, ./world.ts). The only thing that
+ * can be saved is a Weekly Drop discovery, through the app's own Save (the collection's `drop`
+ * kind, unchanged). The way you came is remembered in memory only, for this visit.
  */
 export default function Playground({ params }: { params: URLSearchParams }) {
+  const d = params.get('d');
   const tab = tabFrom(params.get('tab'));
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
+  const drop = useDrop();
+  // The connected world, as of today in New York (the Weekly Drop's own publication rule).
+  const today = newYorkDate(Date.now());
+  const world = useMemo(() => buildWorld(drop.editions, drop.nodes, today), [drop.editions, drop.nodes, today]);
+  const discovery = findDiscovery(world, d);
+  const view = d === null ? tab : discovery ? 'discovery' : drop.loading ? 'loading' : 'missing';
+  const key = d === null ? `tab:${tab}` : `d:${d}`;
+
+  // The trail and what you've seen: in memory, for this visit only, and never written to the
+  // browser's history (Back and Forward are the browser's). Updated as you arrive somewhere.
+  const [trail, setTrail] = useState<string[]>([]);
+  const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set());
+  const [arrived, setArrived] = useState<string | null>(null);
+  if (view !== 'loading' && arrived !== key) {
+    setArrived(key);
+    setTrail((t) => nextTrail(t, discovery ? discovery.id : null));
+    if (discovery) setVisited((v) => (v.has(discovery.id) ? v : new Set(v).add(discovery.id)));
+  }
 
   // Best effort only, as on the discovery preview: not access control, and not a guarantee.
   useEffect(() => {
@@ -28,38 +53,53 @@ export default function Playground({ params }: { params: URLSearchParams }) {
     return () => meta.remove();
   }, []);
 
+  const label = view === 'discovery' ? discovery!.title : view === 'missing' ? 'Not here' : view === 'loading' ? 'Loading' : TABS.find((t) => t.id === tab)!.label;
   useEffect(() => {
-    const label = TABS.find((t) => t.id === tab)!.label;
     document.title = `${label} (preview) — Personal Playground`;
-    // Moving between destinations starts at the top, with focus on the new heading (not on
-    // first arrival).
+  }, [label]);
+  useEffect(() => {
+    if (view === 'loading') return;
+    // Moving to another destination or discovery starts at the top, with focus on the new
+    // heading (not on first arrival).
     if (first.current) {
       first.current = false;
       return;
     }
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
-  }, [tab]);
+  }, [key, view]);
 
   return (
-    <div className="pg ultraviolet" data-playground="" data-tab={tab}>
+    <div className="pg ultraviolet" data-playground="" data-tab={d === null ? tab : undefined}>
       <InPageLink to="main" className="pg-skip">
-        Skip to the {tab === 'home' ? 'issue' : 'page'}
+        Skip to the {view === 'home' ? 'issue' : view === 'discovery' ? 'discovery' : 'page'}
       </InPageLink>
       <header className="pg-top">
         <a href="#/preview/playground" className="pg-wordmark" aria-label="Personal Playground, Home">
           Personal Playground
         </a>
-        <Nav tab={tab} place="top" />
+        <Nav tab={d === null ? tab : null} place="top" />
         <p className="pg-status">Preview</p>
       </header>
-      <main id="main" tabIndex={-1} className="pg-main" data-playground-view={tab}>
-        {tab === 'home' ? <Home heading={heading} /> : <Interim tab={tab} heading={heading} />}
+      <main id="main" tabIndex={-1} className="pg-main" data-playground-view={view}>
+        {view === 'discovery' ? (
+          <DiscoveryView discovery={discovery!} world={world} trail={trail} visited={visited} heading={heading} />
+        ) : view === 'missing' ? (
+          <Missing heading={heading} />
+        ) : view === 'loading' ? (
+          <p className="pg-loading" role="status">
+            Loading…
+          </p>
+        ) : tab === 'home' ? (
+          <Home heading={heading} />
+        ) : (
+          <Interim tab={tab} heading={heading} />
+        )}
       </main>
       <footer className="pg-footer">
         <p>
-          An unlisted preview of Creative Study 06, separate from the rest of Personal Playground. Nothing you do here is saved or tracked. Links marked “current app” open today’s
-          sections.
+          An unlisted preview of Creative Study 06, separate from the rest of Personal Playground. Save keeps a Weekly Drop discovery in your collection; nothing else you do
+          here is saved or tracked, and the path you take is forgotten when you leave. Links marked “current app” open today’s sections.
         </p>
         <p>
           <a href="#/" className="pg-quiet-link">
@@ -67,12 +107,12 @@ export default function Playground({ params }: { params: URLSearchParams }) {
           </a>
         </p>
       </footer>
-      <Nav tab={tab} place="bottom" />
+      <Nav tab={d === null ? tab : null} place="bottom" />
     </div>
   );
 }
 
-function Nav({ tab, place }: { tab: Tab; place: 'top' | 'bottom' }) {
+function Nav({ tab, place }: { tab: Tab | null; place: 'top' | 'bottom' }) {
   return (
     <nav aria-label="Playground" className={`pg-nav pg-nav-${place}`}>
       <ul>
@@ -119,68 +159,6 @@ function TabIcon({ tab }: { tab: Tab }) {
   );
 }
 
-const byId = (id: string): EditorialImageMeta | undefined => IMAGES.find((i) => i.id === id);
-const BASE = `${import.meta.env.BASE_URL}images/editorial/`;
-
-/**
- * A photograph from the registry, by explicit id only, in a fixed aspect box (no layout shift;
- * the ratio comes from the composition's CSS). The 1200 px file only where the slot is large;
- * `smallOnly` images use the 600 px file at most. Captions are given per object (Credits).
- */
-function Photo({ image, sizes, priority = false, className = '' }: { image: IssueImage; sizes: string; priority?: boolean; className?: string }) {
-  const meta = byId(image.id);
-  if (!meta) return null;
-  return (
-    <figure className={`pg-photo ${className}`} data-image={meta.id} data-kind={meta.kind}>
-      <div className="pg-photo-box">
-        <img
-          src={`${BASE}${meta.id}-${image.smallOnly ? 600 : 1200}.webp`}
-          srcSet={image.smallOnly ? undefined : `${BASE}${meta.id}-600.webp 600w, ${BASE}${meta.id}-1200.webp 1200w`}
-          sizes={image.smallOnly ? undefined : sizes}
-          alt={meta.alt}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-          style={{ objectPosition: meta.focus ?? 'center' }}
-          data-small-only={image.smallOnly ? '' : undefined}
-        />
-      </div>
-    </figure>
-  );
-}
-
-/** What the photograph shows, who took it and its licence: the same honest wording as the app. */
-function CreditText({ meta }: { meta: EditorialImageMeta }) {
-  return (
-    <>
-      <span>{imageLabel(meta)}.</span>{' '}
-      <span className="pg-credit-by">
-        <a href={meta.sourceUrl} target="_blank" rel="noreferrer">
-          {meta.credit}
-        </a>
-        {' · '}
-        <a href={LICENSE_URLS[meta.license]} target="_blank" rel="noreferrer">
-          {meta.license}
-        </a>
-      </span>
-    </>
-  );
-}
-
-/** Photo credits, together, beside the objects they belong to. */
-function Credits({ images, className = '' }: { images: IssueImage[]; className?: string }) {
-  const metas = images.map((i) => byId(i.id)).filter((m): m is EditorialImageMeta => Boolean(m));
-  if (!metas.length) return null;
-  return (
-    <p className={`pg-credit pg-credits ${className}`} data-credits={metas.map((m) => m.id).join(' ')}>
-      {metas.map((m) => (
-        <span key={m.id} className="pg-credits-line">
-          <CreditText meta={m} />
-        </span>
-      ))}
-    </p>
-  );
-}
-
 /** The sizes hint for each composition's photographs (phone, then desktop). */
 const SIZES: Record<string, string> = {
   lead: '(min-width: 900px) 40vw, 56vw',
@@ -199,16 +177,7 @@ function Visual({ entry }: { entry: IssueEntry }) {
   ));
   return (
     <div className="pg-visual">
-      {entry.slot === 'listening' && (
-        <div className="pg-card" aria-hidden>
-          <span className="pg-card-side">{LISTENING_CARD.side}</span>
-          <span className="pg-card-grooves" />
-          <span className="pg-card-artist">{LISTENING_CARD.artist}</span>
-          <span className="pg-card-with">{LISTENING_CARD.with}</span>
-          <span className="pg-card-work">{LISTENING_CARD.work}</span>
-          <span className="pg-card-note">{LISTENING_CARD.note}</span>
-        </div>
-      )}
+      {entry.slot === 'listening' && <ListeningCard />}
       {prints}
       {entry.slot === 'bridge' && <Ticket />}
     </div>
@@ -372,6 +341,25 @@ function Interim({ tab, heading }: { tab: Exclude<Tab, 'home'>; heading: RefObje
             <span className="pg-go-note">{l.note}</span>
           </li>
         ))}
+      </ul>
+    </section>
+  );
+}
+
+/** An address that isn't a discovery here (unknown, malformed, or not yet published: all alike). */
+function Missing({ heading }: { heading: RefObject<HTMLHeadingElement> }) {
+  return (
+    <section className="pg-interim" aria-labelledby="pg-h-missing" data-missing="">
+      <h1 id="pg-h-missing" ref={heading} tabIndex={-1} className="pg-interim-title">
+        Nothing by that name here.
+      </h1>
+      <p className="pg-dek">It isn’t one of the Playground’s discoveries. Start again from the entrance.</p>
+      <ul className="pg-interim-links">
+        <li>
+          <a href="#/preview/playground" className="pg-go">
+            <span>Home</span>
+          </a>
+        </li>
       </ul>
     </section>
   );

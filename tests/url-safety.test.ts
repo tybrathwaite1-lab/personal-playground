@@ -78,8 +78,10 @@ type Href = { file: string; line: number; expr: string; status: 'constant' | 'bu
 /**
  * Builders whose output is always an internal hash route or an https URL they construct.
  * placeHref: the Slice 02 prototype's steps, always '#/preview/make-it-yours?…' (tests/make-it-yours.test.ts).
+ * discoveryHref: the Playground preview's discoveries, always '#/preview/playground?d=' + an encoded id
+ * (src/preview/playground/world.ts; tests/playground-world.test.ts).
  */
-const BUILDERS = new Set(['href', 'directionsLink', 'mapsLink', 'placeHref']);
+const BUILDERS = new Set(['href', 'directionsLink', 'mapsLink', 'placeHref', 'discoveryHref']);
 
 /**
  * Unguarded hrefs from data, each reviewed. `bundled`: the URL comes from source-controlled
@@ -97,8 +99,8 @@ const REVIEWED: Record<string, string> = {
   'src/pages/Collection.tsx: link.href': 'guarded upstream: linkFor() returns isSafeUrl(s.url) ? … : null for external links',
   // Assignment 02: the Creative Study 06 preview (#/preview/playground). Bundled constants only.
   "src/preview/playground/Playground.tsx: t.id === 'home' ? '#/preview/playground' : `#/preview/playground?tab=${t.id}`": 'internal: the preview\'s own hash route from the TABS list',
-  'src/preview/playground/Playground.tsx: meta.sourceUrl': 'bundled: editorial image credits in src/data/images.ts (Commons file pages)',
-  'src/preview/playground/Playground.tsx: LICENSE_URLS[meta.license]': 'bundled: the licence deed URLs, a constant map over the approved licences (src/data/imageLicenses.ts)',
+  'src/preview/playground/parts.tsx: meta.sourceUrl': 'bundled: editorial image credits in src/data/images.ts (Commons file pages)',
+  'src/preview/playground/parts.tsx: LICENSE_URLS[meta.license]': 'bundled: the licence deed URLs, a constant map over the approved licences (src/data/imageLicenses.ts)',
   'src/preview/playground/Playground.tsx: entry.link.href': 'internal: hash routes from Issue One (src/preview/playground/issue.ts), each checked by tests/playground.test.ts',
   'src/preview/playground/Playground.tsx: DOJO_TICKET.source.href': 'bundled: the venue\'s events page (https), a constant checked by tests/playground.test.ts',
   'src/preview/playground/Playground.tsx: l.href': 'internal: hash routes from the INTERIM list (src/preview/playground/issue.ts), each checked by tests/playground.test.ts',
@@ -231,6 +233,9 @@ test('every JSX href is a constant, a trusted builder, guarded by isSafeUrl, or 
     'src/preview/living/Living.tsx: local.source.url',
     'src/preview/living/Living.tsx: r.destination.url',
     'src/preview/living/Living.tsx: s.url',
+    // Assignment 03: a discovery's sources and a thread object's reference link (Drop data, https per the Drop validator).
+    'src/preview/playground/Discovery.tsx: ref.href',
+    'src/preview/playground/Discovery.tsx: s.url',
   ].sort());
   assert.ok(!Object.values(REVIEWED).some((why) => /DEFECT|personal/i.test(why)), 'no personal-data URL is a reviewed exception');
   // Every reviewed entry still exists (no stale exceptions).

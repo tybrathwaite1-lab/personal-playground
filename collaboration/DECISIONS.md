@@ -569,3 +569,77 @@ Home moves ahead of Discovery because it is the primary expression of the direct
   - Dojo facts re-verified against the venue, with a route to upcoming dates;
   - less explanatory copy;
   - a natural ending.
+
+## 2026-12-08 — Creative Integration, Assignment 03: The Connected World
+
+**Authorised by the owner** (brief relayed by ChatGPT), after PR #65 merged as `2d1e405` and was verified in production.
+
+**Creative principles: approved** (they govern every later step; Creative Studies 06–09):
+- Character is the priority.
+- Intuitive navigation is non-negotiable.
+- Fun is a measure of success.
+- Reveal the connections. Preserve the wonder.
+- Show the magic, not the machinery.
+- Curiosity is the interface.
+
+**Approved creative direction, by study:**
+- **Study 06** remains the primary visual benchmark.
+- **Study 07:** the desktop direction. Expressive spatial composition, especially the After Hours Studio wall: a personal internet space worth leaving open.
+- **Study 08:** progressive discovery depth (optional depth, never required) and natural movement between cultural subjects.
+- **Study 09:** the **Living Constellation** as a signature experience: a small, local, contextual sky around the current discovery, never a visualisation of the whole library.
+- **Natural endpoints** are an explicit requirement: crossroads, quiet corners with one or no further connection, and familiar discoveries met by another path. An endpoint is a place to rest, never an error, a gap or an obligation to continue. No endless recommendations, completion percentages, achievements or streaks. New relationships come only from future curation; no automated relationship generation.
+
+**Provisional (implementation details of this first slice, open to the creative review):**
+- star placement;
+- line styles;
+- labels and copy ("Paths from here", "A quiet corner");
+- the trail's presentation;
+- the familiarity ring;
+- the type-only presentation of thread objects.
+
+**Owner decisions on the read-only assessment (2026-12-08):**
+1. **Data source: approved.** Reuse the discovery graph and the public `drop.json`, with the existing New York publication-date logic. No new graph engine, data file, build infrastructure or schema change. Home's Nujabes, Madvillain and Dreamcast objects enter the new experience. Daigo and Lion keep their Living preview destinations for now; the inconsistency is recorded for the cohesion pass. The Nujabes-centred journey is approved.
+2. **Relationships: approved as they are.** No new relationships in this assignment; the authored wording and the documented/editorial distinction are preserved. Production Drop thread panels are unchanged. Jazz kissa, game centers and other standalone discoveries can be connected in a separate curation assignment. Natural endpoints are a feature, not a content deficiency.
+3. **Saving and Look closer: approved with conditions.**
+   - Save uses the existing `drop` saved kind and save path; persistence and Sync round-trip are verified. No Sync schema change and no new saved kinds.
+   - No disabled or non-working Save on thread objects.
+   - Look closer appears only when there is meaningful additional content, from existing Drop content and sources. No new thread-object copy.
+   - A thread object should feel like a small, intentional cultural object, not an article with missing sections. Type-only presentations need deliberate typographic character.
+   - The owner's "surface-level" concern stays open for a later editorial depth pass.
+4. **Addresses, history and constellation: approved with adjustments.**
+   - Addresses are `#/preview/playground?d=<id>`. Every intentional move is a browser history entry, and Back and Forward behave predictably.
+   - The in-memory trail is separate from browser history: a revisit may shorten the trail but never rewrites history. There is no persistent exploration tracking. Direct links and reloads work without a trail.
+   - At most five stars, only where five meaningful relationships exist; zero to three are valid.
+   - The sky is intimate and atmospheric. Stars are directly selectable, with text navigation as well.
+   - Relationship explanations are concise, and documented links are told apart from editorial associations without a technical diagram.
+   - Familiarity is shown subtly. Placement is deterministic. There are no legends, filters or graph controls, no random rearrangement and no excess animation.
+   - Opening the constellation is never required to continue.
+   - At an endpoint, the discovery stands on its own, with return navigation and no invented destination.
+
+**Engineering decisions within that scope** (Claude, for review):
+- **One graph, one module.** `src/preview/playground/world.ts` is the only Playground module that imports `src/discovery`. It builds the graph from `useDrop()`'s published editions and thread nodes, with today's New York date. Standalone discoveries are not part of this world yet.
+- **Stars** are the inner ring of the existing `neighbourhood()`, at depth 1 with an inner limit of 5, in the graph's order (authored order, then incoming).
+  - Each star shows one authored note: the centre's own claim if it made one, otherwise the other's.
+  - A star is "documented" if any claim between the pair is documented; otherwise it is an editorial association (dotted line, hollow star).
+  - Placement is a fixed table per count: a left and a right column with labels at most 30% wide, plus one top-centre position. Labels are clamped to three lines; the full title stays the link's name and appears in the list below.
+- **The trail** records the order of arrival (`nextTrail`): arriving at a discovery already on it shortens the trail back to that point; Home starts a new one. It never reads or writes `history`.
+  - Behaviour noted for review: after the browser's Back, the trail continues from wherever you are, in arrival order. It is a simplified picture of your path, not a mirror of the history stack.
+- **"Familiar" is a faint second ring** on stars seen during this visit (in memory only).
+- **Save** is the app's own `SaveButton`, with the same record the Weekly Drop page writes. The preview's footer now says so.
+- **Imagery:** only photographs of the subject itself that are already cleared, named explicitly. These are the Issue One photographs of MF DOOM, Madlib, Shing02 (600 px only, ≤ 300 CSS px) and the Dreamcast, plus a Drop item's own image. No illustrative stand-ins: anything else is presented in type. Nujabes uses Issue One's designed listening card.
+- **Captions sit on the print**, directly under each photograph, instead of in a grouped credit block. This responds to the owner's feedback on Home and applies here first.
+- **Not here:** unknown, malformed and scheduled ids give the same "Nothing by that name here." page.
+- **Tests:**
+  - Guard tests were updated, not weakened: the discovery-module isolation test, the preview's linkers, the preview's isolation rules (only `useDrop`, only `SaveButton`, only the `drop` kind), url-safety (one new trusted builder and two guarded hrefs), and the scheduled-content test for `?d=` links.
+  - The browser harness gained a `touch` option.
+  - The strict style guide gained discovery states and a step-by-step journey.
+
+**Owner feedback from the Assignment 02 phone test** (preserved for the cohesion pass; no broad Home redesign in this assignment):
+- The Playground is beginning to feel like an application.
+- The content feels personally relevant.
+- The relationships between subjects are becoming apparent.
+- Some asymmetric composition feels forced.
+- The Dreamcast placement creates awkward negative space.
+- Grouped photo credits read as a disconnected block of text.
+- The content feels somewhat surface-level.
+- The owner is most interested in the experience after leaving Home.

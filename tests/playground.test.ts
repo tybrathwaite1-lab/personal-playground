@@ -43,16 +43,32 @@ test('an unlisted preview: a hidden route, never in navigation, code-split, its 
   // Nothing in the app links to it: only the preview itself names its route.
   const code = (f: string) => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const linkers = files('src').filter((f) => /\.(tsx?|css)$/.test(f) && code(f).includes('preview/playground'));
-  assert.deepEqual(linkers.sort(), ['src/App.tsx', 'src/hooks/useRoute.ts', 'src/preview/playground/Playground.tsx', 'src/preview/playground/issue.ts']);
+  assert.deepEqual(linkers.sort(), [
+    'src/App.tsx',
+    'src/hooks/useRoute.ts',
+    'src/preview/playground/Discovery.tsx',
+    'src/preview/playground/Playground.tsx',
+    'src/preview/playground/issue.ts',
+    'src/preview/playground/world.ts',
+  ]);
 });
 
-test('isolated: reads no personal data, saves nothing, tracks nothing', () => {
+test('isolated: reads only the public Weekly Drop file; the one thing it can save is a Weekly Drop discovery, through the app’s own Save; tracks nothing', () => {
   for (const f of files('src/preview/playground')) {
     const s = read(f);
     assert.equal(/localStorage|sessionStorage|indexedDB|document\.cookie/.test(s), false, `${f}: storage`);
-    assert.equal(/useStore|useSync|useAppearance|hooks\/use/.test(s), false, `${f}: app state`);
     assert.equal(/fetch\(|sendBeacon|XMLHttpRequest/.test(s), false, `${f}: network`);
+    assert.equal(/useStore|useSync|useAppearance|useWeather|usePulse|useAtmosphere/.test(s), false, `${f}: personal app state`);
+    // App hooks: only the Weekly Drop's public library (Assignment 03), and only in the shell.
+    const hooks = [...s.matchAll(/from '\.\.\/\.\.\/hooks\/([^']+)'/g)].map((m) => m[1]);
+    assert.deepEqual(hooks, f === 'src/preview/playground/Playground.tsx' ? ['useDrop'] : [], `${f}: app hooks`);
+    // Saving: the app's own SaveButton, only on a discovery, and only with the Weekly Drop's kind.
+    const ui = [...s.matchAll(/import \{([^}]*)\} from '\.\.\/\.\.\/components\/ui'/g)].flatMap((m) => m[1].split(',').map((x) => x.trim()));
+    assert.deepEqual(ui, f === 'src/preview/playground/Discovery.tsx' ? ['SaveButton'] : [], `${f}: app components`);
   }
+  const world = read('src/preview/playground/world.ts');
+  assert.match(world, /kind: 'drop' as const/, 'the saved kind is the Weekly Drop’s');
+  assert.equal((world.match(/kind: '/g) ?? []).length, 1, 'and no other');
 });
 
 test('the four destinations: Home, Explore, Go out, My finds; unknown tabs fall back to Home', () => {
@@ -121,6 +137,12 @@ test('every link leads somewhere that exists, and says honestly where it goes', 
       if (d) assert.ok(ready.has(d), `${href}: a ready discovery`);
       return 'preview';
     }
+    if (r.preview === 'preview/playground') {
+      // A discovery in this preview's connected world: a Weekly Drop item that exists.
+      const d = r.params.get('d');
+      assert.ok(d && editions.some((ed) => ed.items.some((i) => i.id === d)), `${href}: a Weekly Drop item`);
+      return 'preview';
+    }
     assert.equal(r.preview, null, href);
     assert.ok((ROUTES as string[]).includes(href.slice(2).split('?')[0]), `${href}: an app route`);
     if (r.name === 'drop' && r.params.has('issue')) {
@@ -139,9 +161,12 @@ test('every link leads somewhere that exists, and says honestly where it goes', 
 });
 
 test('scheduled content is never shown early: Drop-backed entries carry their edition date and wait for it', () => {
-  for (const e of ISSUE_ONE.entries.filter((x) => x.link?.href.startsWith('#/drop'))) {
-    const issue = parseHash(e.link!.href).params.get('issue');
-    const ed = editions.find((x) => String(x.issue) === issue)!;
+  const dropBacked = ISSUE_ONE.entries.filter((x) => x.link?.href.startsWith('#/preview/playground?d='));
+  assert.deepEqual(dropBacked.map((e) => e.id), ['madvillain', 'dreamcast', 'nujabes']);
+  for (const e of dropBacked) {
+    const d = parseHash(e.link!.href).params.get('d');
+    const ed = editions.find((x) => x.items.some((i) => i.id === d))!;
+    assert.ok(ed, `${e.id}: ${d} is a Weekly Drop item`);
     assert.equal(e.dropPublishDate, ed.publishDate, `${e.id}: the edition's date`);
     assert.ok(ed.publishDate <= ISSUE_ONE.date, `${e.id}: published by the issue's date`);
   }
