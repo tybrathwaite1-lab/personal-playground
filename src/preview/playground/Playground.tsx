@@ -199,7 +199,7 @@ function Go({ entry }: { entry: IssueEntry }) {
   );
 }
 
-function Words({ entry, level = 'h2', heading }: { entry: IssueEntry; level?: 'h1' | 'h2'; heading?: RefObject<HTMLHeadingElement | null> }) {
+function Words({ entry, level = 'h2', heading }: { entry: IssueEntry; level?: 'h1' | 'h2'; heading?: RefObject<HTMLHeadingElement> }) {
   const H = level;
   const title = entry.slot === 'lead' ? highlight(entry.title, 'Daigo') : entry.title;
   return (
@@ -226,7 +226,7 @@ function highlight(text: string, word: string): ReactNode {
   );
 }
 
-function Home({ heading }: { heading: RefObject<HTMLHeadingElement | null> }) {
+function Home({ heading }: { heading: RefObject<HTMLHeadingElement> }) {
   const entries = liveEntries(ISSUE_ONE, Date.now());
   const lead = entries.find((e) => e.slot === 'lead')!;
   const rest = entries.filter((e) => e.slot !== 'lead');
@@ -379,7 +379,7 @@ function Entry({ entry }: { entry: IssueEntry }) {
   }
 }
 
-function Interim({ tab, heading }: { tab: Exclude<Tab, 'home'>; heading: RefObject<HTMLHeadingElement | null> }) {
+function Interim({ tab, heading }: { tab: Exclude<Tab, 'home'>; heading: RefObject<HTMLHeadingElement> }) {
   const page = INTERIM[tab];
   return (
     <section className="pg-interim" aria-labelledby="pg-h-interim" data-interim={tab}>
