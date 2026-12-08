@@ -82,7 +82,39 @@ test('the integrated Visual Discovery I images, exactly as verified (2026-12-02)
   assert.match(nakagin.depicts!, /dismantled in 2022/, 'historical: the tower no longer stands');
   // Omitted after verification (a dominant facade mural): Chigusa is not registered.
   assert.ok(!IMAGES.some((i) => /%E3%81%A1%E3%81%90%E3%81%95|ちぐさ|chigusa/i.test(i.sourceUrl + i.download + i.id)), 'Chigusa omitted');
-  assert.equal(SUBJECTISH.length, 3, 'no other subject or contextual photo was added');
+  const ISSUE_ONE_IDS = ISSUE_ONE_IMAGES.map((x) => x[0]);
+  assert.equal(SUBJECTISH.filter((i) => !ISSUE_ONE_IDS.includes(i.id)).length, 3, 'no other Visual Discovery I photo was added');
+});
+
+// ─── Issue One, "Loops & Combos" (Creative Integration Assignment 02; owner-approved 2026-12-07) ───
+// [id, kind, credit, licence, Commons file page, original download]: re-read from Commons on
+// 2026-12-07, originals checked against the Commons SHA-1 (CULTURAL_IMAGERY_FEASIBILITY.md §6).
+const ISSUE_ONE_IMAGES: [string, string, string, string, string, string][] = [
+  ['img-daigo-evo-2011', 'subject', 'Andy L', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Daigo_playing.jpg', 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Daigo_playing.jpg'],
+  ['img-mf-doom-2011', 'subject', 'possan', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:MF_Doom_-_23_July_2011_02.jpg', 'https://upload.wikimedia.org/wikipedia/commons/d/d8/MF_Doom_-_23_July_2011_02.jpg'],
+  ['img-shing02-bpm-2011', 'subject', 'May S. Young', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shing02_%26_DJ_Ice_Water_@_b.p.m._9_24_11_-_13_(6201827730).jpg', 'https://upload.wikimedia.org/wikipedia/commons/3/37/Shing02_%26_DJ_Ice_Water_%40_b.p.m._9_24_11_-_13_%286201827730%29.jpg'],
+  ['img-meikyoku-kissa-lion-2020', 'subject', '遡雨祈胡', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Lion_front.jpg', 'https://upload.wikimedia.org/wikipedia/commons/7/70/Lion_front.jpg'],
+  ['img-dreamcast-controller-vmu', 'subject', 'Evan-Amos', 'Public domain', 'https://commons.wikimedia.org/wiki/File:Sega-Dreamcast-Cont-n-VMU.jpg', 'https://upload.wikimedia.org/wikipedia/commons/e/e2/Sega-Dreamcast-Cont-n-VMU.jpg'],
+  ['img-dreamcast-console', 'subject', 'Evan-Amos', 'Public domain', 'https://commons.wikimedia.org/wiki/File:Sega-Dreamcast-Console-BR.jpg', 'https://upload.wikimedia.org/wikipedia/commons/6/6e/Sega-Dreamcast-Console-BR.jpg'],
+  ['img-dreamcast-vmu', 'subject', 'Evan-Amos', 'Public domain', 'https://commons.wikimedia.org/wiki/File:Sega-Dreamcast-VMU.jpg', 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Sega-Dreamcast-VMU.jpg'],
+];
+
+test('the Issue One images, exactly as verified (2026-12-07); nothing else added', () => {
+  for (const [id, kind, credit, license, sourceUrl, download] of ISSUE_ONE_IMAGES) {
+    const i = IMAGES.find((x) => x.id === id);
+    assert.ok(i, id);
+    assert.deepEqual([i.kind, i.credit, i.license, i.sourceUrl, i.download, i.basedOn], [kind, credit, license, sourceUrl, download, undefined], id);
+  }
+  // Honest identity: the event, the year, the person; never another subject.
+  const get = (id: string) => IMAGES.find((x) => x.id === id)!.depicts!;
+  assert.match(get('img-daigo-evo-2011'), /^Daigo Umehara .*Evo 2011/);
+  assert.doesNotMatch(get('img-daigo-evo-2011'), /2004|Moment 37|3rd Strike/, 'a 2011 photo, not the 2004 match');
+  assert.match(get('img-shing02-bpm-2011'), /^Shing02 /);
+  assert.doesNotMatch(get('img-shing02-bpm-2011'), /Nujabes/, 'never captioned as Nujabes');
+  assert.match(get('img-mf-doom-2011'), /2011/);
+  // F3 (the Hey arcade interior) was assessed and not added; F6 (Mikado) is used instead.
+  assert.ok(!IMAGES.some((x) => /Japanese_shmup_arcade/.test(x.download)));
+  assert.equal(SUBJECTISH.length, 3 + ISSUE_ONE_IMAGES.length, 'no other subject or contextual photo');
 });
 
 test('no automatic expansion: only the approved entries name an image', () => {

@@ -533,3 +533,27 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 - Passing CI does not establish creative acceptance.
 
 **Assignment 01 authorised:** benchmark preservation and cultural imagery feasibility, as one documentation-only PR. No application source, dependencies, fonts, routes, navigation, content publication, Sync or storage changes. No reference images or unapproved imagery are published or committed. No Living Cover implementation, spending or contact with creators. Do not merge.
+
+## 2026-12-07 — Creative Integration, Assignment 02: The Cultural Entrance (owner approvals)
+
+**Approved by the owner** (relayed by ChatGPT), after the Assignment 02 approval gate:
+1. **PR #64** squash-merged, pinned to `62d2d4d` (merged 2026-12-08 as `293d435`; trees identical).
+2. **Imagery** (clearance shortlist; evidence in [research §6](research/CULTURAL_IMAGERY_FEASIBILITY.md)):
+   - F1 Daigo at Evo 2011: approved, subject to preserved licence-review evidence, accurate identity, attribution, editorial use and share-alike compliance.
+   - H1 MF DOOM 2011: approved.
+   - H5 Shing02: approved **for small slots only**. No upscaling, no pipeline-wide changes; a designed listening object if the existing infrastructure can't safely accommodate it.
+   - H6 Meikyoku Kissa Lion: approved.
+   - D1–D3 Dreamcast hardware: approved.
+   - F3 Hey arcade: conditionally approved, subject to a documented assessment of incidental third-party artwork; **use the cleared F6 (Mikado) if uncertain**.
+   - H4 Madlib and F6 Mikado (already cleared) remain available.
+3. **Local imagery:** the designed **Dojo night ticket**. Owner photography can follow later.
+4. **Typography:** **Red Hat Display Black Italic** as the expressive display face, **Unbounded** as a restrained graphic accent, IBM Plex Sans for everyday text. Final visual fidelity is subject to browser review.
+5. **Desktop direction: After Hours × Studio wall.** An asymmetric, spacious editorial composition: a dominant cinematic Daigo feature, staggered supporting prints, occasional quiet text interludes and a cultural-to-local invitation. Lightweight top navigation on desktop, persistent bottom navigation on mobile. No uniform card grids or enlarged mobile layouts. "A personal cultural room someone might leave open throughout the evening."
+6. **Asset acquisition** through the linked computer from verified source pages, with provenance preserved and processing through existing infrastructure. No spending.
+
+**Issue One working theme:** Loops & Combos. Daigo Umehara replaces MF DOOM as the opening feature; MF DOOM remains a supporting discovery. Dreamcast, Madlib, Nujabes and Shing02, Japanese listening culture and the fighting-game-to-local connection are retained.
+
+**Engineering decisions within that scope** (Claude, for review):
+- **F3 not used.** The cabinet screens are incidental, but promotional posters with prominent illustrated key art hang above the cabinets, and the pipeline can't crop them out of the stored files. Under the owner's rule, F6 (Mikado) is used instead.
+- **The preview's route** is `#/preview/playground?tab=<home|explore|go-out|finds>`. The hash router matches whole paths, so the MANIFEST's provisional sub-paths become a `tab` parameter.
+- **The fonts** are self-hosted from the same pinned Fontsource commit as Newsreader (`5a72889`), one file each (14.7 KB and 21.1 KB). They are declared only by the preview's lazy stylesheet.

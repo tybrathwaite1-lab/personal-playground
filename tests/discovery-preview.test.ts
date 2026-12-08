@@ -269,6 +269,9 @@ test('only the preview route reads the preview file, and the preview reads nothi
   }
   const app = readFileSync(join(root, 'src/App.tsx'), 'utf8');
   assert.match(app, /lazy\(\(\) => import\('\.\/preview\/living\/Living'\)\)/, 'a lazy chunk');
-  assert.equal(files('src').filter((f) => f !== 'src/App.tsx' && !f.startsWith('src/preview/living/') && /preview\/living/.test(code(f)) && f !== 'src/hooks/useRoute.ts').length, 0, 'nothing else links to it');
+  // The Creative Study 06 preview (Assignment 02) links here, and is itself unlisted (nothing in
+  // the app links to it: tests/playground.test.ts), so the discovery preview stays unreachable from the app.
+  const linkers = files('src').filter((f) => f !== 'src/App.tsx' && !f.startsWith('src/preview/living/') && /preview\/living/.test(code(f)) && f !== 'src/hooks/useRoute.ts');
+  assert.deepEqual(linkers, ['src/preview/playground/issue.ts'], 'nothing else links to it');
   assert.doesNotMatch(readFileSync(join(root, 'src/components/Layout.tsx'), 'utf8'), /preview/, 'never in navigation');
 });
