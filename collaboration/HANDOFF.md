@@ -25,7 +25,9 @@
 
 **Evidence:** the PR description and the style guide evidence bundle (`playground/*`). The clearance record is in [research §6](research/CULTURAL_IMAGERY_FEASIBILITY.md); the decisions are in DECISIONS 2026-12-07 (Assignment 02).
 
-**Next decision gate:** independent review, comparison against the benchmark, owner creative review and merge authorisation. Do not merge without owner authorisation.
+**Closeout (2026-12-08):** creative acceptance granted for `2a2223a`. The one strict style-guide finding (Weekly Drop figure shift, run 47987644250 attempt 1) did not reproduce in four further runs on the same head; its evidence is preserved and the investigation deferred. The stale Lowry Parcade description and the non-blocking refinements are recorded in the Idea Vault. Only collaboration documents changed after `2a2223a`.
+
+**Next decision gate:** owner merge authorisation. Do not merge without it.
 
 ## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-07 (Creative Integration, Assignment 01)
 
