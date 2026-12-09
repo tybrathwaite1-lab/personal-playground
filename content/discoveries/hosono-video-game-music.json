@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "hosono-video-game-music",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Video Game Music",
+  "subject": "Haruomi Hosono, Video Game Music (1984)",
+  "context": "In 1984 Haruomi Hosono of Yellow Magic Orchestra took the sounds of Namco's arcade games and arranged and produced them as an album. It is often described as the first video game music album, and it is at least one of the earliest; it is also an early chiptune record. Decades later his music sat beside Hiroshi Yoshimura's on Kankyō Ongaku, a compilation of Japanese environmental music.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Haruomi Hosono",
+      "role": "Arranger and producer"
+    }
+  ],
+  "year": "1984",
+  "tags": [
+    "music",
+    "arcade"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Haruomi_Hosono",
+    "label": "Wikipedia: Haruomi Hosono",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Haruomi Hosono",
+      "url": "https://en.wikipedia.org/wiki/Haruomi_Hosono",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Resident Advisor: Kankyō Ongaku review",
+      "url": "https://ra.co/reviews/23505",
+      "kind": "press",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "yoshimura-nine-postcards",
+      "relation": "shares a compilation with",
+      "note": "Hosono's 'Original BGM' and Yoshimura's 'Blink' both appear on Light in the Attic's Kankyō Ongaku (2019).",
+      "basis": "fact"
+    },
+    {
+      "to": "japanese-game-centers",
+      "relation": "brings home the sound of",
+      "note": "Our pairing: an album made from arcade cabinets, and the rooms where those cabinets played.",
+      "basis": "editorial"
+    }
+  ]
+}

@@ -40,7 +40,7 @@ const rel = (to: string, basis: 'fact' | 'editorial' = 'editorial', relation = '
 const keys = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap(keys) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...keys(x)]) : []);
 
 // ─── The preview file ────────────────────────────────────────────────
-test('the real content: the ten ready records, never SEED, with 5 of the 6 authored relations', () => {
+test('the real content on 2026-11-25: the ready records, never SEED, nothing published yet, with 5 of the 6 authored relations', () => {
   const records = content();
   const before = JSON.stringify(records);
   const file = previewDiscoveryFile(records, TODAY);
@@ -49,13 +49,12 @@ test('the real content: the ten ready records, never SEED, with 5 of the 6 autho
   assert.deepEqual(
     file.discoveries.map((r) => r.id),
     [
+      // Game centers and Nakagin are published from 2026-12-08 (Assignment 04), so not yet here.
       'arboreal-serenade',
       'edgerton-high-speed-photography',
-      'japanese-game-centers',
       'jazz-kissa',
       'low-tech-solar-website',
       'mauricio-lopez-60625',
-      'nakagin-capsule-tower',
       'return-of-the-obra-dinn',
       'strandbeest',
       'william-onyeabor',
@@ -71,11 +70,10 @@ test('the real content: the ten ready records, never SEED, with 5 of the 6 autho
     'return-of-the-obra-dinn→low-tech-solar-website',
   ]);
   assert.equal(JSON.stringify(records), before, 'the input is never modified');
-  // Statuses stay as authored: ten ready, one draft, none published.
-  assert.deepEqual(
-    records.map((r) => r.status).sort(),
-    [...Array(10).fill('ready'), 'draft'].sort(),
-  );
+  // Statuses as authored: the eight Edition 001 records still awaiting a decision, one draft, and
+  // the published records (Assignment 04: two Edition 001 records and eighteen new ones).
+  const by = (st: string) => records.filter((r) => r.status === st).map((r) => r.id).length;
+  assert.deepEqual([by('ready'), by('draft'), by('published')], [8, 1, 20]);
 });
 
 test('the preview file carries no editor-only fields, no status and no publish date', () => {
@@ -120,23 +118,31 @@ test('relations: kept only when the target is in the preview file; claims keep t
   assert.equal('related' in file.discoveries[1], false, 'no claims, no field');
 });
 
-test('the production boundary is unchanged: the public file still ships nothing from the real content', () => {
+test('the production boundary: on 2026-11-25 the public file ships nothing; from 2026-12-08 only published, due records', () => {
   assert.deepEqual(publicDiscoveryFile({ editions: [], nodes: [], discoveries: content() }, TODAY), { asOf: TODAY, discoveries: [] });
+  const dec8 = publicDiscoveryFile({ editions: [], nodes: [], discoveries: content() }, '2026-12-08');
+  assert.ok(dec8.discoveries.every((r) => r.status === 'published' && r.publishDate <= '2026-12-08'));
+  assert.ok(!dec8.discoveries.some((r) => ['jazz-kissa', 'william-onyeabor', 'seed-erosion-blocks'].includes(r.id)), 'ready and draft records never ship');
 });
 
-test('the build writes both files: discoveries.json stays empty, the preview file holds the ten', () => {
-  // The real content was last verified on 2026-12-03 (Curiosity to Experience), so it's built as of then.
-  const BUILD_DAY = '2026-12-03';
+test('the build writes both files: discoveries.json holds what is public on the day, the preview file adds the ready records', () => {
+  // Assignment 04's records were verified on 2026-12-08 and the first of them publish that day.
+  const BUILD_DAY = '2026-12-08';
   const run = () => {
     execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', BUILD_DAY], { cwd: root, stdio: 'pipe' });
     return [readFileSync(join(root, 'public/data/discoveries.json'), 'utf8'), readFileSync(join(root, 'public', PREVIEW_FILE), 'utf8')];
   };
   const [pub, prev] = run();
   assert.deepEqual(run(), [pub, prev], 'deterministic');
-  assert.deepEqual(JSON.parse(pub), { asOf: BUILD_DAY, discoveries: [] });
+  const pubFile = JSON.parse(pub) as { asOf: string; discoveries: { id: string; publishDate: string }[] };
+  assert.equal(pubFile.asOf, BUILD_DAY);
+  // Sixteen are due on 2026-12-08; four wait for their dates (11 December and 1 January).
+  assert.equal(pubFile.discoveries.length, 16);
+  assert.ok(pubFile.discoveries.every((r) => r.publishDate <= BUILD_DAY));
+  for (const id of ['jodorowskys-dune', 'dark-souls-berserk', 'the-microsoft-sound', 'hara-museum', 'jazz-kissa']) assert.ok(!pub.includes(`"id": "${id}"`), `${id} is not public yet`);
   const p = JSON.parse(prev);
   assert.equal(p.preview, true);
-  assert.equal(p.discoveries.length, 10);
+  assert.equal(p.discoveries.length, 8 + 16, 'the eight ready records and the sixteen available published ones');
   assert.ok(!/seed-erosion-blocks|editorialNotes|linkReviews|"status"|publishDate/.test(prev));
   // Generated, never committed.
   assert.match(readFileSync(join(root, '.gitignore'), 'utf8'), /^public\/data\/preview\/$/m);
@@ -151,7 +157,7 @@ test('parsePreview accepts only a preview file', () => {
   assert.equal(parsePreview({ asOf: TODAY, discoveries: [] }), null, 'the public discoveries file is not a preview file');
   assert.equal(parsePreview({ preview: true, asOf: 'soon', discoveries: [] }), null);
   assert.equal(parsePreview({ preview: true, asOf: TODAY, discoveries: {} }), null);
-  assert.equal(real().list.length, 10);
+  assert.equal(real().list.length, 8);
 });
 
 test('parsePreview drops unusable records and never makes an unsafe link clickable', () => {

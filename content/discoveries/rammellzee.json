@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "rammellzee",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Rammellzee",
+  "subject": "Rammellzee (1960–2010)",
+  "context": "Rammellzee treated letters as armour. His theory of Gothic Futurism imagined a battle between letters, and he performed in masks and costumes of his own design. A wider audience found him through Wild Style. In 1983 Jean-Michel Basquiat produced 'Beat Bop', Rammellzee's record with K-Rob, and drew its cover for the first pressing on his own Tartown label. In 2020 Supreme made a collection with his estate.",
+  "nature": "subject",
+  "credits": [],
+  "tags": [
+    "graffiti",
+    "hip-hop",
+    "art"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Rammellzee",
+    "label": "Wikipedia: Rammellzee",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Rammellzee",
+      "url": "https://en.wikipedia.org/wiki/Rammellzee",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Wikipedia: Beat Bop",
+      "url": "https://en.wikipedia.org/wiki/Beat_Bop",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Hypebeast: Supreme × Rammellzee, Spring 2020",
+      "url": "https://hypebeast.com/2020/3/supreme-rammellzee-spring-2020-collection-release-date-info",
+      "kind": "press",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "wild-style-1983",
+      "relation": "appears in",
+      "note": "Rammellzee reached a wider audience through Wild Style.",
+      "basis": "fact"
+    },
+    {
+      "to": "supreme-lafayette",
+      "relation": "was the subject of a collection by",
+      "note": "Supreme released a Spring 2020 collection with Rammellzee's estate.",
+      "basis": "fact"
+    },
+    {
+      "to": "mf-doom",
+      "relation": "performed masked, like",
+      "note": "Our pairing: two MCs who performed behind masks.",
+      "basis": "editorial"
+    }
+  ]
+}

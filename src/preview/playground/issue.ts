@@ -82,7 +82,7 @@ export const ISSUE_ONE: Issue = {
       title: 'Daigo at Evo 2011',
       dek: 'His 2004 parry in Street Fighter III: 3rd Strike is still the clip people show you first. Seven years on, the room still leans in.',
       images: [{ id: 'img-daigo-evo-2011' }],
-      link: { href: '#/preview/living?d=japanese-game-centers', opens: 'preview' },
+      link: { href: '#/preview/playground?d=evo-moment-37', opens: 'preview' },
     },
     {
       id: 'madvillain',

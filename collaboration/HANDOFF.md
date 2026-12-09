@@ -1,6 +1,31 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04, PR A: standalone discovery foundation)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04, PR B: editorial expansion)
+
+**Baseline:** PR #67 is merged as `8313d8e` (pinned to `44007d5`, trees identical). Post-merge deploy and smoke (48212493920), Visual check (48212493867), style guide (48212493763) and publication (48213034952) all passed. Production serves `8313d8e`, with no editorial record published.
+
+**This PR (PR B only, per the authorisation):**
+- Eighteen standalone records, written to the approved inventory, with the review's corrections: the Fan Ho relationship removed; the Wu-Tang title attribution worded as a reading ("is usually read as named after"; "isn't definitively known").
+- Japanese game centers and Nakagin published.
+- Daigo's Home object opens Evo Moment #37. Lion is unchanged.
+- **Publication dates reconciled** with the deployment day (2026-12-08): sixteen records that day; *Jodorowsky's Dune* and *Dark Souls* × *Berserk* on 2026-12-11; the Microsoft Sound and the Hara Museum on 2027-01-01. Nothing is dated before the day it can ship.
+- **Relationships, counted from the files:** thirty new and unique (twenty-four documented, six editorial), thirty-six in all with Edition 001's six. No duplicates in either direction.
+- **Reachability, recalculated on the real graph:** following visible stars from Home's four in-world entries reaches every public standalone record on each date (16, 18, 18, 18, 20). Dreamcast is the only discovery over the cap; its curated five include Yu Suzuki and Evo Moment #37.
+- **Deferred:** jazz kissa (stays `ready`) and Peter Cat (not written): no subject-accurate entry point.
+- **No new images.** Each candidate needs individual approval.
+
+**Evidence:**
+- the PR description;
+- `tests/a04-editorial.test.ts` (dates, counts, reachability);
+- the style guide's `playground/e-*` states.
+
+**Limitations:** the link checker (`npm run links:discoveries`) needs network access, which this environment lacks. Sources were read through the browsing tools on 2026-12-08.
+
+**Next decision gate:**
+1. Independent review of PR B.
+2. Owner merge authorisation.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04, PR A: standalone discovery foundation)
 
 **Baseline:** PR #66 is merged as `fd0073a` (pinned to `d717476`, trees identical). Post-merge deploy and smoke (48167616982), Visual check (48167616892), style guide (48167617079) and publication (48170189303) all passed. Production serves `fd0073a`.
 

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nike-air-max-1",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Air Max 1",
+  "subject": "Nike Air Max 1 (1987)",
+  "context": "Nike wanted people to see the air. In 1987 Tinker Hatfield cut away part of the midsole of the Air Max 1 so its cushioning showed through a window. The idea came from a trip to Paris, and a building that wears its insides on the outside: the Centre Pompidou.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Tinker Hatfield",
+      "role": "Designer"
+    }
+  ],
+  "year": "1987",
+  "tags": [
+    "streetwear",
+    "design"
+  ],
+  "destination": {
+    "url": "https://www.nike.com/a/air-max-1-history",
+    "label": "Nike: The history of the Air Max 1",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Nike: The history of the Air Max 1",
+      "url": "https://www.nike.com/a/air-max-1-history",
+      "kind": "official",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Centre Pompidou: The secret history of the Nike Air Max",
+      "url": "https://www.centrepompidou.fr/en/pompidou-plus/magazine/article/the-secret-history-of-the-nike-air-max-the-sneaker-inspired-by-the-centre-pompidous-architecture",
+      "kind": "official",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Nike: Behind the design, Air Force 1",
+      "url": "https://www.nike.com/launch/t/behind-the-design-air-force-1",
+      "kind": "official",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "centre-pompidou",
+      "relation": "was inspired by",
+      "note": "Hatfield's visible Air unit drew on the Centre Pompidou's inside-out architecture.",
+      "basis": "fact"
+    },
+    {
+      "to": "air-force-1",
+      "relation": "shows the cushioning of",
+      "note": "The Air Force 1 was Nike's first basketball shoe with Nike Air; the Air Max 1 made that cushioning visible.",
+      "basis": "fact"
+    }
+  ]
+}

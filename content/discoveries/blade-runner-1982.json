@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "blade-runner-1982",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Blade Runner",
+  "subject": "Blade Runner (1982)",
+  "context": "Ridley Scott's 1982 film imagined a future Los Angeles of rain, neon and crowds, and asked what makes a person. Its designers drew on the fantasy cities of the French artist Moebius, whom Scott invited to join the production; he declined. In 2017 Shinichirō Watanabe directed Blade Runner Black Out 2022, an anime short in the same world, scored by Flying Lotus.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Ridley Scott",
+      "role": "Director"
+    }
+  ],
+  "year": "1982",
+  "tags": [
+    "film",
+    "science-fiction"
+  ],
+  "destination": {
+    "url": "https://www.bfi.org.uk/features/blade-runner-anatomy-classic",
+    "label": "BFI: Blade Runner, anatomy of a classic",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "BFI: Blade Runner, anatomy of a classic (2015)",
+      "url": "https://www.bfi.org.uk/features/blade-runner-anatomy-classic",
+      "kind": "press",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "MyAnimeList: Blade Runner Black Out 2022 announcement (2017)",
+      "url": "https://myanimelist.net/news/52310915",
+      "kind": "press",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "moebius",
+      "relation": "drew on the work of",
+      "note": "Blade Runner's designers drew on Moebius's fantasy cities; Scott invited him to join the production, and he declined.",
+      "basis": "fact"
+    },
+    {
+      "to": "shinichiro-watanabe",
+      "relation": "was revisited by",
+      "note": "Watanabe directed Blade Runner Black Out 2022 (2017), an anime short in the film's world.",
+      "basis": "fact"
+    },
+    {
+      "to": "ghost-in-the-shell-1995",
+      "relation": "shares a rain-soaked city with",
+      "note": "Our pairing: two rain-soaked future cities, thirteen years apart, asking what makes a person.",
+      "basis": "editorial"
+    }
+  ]
+}

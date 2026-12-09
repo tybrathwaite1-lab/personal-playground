@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "enter-the-wu-tang",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Enter the Wu-Tang (36 Chambers)",
+  "subject": "Wu-Tang Clan, Enter the Wu-Tang (36 Chambers) (1993)",
+  "context": "Wu-Tang Clan's 1993 debut, produced by RZA, cuts kung fu film dialogue between the verses, including lines from Shaolin and Wu Tang (1983) and Ten Tigers from Kwangtung (1979). Its title is usually read as a nod to Enter the Dragon and to The 36th Chamber of Shaolin, though what '36 Chambers' means has never been definitively settled.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Wu-Tang Clan",
+      "role": "Artist"
+    },
+    {
+      "name": "RZA",
+      "role": "Producer"
+    }
+  ],
+  "year": "1993",
+  "tags": [
+    "music",
+    "hip-hop"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Enter_the_Wu-Tang_(36_Chambers)",
+    "label": "Wikipedia: Enter the Wu-Tang (36 Chambers)",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Enter the Wu-Tang (36 Chambers)",
+      "url": "https://en.wikipedia.org/wiki/Enter_the_Wu-Tang_(36_Chambers)",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "the-36th-chamber-of-shaolin",
+      "relation": "is usually read as named after",
+      "note": "'36 Chambers' is widely read as a reference to The 36th Chamber of Shaolin, though its full meaning isn't definitively known.",
+      "basis": "fact"
+    }
+  ]
+}

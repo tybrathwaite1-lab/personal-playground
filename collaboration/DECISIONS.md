@@ -682,3 +682,17 @@ Home moves ahead of Discovery because it is the primary expression of the direct
   - There is no Save: standalone records have no saved kind in the preview.
 - **PR B must reconcile publish dates** with the actual implementation and deployment date, and recalculate reachability against the live graph.
 
+**PR A outcome.** PR #67 was merged as `8313d8e`, pinned to the approved head `44007d5`, by owner authorisation after independent review. Deployment and production checks passed (STATUS).
+
+**PR B engineering and editorial decisions (for review):**
+- **Publication dates.** The planned calendar dates were reconciled with the deployment day of PR A (2026-12-08):
+  - sixteen records publish on 2026-12-08, including game centers and Nakagin;
+  - two on 2026-12-11, when their Drop neighbours (Moebius, *Berserk*) become available;
+  - two on 2027-01-01.
+
+  The daily deploy publishes each record on its date. A record dated before the merge ships with the merge deploy.
+- **Jazz kissa and Peter Cat are deferred** (decision 5). No subject-accurate entry point exists in Home or the graph. Jazz kissa stays `ready`; Peter Cat is not written.
+- **Relationship counts come from the graph.** There are thirty new relationships (twenty-four documented, six editorial), with no connections added to meet a number. *The 36th Chamber of Shaolin* has no outgoing relationship once Fan Ho's is removed. It is reached from *Enter the Wu-Tang*.
+- **Reachability** is pinned by tests on the real files: every public standalone record is reachable by visible stars from Home on each publication date.
+- **No new images.** The records use type or designed objects. Image candidates need individual approval.
+

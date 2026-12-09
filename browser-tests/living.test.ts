@@ -16,6 +16,8 @@ import { BASE, browserSuite, MOBILE, scenario, STORAGE_KEY } from './helpers/har
 browserSuite();
 
 const P = 'preview/living';
+/** The Edition 001 records still awaiting a publication decision (Assignment 04 published two of the ten). */
+const READY = ['arboreal-serenade', 'edgerton-high-speed-photography', 'jazz-kissa', 'low-tech-solar-website', 'mauricio-lopez-60625', 'return-of-the-obra-dinn', 'strandbeest', 'william-onyeabor'];
 const PREVIEW_DATA = /\/data\/preview\/living\.json(\?.*)?$/;
 const view = (page: Page) => page.locator('main').getAttribute('data-living-view');
 /** Waits until the preview has loaded and shows `kind` (index, missing, found, error). */
@@ -157,7 +159,13 @@ test('no id shows the preview index; missing, malformed and unavailable ids show
   assert.equal(await h1(page), 'Discoveries in preview');
   assert.equal(await page.locator('main section > p').first().innerText(), 'Each one has been checked and credited. Open any of them.');
   const index = page.locator('.living-index a');
-  assert.equal(await index.count(), 10);
+  // The preview file's own records: the eight ready ones, plus whatever is published and due on the build day.
+  const file = JSON.parse(await page.evaluate((u) => fetch(u).then((r) => r.text()), `${BASE}data/preview/living.json`)) as { discoveries: { id: string }[] };
+  const ids = file.discoveries.map((d) => d.id);
+  for (const id of READY) assert.ok(ids.includes(id), id);
+  assert.ok(!ids.includes('seed-erosion-blocks'));
+  const expected = ids.length;
+  assert.equal(await index.count(), expected);
   assert.ok((await index.allInnerTexts()).every((t) => !/SEED/.test(t)));
   for (const d of ['seed-erosion-blocks', 'nope', '..%2Fdrop', 'JAZZ-KISSA', '%3Cscript%3E', '']) {
     await open(`${P}?d=${d}`);
@@ -165,7 +173,7 @@ test('no id shows the preview index; missing, malformed and unavailable ids show
     if (d !== '') {
       assert.equal(await h1(page), "There's no discovery here", d);
       assert.equal(await page.title(), 'Not found (preview) — Personal Playground');
-      assert.equal(await page.locator('.living-index a').count(), 10, 'a way on');
+      assert.equal(await page.locator('.living-index a').count(), expected, 'a way on');
     }
   }
   assert.ok((await overflow(page)) <= 0);
@@ -268,9 +276,11 @@ test('isolation: the preview reads only its own file, saves nothing, and leaves 
     // The file itself carries nothing editor-only and no publication status.
     const body = await page.evaluate((u) => fetch(u).then((r) => r.text()), `${BASE}data/preview/living.json`);
     assert.doesNotMatch(body, /editorialNotes|linkReviews|"status"|publishDate|seed-erosion-blocks/);
-    // The public discoveries file is still empty.
-    const pub = JSON.parse(await page.evaluate((u) => fetch(u).then((r) => r.text()), `${BASE}data/discoveries.json`));
-    assert.deepEqual(pub.discoveries, []);
+    // The public discoveries file (which this preview never reads) holds only published, due records:
+    // nothing ready, nothing draft, nothing scheduled for later (Assignment 04, from 2026-12-08).
+    const pub = JSON.parse(await page.evaluate((u) => fetch(u).then((r) => r.text()), `${BASE}data/discoveries.json`)) as { asOf: string; discoveries: { id: string; publishDate: string }[] };
+    assert.ok(pub.discoveries.every((d) => d.publishDate <= pub.asOf));
+    for (const id of [...READY, 'seed-erosion-blocks']) assert.ok(!pub.discoveries.some((d) => d.id === id), id);
     assert.equal(await raw(STORAGE_KEY), before, 'personal data untouched');
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), keys, 'no new storage keys (no history, no tracking)');
     assert.equal(await page.evaluate(() => Object.keys(sessionStorage).length), 0);

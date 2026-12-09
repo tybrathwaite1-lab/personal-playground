@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "roger-linn-mpc",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Roger Linn's MPC",
+  "subject": "The Akai MPC, designed by Roger Linn",
+  "context": "In 1988 Akai released the MPC60, a drum machine and sampler designed by Roger Linn: he set its functions, panel layout and hardware specification, and wrote the software with his team. It made chopping records into something you could play with your hands. Later machines in the line kept his name on them; the MPC3000 that J Dilla used, now at the Smithsonian, lists Linn as its designer.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Roger Linn",
+      "role": "Designer"
+    },
+    {
+      "name": "Akai",
+      "role": "Manufacturer"
+    }
+  ],
+  "year": "1988",
+  "tags": [
+    "hardware",
+    "beats"
+  ],
+  "destination": {
+    "url": "https://nmaahc.si.edu/object/nmaahc_2014.139.1",
+    "label": "Smithsonian NMAAHC: MPC3000 used by J Dilla",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Akai MPC",
+      "url": "https://en.wikipedia.org/wiki/Akai_MPC",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Smithsonian NMAAHC: MIDI Production Center 3000 used by J Dilla",
+      "url": "https://nmaahc.si.edu/object/nmaahc_2014.139.1",
+      "kind": "archive",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "dilla-mpc",
+      "relation": "designed",
+      "note": "The MPC3000 J Dilla used, now at the Smithsonian's National Museum of African American History and Culture, lists Roger Linn as its designer.",
+      "basis": "fact"
+    }
+  ]
+}

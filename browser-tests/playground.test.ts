@@ -65,7 +65,7 @@ for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as c
       assert.equal(new Set(hrefs).size, hrefs.length, `${id}: no redundant targets`);
     }
     const lead = page.locator('[data-entry="daigo"] a.pg-obj-link');
-    assert.equal(await lead.getAttribute('href'), '#/preview/living?d=japanese-game-centers');
+    assert.equal(await lead.getAttribute('href'), '#/preview/playground?d=evo-moment-37');
     assert.equal(await lead.evaluate((a) => (a.textContent ?? '').replace(/\s*→\s*$/, '')), 'Daigo at Evo 2011');
     assert.equal(await lead.getAttribute('aria-describedby'), 'pg-d-daigo');
     const dojo = page.locator('[data-entry="dojo"]');
@@ -140,7 +140,7 @@ test('the skip link moves focus to the issue; an unknown tab shows Home', scenar
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'main');
 }));
 
-test('the picture is part of the link: clicking Daigo’s photograph opens his thread; credits stay separately clickable', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {
+test('the picture is part of the link: clicking Daigo’s photograph opens Evo Moment #37; credits stay separately clickable', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {
   await stubImages(page);
   await open('preview/playground');
   await view(page, 'home');
@@ -153,7 +153,8 @@ test('the picture is part of the link: clicking Daigo’s photograph opens his t
   await photo.scrollIntoViewIfNeeded();
   const box = (await photo.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForFunction(() => location.hash.startsWith('#/preview/living?d=japanese-game-centers'));
+  await page.waitForFunction(() => location.hash === '#/preview/playground?d=evo-moment-37');
+  await page.waitForFunction(() => document.querySelector('[data-discovery]') !== null);
   await page.goBack();
   await view(page, 'home');
   // Keyboard: the object link takes focus, and the whole object shows the focus ring.

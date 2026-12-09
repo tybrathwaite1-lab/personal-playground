@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "the-36th-chamber-of-shaolin",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "The 36th Chamber of Shaolin",
+  "subject": "The 36th Chamber of Shaolin (1978)",
+  "context": "A 1978 Shaw Brothers film directed by Lau Kar-leung and starring Gordon Liu, widely considered one of the greatest kung fu films and a turning point in both their careers. It is a film about training: discipline built room by room.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Lau Kar-leung",
+      "role": "Director"
+    },
+    {
+      "name": "Gordon Liu",
+      "role": "Actor"
+    }
+  ],
+  "year": "1978",
+  "tags": [
+    "film",
+    "martial-arts"
+  ],
+  "destination": {
+    "url": "https://www.wikiwand.com/en/articles/The_36th_Chamber_of_Shaolin",
+    "label": "Wikipedia: The 36th Chamber of Shaolin (via Wikiwand)",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: The 36th Chamber of Shaolin (via Wikiwand)",
+      "url": "https://www.wikiwand.com/en/articles/The_36th_Chamber_of_Shaolin",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ]
+}

@@ -63,7 +63,10 @@ for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as c
     await open('preview/living?d=jazz-kissa');
     await page.waitForFunction(() => document.querySelector('main')?.getAttribute('data-living-view') === 'found');
     const links = page.locator('.living-index a.living-index-entry');
-    assert.equal(await links.count(), 9);
+    // Every record in the preview file except the current one (the count follows the build day).
+    const file = JSON.parse(await page.evaluate(() => fetch('/personal-playground/data/preview/living.json').then((r) => r.text()))) as { discoveries: unknown[] };
+    assert.ok(file.discoveries.length >= 8);
+    assert.equal(await links.count(), file.discoveries.length - 1);
     for (const a of await links.all()) {
       await cueOf(a, '.living-index-go');
       assert.doesNotMatch((await a.getAttribute('aria-label')) ?? '', /→/);
