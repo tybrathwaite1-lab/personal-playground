@@ -1069,6 +1069,16 @@ const PG_STATES: { name: string; tab: string; d?: string; open?: boolean; fixtur
   { name: 'fx-arcade-marquee', tab: '', d: 'fixture-arcade-marquee', fixture: true, widths: [360, 390, 430, 1280] },
   { name: 'fx-standalone-closer', tab: '', d: 'nakagin-capsule-tower', fixture: true, open: true, widths: [360, 390, 1280] },
   { name: 'fx-dreamcast-curated', tab: '', d: 'dreamcast', fixture: true, widths: [360, 1280] },
+  // Assignment 04, PR B: the real editorial records (published from 2026-12-08): Daigo's entry,
+  // each designed object on real content, a record with Look closer open, a quiet corner, and
+  // the Dreamcast sky with the real Yu Suzuki and Evo Moment #37 records in its curated five.
+  { name: 'e-evo-moment-37', tab: '', d: 'evo-moment-37', widths: [360, 390, 430, 1280] },
+  { name: 'e-jaylib-record', tab: '', d: 'jaylib-champion-sound', widths: [360, 390, 1280] },
+  { name: 'e-blade-runner-ticket', tab: '', d: 'blade-runner-1982', widths: [360, 390, 1280] },
+  { name: 'e-hosono-record', tab: '', d: 'hosono-video-game-music', widths: [360, 1280] },
+  { name: 'e-enter-the-wu-tang-closer', tab: '', d: 'enter-the-wu-tang', open: true, widths: [360, 390, 1280] },
+  { name: 'e-36th-chamber', tab: '', d: 'the-36th-chamber-of-shaolin', widths: [360, 1280] },
+  { name: 'e-dreamcast', tab: '', d: 'dreamcast', widths: [360, 1280] },
 ];
 /** The standalone fixture (tests/fixtures/playground), served in place of the build's discoveries.json for fx- states. */
 const PG_FIXTURE = readFileSync(fileURLToPath(new URL('../../tests/fixtures/playground/discoveries.json', import.meta.url)), 'utf8');

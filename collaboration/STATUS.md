@@ -4,41 +4,38 @@
 
 ## Current verified baseline
 
-- **`main` at `fd0073a143d463de49f1a5e4fe77deb0b0d42018`** (PR #66, Creative Integration Assignment 03: The Connected World). Merged 2026-12-08 by owner authorisation, pinned to the approved head `d717476`; the trees are identical (`f2108b2`).
-- **Post-merge workflows on `fd0073a`, all passing:**
-  - Deploy to GitHub Pages 48167616982 (production smoke: deployed commit matches);
-  - Visual check 48167616892 (browser 148/148);
-  - strict style guide 48167617079 (0 findings);
-  - Publish visual results 48170189303.
-- **Production** serves `fd0073a` (its `version.json`, read 2026-12-08). The preview journey Nujabes → Shades of Blue → Madlib → MF DOOM was checked there:
-  - 5 stars at Nujabes;
-  - the quiet corner and its way back;
-  - `noindex`, no overflow, the photograph at 390 px.
-- **Testing:** real-device verification by Claude remains outstanding. The owner has tested the connected world (Assignment 04 brief).
+- **`main` at `8313d8ebe578f8449a84c938f97441a241575b07`** (PR #67, Assignment 04 PR A: the standalone discovery foundation). Merged 2026-12-08 by owner authorisation, pinned to the approved head `44007d5`; the trees are identical (`a7099d9`).
+- **Post-merge workflows on `8313d8e`, all passing:**
+  - Deploy to GitHub Pages 48212493920 (production smoke: deployed commit matches);
+  - Visual check 48212493867;
+  - Style guide evidence 48212493763;
+  - Publish visual results 48213034952.
+- **Production** serves `8313d8e` (its `version.json`). Checked there: `discoveries.json` has no records (as of 2026-12-08); Dreamcast's stars and Nujabes's five stars are unchanged; no overflow.
+- **Testing:** real-device verification by Claude remains outstanding.
 - **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
 
 ## Recently completed
 
+- **PR #67, Assignment 04 PR A:** the Playground preview reads the public `discoveries.json`; standalone records, designed objects and the curated Dreamcast order, exercised with fixtures.
 - **PR #66, Assignment 03:** the connected world and the Living Constellation in the unlisted preview.
-- **Assignment 04 planning:** approved with binding decisions on 2026-12-08 (DECISIONS).
 
 ## Current phase and active objective
 
 **Creative integration against Creative Study 06** (DECISIONS 2026-12-07).
 
-**Active objective: Assignment 04, PR A: the engineering foundation for standalone discoveries** (in review). It covers:
-- the Playground preview reading the public `discoveries.json` into the same world;
-- standalone records in the established template, with Look closer showing credits, destination and sources;
-- the curated Dreamcast star order;
-- three designed-object templates, exercised with test fixtures.
+**Active objective: Assignment 04, PR B: the editorial expansion** (in review, not merged). It covers:
+- eighteen new standalone records and thirty new authored relationships (twenty-four documented, six editorial);
+- publishing two Edition 001 records (Japanese game centers, Nakagin);
+- Daigo's Home object opening Evo Moment #37;
+- publication dates reconciled with the deployment day: sixteen records on 2026-12-08, two on 2026-12-11, two on 2027-01-01.
 
-No editorial record is published, and Home's destinations are unchanged. PR B (editorial expansion) is not yet authorised.
+Deferred: jazz kissa (stays `ready`) and Peter Cat (not written), for want of a subject-accurate entry point. No new images.
 
 ## Next decision gate
 
-1. Independent engineering and creative review of PR A.
+1. Independent editorial and engineering review of PR B.
 2. Owner merge authorisation.
-3. Separate authorisation for PR B.
+3. Individual approval of any image candidates for the new records.
 
 ## Blockers
 

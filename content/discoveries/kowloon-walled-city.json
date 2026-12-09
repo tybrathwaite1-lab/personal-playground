@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "kowloon-walled-city",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Kowloon Walled City",
+  "subject": "Kowloon Walled City, Hong Kong",
+  "context": "Inside British Hong Kong sat an enclave no government ran: a former fort that grew into a squatter city of unregulated high-rises, at roughly 1.2 million people per square kilometre. It was demolished between 1993 and 1994, and a park stands there now. Its image lives on in cyberpunk novels and games, and in Kawasaki a Japanese arcade once rebuilt it.",
+  "nature": "subject",
+  "credits": [],
+  "tags": [
+    "architecture",
+    "history",
+    "hong-kong"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Kowloon_Walled_City",
+    "label": "Wikipedia: Kowloon Walled City",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Kowloon Walled City",
+      "url": "https://en.wikipedia.org/wiki/Kowloon_Walled_City",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Wikipedia: Warehouse Kawasaki",
+      "url": "https://en.wikipedia.org/wiki/Warehouse_Kawasaki",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "japanese-game-centers",
+      "relation": "was recreated as",
+      "note": "Warehouse Kawasaki, an arcade in Kawasaki, Japan (2009–2019), was built to look like the Walled City.",
+      "basis": "fact"
+    },
+    {
+      "to": "ghost-in-the-shell-1995",
+      "relation": "shares dense streets with",
+      "note": "Our pairing: dense Hong Kong streets, one set real and one imagined.",
+      "basis": "editorial"
+    }
+  ]
+}

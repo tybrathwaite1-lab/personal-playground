@@ -144,9 +144,10 @@ test('every link leads somewhere that exists, and says honestly where it goes', 
       return 'preview';
     }
     if (r.preview === 'preview/playground') {
-      // A discovery in this preview's connected world: a Weekly Drop item that exists.
+      // A discovery in this preview's connected world: a Weekly Drop item, or a published standalone record.
       const d = r.params.get('d');
-      assert.ok(d && editions.some((ed) => ed.items.some((i) => i.id === d)), `${href}: a Weekly Drop item`);
+      const standalone = discoveries.find((x) => x.id === d);
+      assert.ok(d && (editions.some((ed) => ed.items.some((i) => i.id === d)) || standalone?.status === 'published'), `${href}: a Weekly Drop item or a published record`);
       return 'preview';
     }
     assert.equal(r.preview, null, href);
@@ -167,8 +168,12 @@ test('every link leads somewhere that exists, and says honestly where it goes', 
 });
 
 test('scheduled content is never shown early: Drop-backed entries carry their edition date and wait for it', () => {
-  const dropBacked = ISSUE_ONE.entries.filter((x) => x.link?.href.startsWith('#/preview/playground?d='));
-  assert.deepEqual(dropBacked.map((e) => e.id), ['madvillain', 'dreamcast', 'nujabes']);
+  const inWorld = ISSUE_ONE.entries.filter((x) => x.link?.href.startsWith('#/preview/playground?d='));
+  assert.deepEqual(inWorld.map((e) => e.id), ['daigo', 'madvillain', 'dreamcast', 'nujabes']);
+  // Daigo opens a standalone record (Assignment 04 decision 4), published on the day its link went in.
+  const daigo = discoveries.find((x) => x.id === parseHash(inWorld[0].link!.href).params.get('d'))!;
+  assert.deepEqual([daigo.id, daigo.status, daigo.publishDate], ['evo-moment-37', 'published', '2026-12-08']);
+  const dropBacked = inWorld.slice(1);
   for (const e of dropBacked) {
     const d = parseHash(e.link!.href).params.get('d');
     const ed = editions.find((x) => x.items.some((i) => i.id === d))!;

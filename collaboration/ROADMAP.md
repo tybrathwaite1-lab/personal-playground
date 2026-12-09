@@ -2,13 +2,13 @@
 
 Prioritised outcomes and milestone scope. Rules for using it are in [PROTOCOL](PROTOCOL.md); the current baseline and active objective are in [STATUS](STATUS.md). A priority here is not implementation authorisation: each objective still needs its own brief and owner approval.
 
-**Reconciled:** 2026-12-08, against `main` at `fd0073a` (PR #66). The owner approved Creative Study 06 as the benchmark and the revised delivery approach the same day (DECISIONS 2026-12-07).
+**Reconciled:** 2026-12-08, against `main` at `8313d8e` (PR #67). The owner approved Creative Study 06 as the benchmark and the revised delivery approach the same day (DECISIONS 2026-12-07).
 
 ## Now
 
 **Phase: creative integration against [Creative Study 06](references/creative-study-06/README.md).**
 
-**Active objective: Assignment 04, PR A: the engineering foundation for standalone discoveries** (in review). PR B, the editorial expansion, comes next once separately authorised. Completed so far: step 3's first slice, Assignment 03 (`fd0073a`, PR #66); step 2, Assignment 02 (`2d1e405`, PR #65); and step 1, Assignment 01 (`293d435`, PR #64).
+**Active objective: Assignment 04, PR B: the editorial expansion** (in review). Completed so far: Assignment 04 PR A (`8313d8e`, PR #67); step 3's first slice, Assignment 03 (`fd0073a`, PR #66); step 2, Assignment 02 (`2d1e405`, PR #65); and step 1, Assignment 01 (`293d435`, PR #64).
 
 ### Revised implementation sequence (approved direction; each step needs its own brief and approval)
 1. Benchmark preservation and imagery feasibility (Assignment 01).

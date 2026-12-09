@@ -87,7 +87,9 @@ for (const [label, viewport] of [['desktop', undefined], ['phone', MOBILE]] as c
     assert.equal(await page.locator('a[data-reference]').getAttribute('href'), 'https://en.wikipedia.org/wiki/Samurai_Champloo');
     // Recentred: Samurai Champloo at the centre, Nujabes now one of its stars (already seen).
     assert.equal(await page.locator('.pg-star-centre').innerText(), 'Samurai Champloo');
-    assert.deepEqual(await stars(page), ['shinichiro-watanabe', 'nujabes-champloo']);
+    // Since Assignment 04 Ghost Dog leads on from here too (an editorial association).
+    assert.deepEqual(await stars(page), ['shinichiro-watanabe', 'nujabes-champloo', 'ghost-dog']);
+    assert.equal(await page.locator('a.pg-star[data-star="ghost-dog"]').getAttribute('data-basis'), 'editorial');
     assert.equal(await page.locator('a.pg-star[data-star="nujabes-champloo"]').getAttribute('data-seen'), '');
     assert.equal(await page.locator('a.pg-star[data-star="shinichiro-watanabe"]').getAttribute('data-seen'), null);
     assert.deepEqual(await trail(page), ['Home', 'Nujabes and the Samurai Champloo Thread']);
@@ -136,29 +138,41 @@ test('Back and Forward through a journey that loops: the browser’s history is 
   assert.deepEqual(await trail(page), ['Home'], 'from Home, a new trail');
 }));
 
-test('a natural endpoint with one connection: MF DOOM stands on its own, with the way back and Home', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {
+test('a natural endpoint with one connection: Phantasy Star Online stands on its own, with the way back and Home', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {
   await stubImages(page);
-  await open('preview/playground?d=madlib');
-  await at(page, 'madlib');
-  await choose(page, 'mf-doom');
+  await open('preview/playground?d=dreamcast');
+  await at(page, 'dreamcast');
+  await choose(page, 'phantasy-star-online');
   assert.equal(await page.locator('[data-discovery]').getAttribute('data-place'), 'quiet');
   assert.equal(await page.locator('#pg-h-sky').innerText(), 'A quiet corner');
   assert.equal(await page.locator('.pg-sky-note').innerText(), 'The only thread here is the one you followed in.');
-  assert.deepEqual(await stars(page), ['madlib']);
+  assert.deepEqual(await stars(page), ['dreamcast']);
   assert.deepEqual(await back(page), ['previous', 'home']);
-  assert.match(await page.locator('.pg-back a[data-back="previous"]').innerText(), /Back to Madlib$/);
-  // Its photograph carries its own credit, on the print.
-  const caption = page.locator('.pg-disc-head figcaption');
-  assert.match(await caption.innerText(), /MF DOOM performing in his mask.*possan.*CC BY 2\.0/s);
-  assert.equal(await page.locator('.pg-disc-head [data-image="img-mf-doom-2011"]').count(), 1);
+  assert.match(await page.locator('.pg-back a[data-back="previous"]').innerText(), /Back to Sega Dreamcast$/);
   // Nothing recommends more: no counts, no progress, no "next".
   assert.doesNotMatch(await page.locator('main').innerText(), /\d+%|complete|streak|achievement|recommended|up next/i);
   // Arrived directly (a shared link, or a reload): just this place, and Home.
   await page.reload();
-  await at(page, 'mf-doom');
+  await at(page, 'phantasy-star-online');
   assert.deepEqual(await trail(page), ['Home']);
   assert.deepEqual(await back(page), ['home']);
   assert.equal(await page.locator('.pg-sky-note').innerText(), 'One thread leads on from here.');
+}));
+
+test('MF DOOM: since Assignment 04 a path, not an endpoint; Rammellzee leads on, and his photograph keeps its credit', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {
+  await stubImages(page);
+  await open('preview/playground?d=madlib');
+  await at(page, 'madlib');
+  await choose(page, 'mf-doom');
+  assert.equal(await page.locator('[data-discovery]').getAttribute('data-place'), 'paths');
+  assert.deepEqual((await stars(page)).sort(), ['madlib', 'rammellzee']);
+  assert.equal(await page.locator('a.pg-star[data-star="rammellzee"]').getAttribute('data-basis'), 'editorial', 'an association, labelled as ours');
+  const caption = page.locator('.pg-disc-head figcaption');
+  assert.match(await caption.innerText(), /MF DOOM performing in his mask.*possan.*CC BY 2\.0/s);
+  assert.equal(await page.locator('.pg-disc-head [data-image="img-mf-doom-2011"]').count(), 1);
+  // A standalone record from the public file, with no new image.
+  await choose(page, 'rammellzee');
+  assert.equal(await page.locator('.pg-disc-head img').count(), 0);
 }));
 
 test('a discovery with no connections reads as a quiet corner, not an error (fixture)', scenario({ time: AFTER_ISSUE_THREE }, async ({ page, open }) => {

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "hiroshi-fujiwara",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Hiroshi Fujiwara",
+  "subject": "Hiroshi Fujiwara, Ura-Harajuku",
+  "context": "Hiroshi Fujiwara was one of Japan's first hip-hop DJs, and became known as a godfather of Ura-Harajuku fashion; today he works mostly through his label, Fragment Design. Nigo, who went on to found A Bathing Ape, considers him a mentor. At university Nigo played in a punk cover band, Tokyo Sex Pistols, with Fujiwara among the members.",
+  "nature": "subject",
+  "credits": [],
+  "tags": [
+    "streetwear",
+    "music",
+    "japan"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Hiroshi_Fujiwara",
+    "label": "Wikipedia: Hiroshi Fujiwara",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Hiroshi Fujiwara",
+      "url": "https://en.wikipedia.org/wiki/Hiroshi_Fujiwara",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Wikipedia: Nigo (via Wikiwand)",
+      "url": "https://wikiwand.com/en/articles/Nigo",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "nigo",
+      "relation": "mentored",
+      "note": "Nigo considers Hiroshi Fujiwara his mentor; they played together in Tokyo Sex Pistols.",
+      "basis": "fact"
+    }
+  ]
+}

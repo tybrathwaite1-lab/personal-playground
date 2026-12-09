@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "ghost-dog",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Ghost Dog: The Way of the Samurai",
+  "subject": "Ghost Dog: The Way of the Samurai (1999)",
+  "context": "A mafia hitman lives by Hagakure, the recorded sayings of the samurai Yamamoto Tsunetomo, reading its lessons into his own life and, near the end, handing his copy on. Jim Jarmusch wrote, directed and produced the film in 1999; RZA of Wu-Tang Clan made its score, the first he produced.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Jim Jarmusch",
+      "role": "Writer and director"
+    },
+    {
+      "name": "RZA",
+      "role": "Music"
+    }
+  ],
+  "year": "1999",
+  "tags": [
+    "film",
+    "hip-hop"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Ghost_Dog:_The_Way_of_the_Samurai",
+    "label": "Wikipedia: Ghost Dog: The Way of the Samurai",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Ghost Dog: The Way of the Samurai",
+      "url": "https://en.wikipedia.org/wiki/Ghost_Dog:_The_Way_of_the_Samurai",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "enter-the-wu-tang",
+      "relation": "was scored by the producer of",
+      "note": "RZA, who produced Enter the Wu-Tang (36 Chambers), made Ghost Dog's score.",
+      "basis": "fact"
+    },
+    {
+      "to": "samurai-champloo",
+      "relation": "shares a samurai code with",
+      "note": "Our pairing: samurai codes set to hip-hop, five years apart.",
+      "basis": "editorial"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "evo-moment-37",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Evo Moment #37",
+  "subject": "Evo Moment #37 (2004)",
+  "context": "Evo 2004, the losers' final, Street Fighter III: 3rd Strike. Daigo Umehara's Ken was down to his last sliver of health when Justin Wong's Chun-Li began a fifteen-hit super. Daigo parried every hit, each inside a window of six frames, then countered and won. He had started out in a Japanese game center as a child, and once held a 286-win streak at Sega's arcade in Akihabara.",
+  "nature": "subject",
+  "credits": [],
+  "year": "2004",
+  "tags": [
+    "games",
+    "fighting-games"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Evo_Moment_37",
+    "label": "Wikipedia: Evo Moment 37",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Evo Moment 37",
+      "url": "https://en.wikipedia.org/wiki/Evo_Moment_37",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Wikipedia: Daigo Umehara",
+      "url": "https://en.wikipedia.org/wiki/Daigo_Umehara",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Metacritic: Street Fighter III: 3rd Strike (Dreamcast)",
+      "url": "https://legacy.prod.metacritic.com/game/dreamcast/street-fighter-iii-3rd-strike/details",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "japanese-game-centers",
+      "relation": "grew out of",
+      "note": "Daigo Umehara began playing fighting games in a Japanese game center as a child.",
+      "basis": "fact"
+    },
+    {
+      "to": "capcom",
+      "relation": "was played on a game by",
+      "note": "Street Fighter III: 3rd Strike is a Capcom fighting game.",
+      "basis": "fact"
+    },
+    {
+      "to": "dreamcast",
+      "relation": "was played on a game released for",
+      "note": "Capcom released 3rd Strike for the Dreamcast in 2000.",
+      "basis": "fact"
+    }
+  ]
+}

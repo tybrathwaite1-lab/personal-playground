@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "yu-suzuki",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Yu Suzuki",
+  "subject": "Yu Suzuki, Sega AM2",
+  "context": "Yu Suzuki headed Sega's AM2 team for eighteen years. His Out Run (1986) gave drivers a choice of roads; Virtua Fighter (1993) is called the first 3D fighting game; and for the Dreamcast he made Shenmue. Several of his arcade games used taikan cabinets, machines that moved with the player.",
+  "nature": "subject",
+  "credits": [],
+  "tags": [
+    "games",
+    "arcade"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Yu_Suzuki",
+    "label": "Wikipedia: Yu Suzuki",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Yu Suzuki",
+      "url": "https://en.wikipedia.org/wiki/Yu_Suzuki",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "outrun-arcade",
+      "relation": "made",
+      "note": "Yu Suzuki made Out Run (1986).",
+      "basis": "fact"
+    },
+    {
+      "to": "dreamcast",
+      "relation": "made Shenmue for",
+      "note": "Yu Suzuki made Shenmue for the Dreamcast.",
+      "basis": "fact"
+    }
+  ]
+}

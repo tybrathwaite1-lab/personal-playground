@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "jodorowskys-dune",
+  "status": "published",
+  "publishDate": "2026-12-11",
+  "title": "Jodorowsky's Dune",
+  "subject": "Jodorowsky's Dune (2013)",
+  "context": "In the 1970s Alejandro Jodorowsky set out to film Dune. Jean 'Moebius' Giraud drew a storyboard of some 3,000 drawings; H. R. Giger, Chris Foss and Moebius designed sets and characters; Dan O'Bannon was to handle special effects. The film was never made. Frank Pavich's 2013 documentary follows it, and where its people went next.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Frank Pavich",
+      "role": "Director"
+    }
+  ],
+  "year": "2013",
+  "tags": [
+    "film",
+    "science-fiction"
+  ],
+  "destination": {
+    "url": "https://www.wikiwand.com/en/articles/Jodorowsky's_Dune",
+    "label": "Wikipedia: Jodorowsky's Dune (via Wikiwand)",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Jodorowsky's Dune (via Wikiwand)",
+      "url": "https://www.wikiwand.com/en/articles/Jodorowsky's_Dune",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "moebius",
+      "relation": "was storyboarded by",
+      "note": "Moebius drew a storyboard of some 3,000 drawings for Jodorowsky's unmade Dune.",
+      "basis": "fact"
+    }
+  ]
+}

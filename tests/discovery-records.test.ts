@@ -244,26 +244,44 @@ const editions = readdirSync(join(root, 'content/drop/editions'))
   .map((f) => JSON.parse(readFileSync(join(root, 'content/drop/editions', f), 'utf8')) as DropEdition);
 const nodes = JSON.parse(readFileSync(join(root, 'content/drop/nodes.json'), 'utf8')) as ThreadNode[];
 
-test('Edition 001 shortlist: eleven records, all valid, none published; each file is named for its id', () => {
-  assert.equal(real.length, 11);
-  for (const { file, raw } of real) {
+// Edition 001's eleven records (2026-11-25); Assignment 04 added eighteen more (tested below).
+const EDITION_001 = new Set([
+  'arboreal-serenade',
+  'edgerton-high-speed-photography',
+  'japanese-game-centers',
+  'jazz-kissa',
+  'low-tech-solar-website',
+  'mauricio-lopez-60625',
+  'nakagin-capsule-tower',
+  'return-of-the-obra-dinn',
+  'seed-erosion-blocks',
+  'strandbeest',
+  'william-onyeabor',
+]);
+const edition001 = real.filter((r) => EDITION_001.has(r.raw.id));
+
+test('Edition 001 shortlist: eleven records, all valid; only the two the owner chose are published; each file is named for its id', () => {
+  assert.equal(edition001.length, 11);
+  for (const { file, raw } of edition001) {
     const v = validateDiscoveryRecord(raw, contentCtx, file);
     assert.deepEqual(v.errors, [], file);
     assert.deepEqual(v.warnings, [], file);
     assert.equal(file, `${raw.id}.json`);
-    assert.notEqual(raw.status, 'published', `${raw.id}: publication is a separate owner decision`);
+    // Publication is a separate owner decision: Assignment 04 (D5) published these two, nothing else.
+    if (['japanese-game-centers', 'nakagin-capsule-tower'].includes(raw.id)) assert.deepEqual([raw.status, raw.publishDate], ['published', '2026-12-08'], raw.id);
+    else assert.notEqual(raw.status, 'published', `${raw.id}: publication is a separate owner decision`);
     // Images cleared so far (Visual Discovery I, 2026-12-02); every other record stays image-free.
     const cleared: Record<string, string> = { 'japanese-game-centers': 'img-mikado-takadanobaba-2024', 'nakagin-capsule-tower': 'img-nakagin-tower-2018' };
     assert.equal(raw.image, cleared[raw.id], `${raw.id}: only cleared images`);
   }
-  assert.deepEqual(real.filter((r) => r.raw.status === 'draft').map((r) => r.raw.id), ['seed-erosion-blocks'], 'the one unresolved record stays a draft');
+  assert.deepEqual(edition001.filter((r) => r.raw.status === 'draft').map((r) => r.raw.id), ['seed-erosion-blocks'], 'the one unresolved record stays a draft');
   const lib = validateDiscoveryLibrary(real.map((r) => r.raw), { itemIds: editions.flatMap((e) => e.items.map((i) => i.id)), nodeIds: nodes.map((n) => n.id) });
   assert.deepEqual(lib.errors, [], 'no collisions with Drop items or nodes');
   assert.deepEqual(lib.warnings, [], 'every relation target exists');
 });
 
 test('Edition 001 relationships: six editorial claims, one direction each, Onyeabor unconnected', () => {
-  const claims = real.flatMap(({ raw }) => (raw.related ?? []).map((x) => ({ from: raw.id, ...x })));
+  const claims = edition001.flatMap(({ raw }) => (raw.related ?? []).map((x) => ({ from: raw.id, ...x })));
   assert.equal(claims.length, 6);
   // The owner removed two associations; nothing replaced them.
   const has = (a: string, b: string) => claims.some((c) => (c.from === a && c.to === b) || (c.from === b && c.to === a));
@@ -276,7 +294,7 @@ test('Edition 001 relationships: six editorial claims, one direction each, Onyea
   assert.ok(!claims.some((c) => c.from === 'william-onyeabor' || c.to === 'william-onyeabor'));
   // In memory, as if every ready record were published today: the graph has no problems, and the
   // draft (SEED) and its two claims stay out.
-  const asPublished = real.map(({ raw }) => (raw.status === 'ready' ? { ...raw, status: 'published' as const, publishDate: '2026-11-25' } : raw));
+  const asPublished = edition001.map(({ raw }) => (raw.status !== 'draft' ? { ...raw, status: 'published' as const, publishDate: '2026-11-25' } : raw));
   const g = createDiscoveryGraph({ editions, nodes, discoveries: asPublished }, { today: '2026-11-25' });
   assert.deepEqual(g.problems, []);
   assert.equal(g.all().filter((d) => d.kind === 'standalone').length, 10);
@@ -291,7 +309,7 @@ test('Edition 001 relationships: six editorial claims, one direction each, Onyea
   assert.equal(asPublishedFile.discoveries.reduce((n, r) => n + (r.related?.length ?? 0), 0), 5);
   assert.equal(asPublishedFile.discoveries.find((r) => r.id === 'strandbeest')!.related, undefined, 'its only claim targets the draft');
   assert.ok(!JSON.stringify(asPublishedFile).includes('seed-erosion-blocks'));
-  // And on the real data with real statuses, nothing standalone is available.
+  // And on the real data with real statuses, nothing standalone is available on 2026-11-25.
   assert.equal(createDiscoveryGraph({ editions, nodes, discoveries: real.map((r) => r.raw) }, { today: '2026-11-25' }).all().filter((d) => d.kind === 'standalone').length, 0);
 });
 
@@ -389,12 +407,17 @@ test('public relations: only targets available on the build date ship (review fi
   assert.equal('related' in lone.discoveries[0], false);
 });
 
-test('the build script writes that file from the real content (nothing is published yet)', () => {
-  const run = () => {
-    execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', '2026-12-03'], { cwd: root, stdio: 'pipe' });
+test('the build script writes that file from the real content, deterministically, with only what is due', () => {
+  const run = (day: string) => {
+    execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', day], { cwd: root, stdio: 'pipe' });
     return readFileSync(join(root, 'public/data/discoveries.json'), 'utf8');
   };
-  const a = run();
-  assert.equal(a, run(), 'same input and date → identical bytes');
-  assert.deepEqual(JSON.parse(a), { asOf: '2026-12-03', discoveries: [] });
+  const a = run('2026-12-08');
+  assert.equal(a, run('2026-12-08'), 'same input and date → identical bytes');
+  const ids = (txt: string) => (JSON.parse(txt) as { discoveries: { id: string }[] }).discoveries.map((r) => r.id);
+  assert.equal(ids(a).length, 16);
+  // Later dates add exactly the records scheduled for them.
+  assert.deepEqual(ids(run('2026-12-11')).filter((x) => !ids(a).includes(x)), ['dark-souls-berserk', 'jodorowskys-dune']);
+  assert.deepEqual(ids(run('2027-01-01')).filter((x) => !ids(a).includes(x)).sort(), ['dark-souls-berserk', 'hara-museum', 'jodorowskys-dune', 'the-microsoft-sound']);
+  run('2026-12-08');
 });

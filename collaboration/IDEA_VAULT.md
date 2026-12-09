@@ -88,15 +88,17 @@ Recorded at creative acceptance of `2a2223a`; for the later cohesion pass (step 
 | The After Hours × Studio wall desktop reference file has not been received | Assignment 02 | The reference, then a comparison |
 | Real-device and stranger testing of the preview | Acceptance criteria | Testers and devices (step 5–6) |
 | **Owner phone test of Assignment 02:** some asymmetric composition feels forced; the Dreamcast placement leaves awkward negative space; grouped photo credits read as a disconnected block; content feels somewhat surface-level | Owner, 2026-12-08 (DECISIONS) | Cohesion pass on Home (no broad redesign before it). Discoveries already caption each photograph on its print. |
-| Daigo and Lion still open the older Living preview, while Nujabes, Madvillain and Dreamcast open the connected world | Assignment 03 decision 1 | Connecting the standalone discoveries (game centers, jazz kissa) to the world: a curation assignment |
+| Lion still opens the older Living preview (Daigo opens Evo Moment #37 in the connected world since Assignment 04 PR B) | Assignment 03 decision 1; Assignment 04 decisions 4–5 | A subject-accurate place for Lion and jazz kissa in the world |
 | The trail after the browser's Back continues in arrival order rather than mirroring the history stack | Assignment 03 (engineering decision, for review) | A view from the creative review; per-entry trails would need history state, which this slice deliberately leaves untouched |
 | Star labels are clamped to three lines in the sky (long Drop titles such as Jet Set Radio's); the full title is in the list below | Assignment 03 captures at 360 px | Short display titles for stars would be an editorial field (a content-model change) |
 | Thread objects (artists, series, consoles) have only a one-line summary | Owner "surface-level" concern; Assignment 03 decision 3 | An editorial depth pass |
 | Explore as a destination is still an interim page; the connected world is reached from Home's objects | Assignment 03 scope | Step 3 continued: an Explore entrance to the world |
 | **Deferred refinements from the PR #66 review** (recorded, not implemented): more editorial depth for thread-only discoveries; constellation prominence and relationship presentation on longer discovery pages; a more restrained explanatory footer; real-device creative evaluation; the remaining Assignment 02 cohesion issues | ChatGPT review of PR #66, 2026-12-08 | A later cohesion and editorial-depth pass |
-| Jazz kissa and Peter Cat have no subject-accurate entry point (Lion is a classical-music kissa, so linking it would mislead) | Assignment 04 decision 5 | Publish them in PR B only if a genuine entry point exists; otherwise defer |
+| Jazz kissa and Peter Cat have no subject-accurate entry point (Lion is a classical-music kissa, so linking it would mislead) | Assignment 04 decision 5; **deferred in PR B** (jazz kissa stays `ready`, Peter Cat not written) | A genuine entry point: a jazz-kissa object on Home, or a documented connection from a published discovery |
 | Fan Ho's Hong Kong keeps no connection (the Shaw Brothers link to *The 36th Chamber* was removed as too indirect) | Assignment 04 decision 6 | A stronger, specific connection in future curation |
-| The *Enter the Wu-Tang (36 Chambers)* title attribution is not definitively settled | Assignment 04 planning review | PR B wording must qualify it, not present it as fact |
+| The *Enter the Wu-Tang (36 Chambers)* title attribution is not definitively settled | Assignment 04 planning review; worded as a reading in PR B | A primary source (an RZA interview) could firm it up |
+| Assignment 04's new records have no photographs (type and designed objects only) | PR B (no new images) | Individual approval of each image candidate |
+| The discovery link checker has not run against the new records (no network in the build environment) | PR B | A run of `npm run links:discoveries` where network is available |
 
 ## Reliability and data (non-essential engineering)
 

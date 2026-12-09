@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "the-microsoft-sound",
+  "status": "published",
+  "publishDate": "2027-01-01",
+  "title": "The Microsoft Sound",
+  "subject": "Brian Eno, The Microsoft Sound (1995)",
+  "context": "The brief for the Windows 95 startup sound ended with one line: it must be three and a quarter seconds long. Brian Eno, best known for ambient records, says he made 84 pieces for it. The chime was added to the Library of Congress's National Recording Registry in 2025.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Brian Eno",
+      "role": "Composer"
+    }
+  ],
+  "year": "1995",
+  "tags": [
+    "technology",
+    "sound"
+  ],
+  "destination": {
+    "url": "https://devblogs.microsoft.com/oldnewthing/20030908-00/?p=42623",
+    "label": "Microsoft, The Old New Thing: the Windows 95 startup sound",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Microsoft, The Old New Thing (Raymond Chen, 2003)",
+      "url": "https://devblogs.microsoft.com/oldnewthing/20030908-00/?p=42623",
+      "kind": "official",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Popular Science: Windows 95 startup sound added to the National Recording Registry (2025)",
+      "url": "https://www.popsci.com/technology/windows-95-startup-sound-library-of-congress/",
+      "kind": "press",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "music-for-airports",
+      "relation": "was composed by the maker of",
+      "note": "Brian Eno, who made Music for Airports, composed The Microsoft Sound for Windows 95.",
+      "basis": "fact"
+    },
+    {
+      "to": "windows-93",
+      "relation": "sounds like the era of",
+      "note": "Our pairing: the real startup sound of a 1990s desktop, and a fake operating system that plays with that era.",
+      "basis": "editorial"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "jaylib-champion-sound",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Champion Sound",
+  "subject": "Jaylib, Champion Sound (2003)",
+  "context": "Madlib was in Oxnard, California; J Dilla was in Detroit. Instead of meeting in a studio, they sent each other instrumentals and rapped over what came back. Each track is credited to one of them, and Stones Throw released the album in 2003 under the name Jaylib. It is two producers who admired each other's ears, meeting halfway.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Madlib",
+      "role": "Producer"
+    },
+    {
+      "name": "J Dilla",
+      "role": "Producer"
+    }
+  ],
+  "year": "2003",
+  "tags": [
+    "music",
+    "hip-hop"
+  ],
+  "destination": {
+    "url": "https://store.stonesthrow.com/products/champion-sound",
+    "label": "Stones Throw: Champion Sound",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Champion Sound",
+      "url": "https://en.wikipedia.org/wiki/Champion_Sound",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "madlib",
+      "relation": "was made by",
+      "note": "Madlib made Champion Sound with J Dilla as Jaylib (Stones Throw, 2003).",
+      "basis": "fact"
+    },
+    {
+      "to": "j-dilla",
+      "relation": "was made by",
+      "note": "J Dilla made Champion Sound with Madlib as Jaylib (Stones Throw, 2003).",
+      "basis": "fact"
+    }
+  ]
+}

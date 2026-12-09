@@ -180,5 +180,6 @@ test('exactly one journey: japanese-game-centers → Lowry Parcade, a curated, v
   assert.match(r.local!.note, /^Not a Japanese game center/);
   assert.doesNotMatch(r.local!.note, /authentic|just like|recreat|reproduc|little (tokyo|japan)/i);
   assert.ok(r.editorialNotes!.some((n) => /editorial association/.test(n) && /not a historical connection/.test(n)));
-  assert.equal(r.status, 'ready', 'publication status unchanged');
+  // Published by Assignment 04 (PR B, owner decision D5, 2026-12-08); the invitation itself is unchanged.
+  assert.deepEqual([r.status, r.publishDate], ['published', '2026-12-08']);
 });

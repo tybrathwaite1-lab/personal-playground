@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "centre-pompidou",
+  "status": "published",
+  "publishDate": "2026-12-08",
+  "title": "Centre Pompidou",
+  "subject": "Centre Pompidou, Paris",
+  "context": "Around 1970 a competition for a new cultural centre in Paris drew hundreds of entries, and President Pompidou chose Renzo Piano and Richard Rogers. Their building wears its structure and services on the outside, so the inside can stay open. By his own account, one of the last two schemes came from Kisho Kurokawa, built from capsules.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Renzo Piano",
+      "role": "Architect"
+    },
+    {
+      "name": "Richard Rogers",
+      "role": "Architect"
+    }
+  ],
+  "tags": [
+    "architecture",
+    "paris"
+  ],
+  "destination": {
+    "url": "https://www.centrepompidou.fr/en/pompidou-plus/magazine/article/the-secret-history-of-the-nike-air-max-the-sneaker-inspired-by-the-centre-pompidous-architecture",
+    "label": "Centre Pompidou: The secret history of the Nike Air Max",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Centre Pompidou: The secret history of the Nike Air Max",
+      "url": "https://www.centrepompidou.fr/en/pompidou-plus/magazine/article/the-secret-history-of-the-nike-air-max-the-sneaker-inspired-by-the-centre-pompidous-architecture",
+      "kind": "official",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "The University Museum, University of Tokyo: Kisho Kurokawa on his Centre Pompidou proposal (1997)",
+      "url": "https://umdb.um.u-tokyo.ac.jp/DKankoub/Publish_db/1997VA/english/illusive/16.html",
+      "kind": "archive",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "nakagin-capsule-tower",
+      "relation": "drew a capsule entry from the architect of",
+      "note": "By his own account, Kisho Kurokawa, Nakagin's architect, entered the Pompidou competition around 1970 with a capsule scheme that reached the last two of some 740 entries.",
+      "basis": "fact"
+    }
+  ]
+}

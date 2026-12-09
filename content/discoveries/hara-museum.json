@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "hara-museum",
+  "status": "published",
+  "publishDate": "2027-01-01",
+  "title": "Hara Museum of Contemporary Art",
+  "subject": "Hara Museum of Contemporary Art, Tokyo",
+  "context": "A 1938 Tokyo house by Jin Watanabe became the Hara Museum of Contemporary Art in 1979, and closed in January 2021. Hiroshi Yoshimura visited the new museum while making an album, was taken with the building, and asked whether his music could be played there. Music for Nine Post Cards takes its title from nine viewpoints inside it.",
+  "nature": "work",
+  "credits": [
+    {
+      "name": "Jin Watanabe",
+      "role": "Architect"
+    }
+  ],
+  "year": "1938",
+  "tags": [
+    "architecture",
+    "tokyo",
+    "art"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Hara_Museum_of_Contemporary_Art",
+    "label": "Wikipedia: Hara Museum of Contemporary Art",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Hara Museum of Contemporary Art",
+      "url": "https://en.wikipedia.org/wiki/Hara_Museum_of_Contemporary_Art",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Wikipedia: Music for Nine Post Cards",
+      "url": "https://en.wikipedia.org/wiki/Music_for_Nine_Post_Cards",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "yoshimura-nine-postcards",
+      "relation": "inspired",
+      "note": "Yoshimura asked for Music for Nine Post Cards to be played at the Hara Museum; its title refers to nine viewpoints there.",
+      "basis": "fact"
+    }
+  ]
+}

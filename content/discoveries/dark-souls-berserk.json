@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-souls-berserk",
+  "status": "published",
+  "publishDate": "2026-12-11",
+  "title": "Dark Souls and Berserk",
+  "subject": "Berserk in Dark Souls",
+  "context": "Hidetaka Miyazaki, who directed Dark Souls (2011) for FromSoftware, has said the manga Berserk influenced the game, while gameplay stayed his first priority. In the Dark Souls Design Works interviews he traces one armour design back to a large character from Berserk. The influence is there to find, not to explain.",
+  "nature": "subject",
+  "credits": [],
+  "year": "2011",
+  "tags": [
+    "games",
+    "manga",
+    "fantasy"
+  ],
+  "destination": {
+    "url": "https://en.wikipedia.org/wiki/Dark_Souls_(video_game)",
+    "label": "Wikipedia: Dark Souls (video game)",
+    "verifiedAt": "2026-12-08"
+  },
+  "sources": [
+    {
+      "label": "Wikipedia: Dark Souls (video game)",
+      "url": "https://en.wikipedia.org/wiki/Dark_Souls_(video_game)",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "label": "Dark Souls Design Works interview (fan translation), via Fextralife",
+      "url": "https://darksouls.wiki.fextralife.com/Dark+Souls+1+-+Design+Works+Interview",
+      "kind": "reference",
+      "verifiedAt": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "to": "berserk",
+      "relation": "was influenced by",
+      "note": "Hidetaka Miyazaki has said Berserk influenced Dark Souls.",
+      "basis": "fact"
+    }
+  ]
+}
