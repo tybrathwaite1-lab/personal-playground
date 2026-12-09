@@ -2,7 +2,7 @@
 
 ## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04 closeout)
 
-**Merged:** PR #68 as `867bd82` (pinned to the approved head `31cd5e3`; trees identical, `f2c2b17`). Post-merge deploy 48222789251 (smoke: deployed commit matches), Visual check 48222789459, style guide @@STYLE@@, publication @@PUBLISH@@.
+**Merged:** PR #68 as `867bd82` (pinned to the approved head `31cd5e3`; trees identical, `f2c2b17`). Post-merge deploy 48222789251 (smoke: deployed commit matches), Visual check 48222789459 and style guide 48222789135 passed. **Publish visual results failed** (48223248517, 48223817562): the results branch holds 41 folders against the publisher's limit of 40. Production is unaffected; a fix needs owner authorisation.
 
 **Production (`867bd82`), smoke-tested 2026-12-08 at 375 and 360 px:** 16 published standalone records for the New York build date 2026-12-08; Daigo opens Evo Moment #37; Dreamcast's curated five; two journeys with the trail; Look closer (credits, destination, sources); no overflow; unpublished and scheduled records show the "missing" state.
 

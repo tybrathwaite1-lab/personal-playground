@@ -5,11 +5,11 @@
 ## Current verified baseline
 
 - **`main` at `867bd82b8fea208145b6b3aefde370b6b2ceb7d6`** (PR #68, Assignment 04 PR B: the editorial expansion). Merged 2026-12-08 by owner authorisation, pinned to the approved head `31cd5e3`; the trees are identical (`f2c2b17`).
-- **Post-merge workflows on `867bd82`, all passing:**
+- **Post-merge workflows on `867bd82`:**
   - Deploy to GitHub Pages 48222789251 (production smoke: deployed commit matches; 16 discoveries public as of 2026-12-08, New York date);
-  - Visual check 48222789459;
-  - Style guide evidence @@STYLE@@;
-  - Publish visual results @@PUBLISH@@.
+  - Visual check 48222789459 (passed);
+  - Style guide evidence 48222789135 (passed);
+  - **Publish visual results failed** (48223248517, 48223817562): "visual-results has too many folders". The results branch holds 41 folders against the publisher's limit of 40 (`scripts/visual/publish/policy.mjs`), and the guard refuses before its retention step can drop folders of deleted branches. Deployment and production are unaffected; the screenshots remain in each run's evidence bundle. A fix (pruning the results branch or a policy change) needs owner authorisation.
 - **Production** serves `867bd82` (its `version.json`). The preview was smoke-tested there at 375 and 360 px on 2026-12-08:
   - `discoveries.json` holds 16 published records, none dated after 2026-12-08, with no editor-only fields;
   - Daigo's object opens Evo Moment #37, which shows its corrected text and three stars;
