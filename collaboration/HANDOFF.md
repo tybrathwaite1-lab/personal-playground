@@ -1,6 +1,23 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04 closeout)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-09 (Explore creative closeout)
+
+**Documentation only:**
+- the approved Explore direction is recorded in [references/explore-study-08](references/explore-study-08/README.md) and DECISIONS 2026-12-09;
+- STATUS, ROADMAP and IDEA_VAULT are updated.
+
+**References:**
+- Study 08 (PR #71, `3163348`) is the primary creative reference.
+- Study 07 (PR #70, `bc8b188`) is design research.
+- Both stay open and unmerged.
+
+**Open considerations recorded:** accessibility, media rights, mobile audio, content rotation and sustainable editorial production.
+
+**Left undecided:** refresh cadence and production architecture.
+
+**Phase:** personal usage and observation continues; no assignment is active.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04 closeout)
 
 **Merged:** PR #68 as `867bd82` (pinned to the approved head `31cd5e3`; trees identical, `f2c2b17`). Post-merge deploy 48222789251 (smoke: deployed commit matches), Visual check 48222789459 and style guide 48222789135 passed. **Publish visual results failed** (48223248517, 48223817562): the results branch holds 41 folders against the publisher's limit of 40. Production is unaffected; a fix needs owner authorisation.
 

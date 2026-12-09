@@ -60,6 +60,16 @@ Seeded 2026-12-03 from DECISIONS, HANDOFF, ROADMAP, STATUS and the architecture 
 | Quieter page openers on section pages (catalogue numbering such as `03A`, repeated Japanese subtitles) | Experience audit F6 | Owner decision: these are identity elements and are kept for now | — |
 | Feedback buttons' 32 px height (below the 44 px target used elsewhere) | Experience audit, Drop | Layout check on Drop and Pulse | — |
 
+## Explore (from Creative Studies 07 and 08, 2026-12-09; not yet briefed)
+
+| Idea | Origin | What it would need | Status |
+|---|---|---|---|
+| **Explore production integration** (the exhibition as a place in Playground) | [Explore reference](references/explore-study-08/README.md); DECISIONS 2026-12-09 | A brief; decisions on production architecture and refresh cadence (both undecided) | Direction approved; not authorised |
+| **Exhibition refresh model** (periodic, partial; never a feed) | Approved principle, 2026-12-09 | Cadence; what retires and whether it stays findable; how "new" is shown without urgency; relation to `publishDate` | Undecided |
+| **Reusable encounter types** (look closely, listen, play a pattern, extend, step through) versus bespoke rooms | Explore reference: sustainable editorial production | A production-architecture decision | Undecided |
+| **Explore accessibility and mobile-audio standards** (non-audio equivalents, a stop-all control, wall-colour contrast tests, iOS silent-switch cue) | Explore reference: implementation considerations | Part of any integration brief | Recorded |
+| **Explore media policy** (original, synthesised or licence-verified media only; demonstrations labelled; history by link) | Studies 07–08 practice | Owner confirmation as policy in the integration brief | Recorded |
+
 ## Creative integration (from Creative Study 06, 2026-12-07; deferred)
 
 | Idea | Origin | What it would need | Status |

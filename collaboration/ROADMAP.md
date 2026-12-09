@@ -2,13 +2,19 @@
 
 Prioritised outcomes and milestone scope. Rules for using it are in [PROTOCOL](PROTOCOL.md); the current baseline and active objective are in [STATUS](STATUS.md). A priority here is not implementation authorisation: each objective still needs its own brief and owner approval.
 
-**Reconciled:** 2026-12-08, against `main` at `867bd82` (PR #68). The owner approved Creative Study 06 as the benchmark and the revised delivery approach the same day (DECISIONS 2026-12-07).
+**Reconciled:** 2026-12-09, against `main` at `ff38933` (PR #69). The owner approved Creative Study 06 as the benchmark and the revised delivery approach the same day (DECISIONS 2026-12-07).
 
 ## Now
 
 **Phase: creative integration against [Creative Study 06](references/creative-study-06/README.md).**
 
 **No active objective: personal usage and observation** (owner, 2026-12-08). Completed so far: Assignment 04 PR B (`867bd82`, PR #68) and PR A (`8313d8e`, PR #67); step 3's first slice, Assignment 03 (`fd0073a`, PR #66); step 2, Assignment 02 (`2d1e405`, PR #65); and step 1, Assignment 01 (`293d435`, PR #64).
+
+**Explore's creative direction is approved** (DECISIONS 2026-12-09):
+- Explore — Freedom, "a living cultural exhibition".
+- [Creative Study 08](references/explore-study-08/README.md) is its primary creative reference.
+- Step 3 below ("Connected Discovery and Explore experiences") now has that reference for its Explore half.
+- Refresh cadence and production architecture are undecided. Integration needs its own brief.
 
 ### Revised implementation sequence (approved direction; each step needs its own brief and approval)
 1. Benchmark preservation and imagery feasibility (Assignment 01).
