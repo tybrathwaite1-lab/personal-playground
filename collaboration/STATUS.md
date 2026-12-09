@@ -1,41 +1,47 @@
 # Status
 
-**As of 2026-12-08.** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
+**As of 2026-12-08 (closeout of Assignment 04).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
 
 ## Current verified baseline
 
-- **`main` at `8313d8ebe578f8449a84c938f97441a241575b07`** (PR #67, Assignment 04 PR A: the standalone discovery foundation). Merged 2026-12-08 by owner authorisation, pinned to the approved head `44007d5`; the trees are identical (`a7099d9`).
-- **Post-merge workflows on `8313d8e`, all passing:**
-  - Deploy to GitHub Pages 48212493920 (production smoke: deployed commit matches);
-  - Visual check 48212493867;
-  - Style guide evidence 48212493763;
-  - Publish visual results 48213034952.
-- **Production** serves `8313d8e` (its `version.json`). Checked there: `discoveries.json` has no records (as of 2026-12-08); Dreamcast's stars and Nujabes's five stars are unchanged; no overflow.
+- **`main` at `867bd82b8fea208145b6b3aefde370b6b2ceb7d6`** (PR #68, Assignment 04 PR B: the editorial expansion). Merged 2026-12-08 by owner authorisation, pinned to the approved head `31cd5e3`; the trees are identical (`f2c2b17`).
+- **Post-merge workflows on `867bd82`, all passing:**
+  - Deploy to GitHub Pages 48222789251 (production smoke: deployed commit matches; 16 discoveries public as of 2026-12-08, New York date);
+  - Visual check 48222789459;
+  - Style guide evidence @@STYLE@@;
+  - Publish visual results @@PUBLISH@@.
+- **Production** serves `867bd82` (its `version.json`). The preview was smoke-tested there at 375 and 360 px on 2026-12-08:
+  - `discoveries.json` holds 16 published records, none dated after 2026-12-08, with no editor-only fields;
+  - Daigo's object opens Evo Moment #37, which shows its corrected text and three stars;
+  - Dreamcast shows its curated five;
+  - the journeys Madlib → MF DOOM → Rammellzee and game centers → Kowloon → *Ghost in the Shell* work, with the trail;
+  - Look closer shows credits, destination and sources;
+  - there is no horizontal overflow on any page checked;
+  - jazz kissa, Peter Cat, the four scheduled records and an Edition 001 `ready` record all show the "missing" state.
 - **Testing:** real-device verification by Claude remains outstanding.
 - **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
 
 ## Recently completed
 
-- **PR #67, Assignment 04 PR A:** the Playground preview reads the public `discoveries.json`; standalone records, designed objects and the curated Dreamcast order, exercised with fixtures.
+- **PR #68, Assignment 04 PR B:** eighteen standalone records and thirty relationships (24 documented, 6 editorial); game centers and Nakagin published; Daigo opens Evo Moment #37.
+- **PR #67, Assignment 04 PR A:** the standalone discovery foundation.
 - **PR #66, Assignment 03:** the connected world and the Living Constellation in the unlisted preview.
 
-## Current phase and active objective
+## Current phase
 
-**Creative integration against Creative Study 06** (DECISIONS 2026-12-07).
+**Personal usage and observation** (owner, 2026-12-08). Assignment 04 is complete. No creative or engineering assignment is active, and none begins without a new brief and authorisation.
 
-**Active objective: Assignment 04, PR B: the editorial expansion** (in review, not merged). It covers:
-- eighteen new standalone records and thirty new authored relationships (twenty-four documented, six editorial);
-- publishing two Edition 001 records (Japanese game centers, Nakagin);
-- Daigo's Home object opening Evo Moment #37;
-- publication dates reconciled with the deployment day: sixteen records on 2026-12-08, two on 2026-12-11, two on 2027-01-01.
+**Scheduled publication (automatic, by the daily deploy):**
+- 2026-12-11: *Jodorowsky's Dune*, *Dark Souls* × *Berserk* (with Drop issue 5);
+- 2027-01-01: the Microsoft Sound, the Hara Museum (with Drop issue 8).
 
-Deferred: jazz kissa (stays `ready`) and Peter Cat (not written), for want of a subject-accurate entry point. No new images.
+**Accepted verification limitations (owner, 2026-12-08):**
+- The discovery link checker (`npm run links:discoveries`) could not run: this build environment has no network. All 39 source URLs of the published records were opened and read against their claims with browsing tools on 2026-12-08 instead (PR #68 review).
+- Real-device testing is by the owner during the observation period.
 
 ## Next decision gate
 
-1. Independent editorial and engineering review of PR B.
-2. Owner merge authorisation.
-3. Individual approval of any image candidates for the new records.
+None scheduled. The owner's observations from personal use inform any next brief.
 
 ## Blockers
 

@@ -98,7 +98,7 @@ Recorded at creative acceptance of `2a2223a`; for the later cohesion pass (step 
 | Fan Ho's Hong Kong keeps no connection (the Shaw Brothers link to *The 36th Chamber* was removed as too indirect) | Assignment 04 decision 6 | A stronger, specific connection in future curation |
 | The *Enter the Wu-Tang (36 Chambers)* title attribution is not definitively settled | Assignment 04 planning review; worded as a reading in PR B | A primary source (an RZA interview) could firm it up |
 | Assignment 04's new records have no photographs (type and designed objects only) | PR B (no new images) | Individual approval of each image candidate |
-| The discovery link checker has not run against the new records (no network in the build environment) | PR B | A run of `npm run links:discoveries` where network is available |
+| The discovery link checker has not run against the new records (no network in the build environment); all 39 source URLs were read manually instead (accepted, owner 2026-12-08) | PR B | A run of `npm run links:discoveries` where network is available |
 
 ## Reliability and data (non-essential engineering)
 
