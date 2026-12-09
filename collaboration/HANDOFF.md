@@ -1,6 +1,21 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04, PR B: editorial expansion)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04 closeout)
+
+**Merged:** PR #68 as `867bd82` (pinned to the approved head `31cd5e3`; trees identical, `f2c2b17`). Post-merge deploy 48222789251 (smoke: deployed commit matches), Visual check 48222789459 and style guide 48222789135 passed. **Publish visual results failed** (48223248517, 48223817562): the results branch holds 41 folders against the publisher's limit of 40. Production is unaffected; a fix needs owner authorisation.
+
+**Production (`867bd82`), smoke-tested 2026-12-08 at 375 and 360 px:** 16 published standalone records for the New York build date 2026-12-08; Daigo opens Evo Moment #37; Dreamcast's curated five; two journeys with the trail; Look closer (credits, destination, sources); no overflow; unpublished and scheduled records show the "missing" state.
+
+**Closeout of the PR #68 review:**
+- the Evo parry-window figure and contested round removed;
+- Rammellzee ↔ MF DOOM no longer implies either made his own mask;
+- Jaylib track credits corrected;
+- all 39 source URLs read manually;
+- designed-object contact sheet from CI captures.
+
+**Phase:** personal usage and observation. No assignment is active.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04, PR B: editorial expansion)
 
 **Baseline:** PR #67 is merged as `8313d8e` (pinned to `44007d5`, trees identical). Post-merge deploy and smoke (48212493920), Visual check (48212493867), style guide (48212493763) and publication (48213034952) all passed. Production serves `8313d8e`, with no editorial record published.
 

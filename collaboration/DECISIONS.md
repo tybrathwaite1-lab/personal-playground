@@ -696,3 +696,10 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 - **Reachability** is pinned by tests on the real files: every public standalone record is reachable by visible stars from Home on each publication date.
 - **No new images.** The records use type or designed objects. Image candidates need individual approval.
 
+**PR B outcome and closeout (owner, 2026-12-08).** PR #68 was merged as `867bd82`, pinned to the approved head `31cd5e3`, after independent review and a targeted closeout. The closeout made these changes:
+- The Evo Moment #37 parry-window figure is removed (sources give six, "about 6–10" and seven frames), and so is the contested round.
+- The Rammellzee ↔ MF DOOM association keeps its editorial basis without implying either made his own mask.
+- The Jaylib track credits are corrected.
+
+**Accepted verification limitation:** the discovery link checker could not run without network. A manual reading of all 39 source URLs on 2026-12-08 stands in for it. **Assignment 04 is complete.** The project enters a personal usage and observation period. No further assignment is authorised.
+

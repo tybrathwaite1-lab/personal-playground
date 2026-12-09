@@ -98,7 +98,7 @@ Recorded at creative acceptance of `2a2223a`; for the later cohesion pass (step 
 | Fan Ho's Hong Kong keeps no connection (the Shaw Brothers link to *The 36th Chamber* was removed as too indirect) | Assignment 04 decision 6 | A stronger, specific connection in future curation |
 | The *Enter the Wu-Tang (36 Chambers)* title attribution is not definitively settled | Assignment 04 planning review; worded as a reading in PR B | A primary source (an RZA interview) could firm it up |
 | Assignment 04's new records have no photographs (type and designed objects only) | PR B (no new images) | Individual approval of each image candidate |
-| The discovery link checker has not run against the new records (no network in the build environment) | PR B | A run of `npm run links:discoveries` where network is available |
+| The discovery link checker has not run against the new records (no network in the build environment); all 39 source URLs were read manually instead (accepted, owner 2026-12-08) | PR B | A run of `npm run links:discoveries` where network is available |
 
 ## Reliability and data (non-essential engineering)
 
@@ -107,6 +107,7 @@ These are recorded here so they aren't lost; confirmed security or data-integrit
 | Idea | Origin | Notes |
 |---|---|---|
 | **Intermittent figure shift on the Weekly Drop (Quiet Room, 390 px)** in the strict style guide | PR #65, run 47987644250 attempt 1 (2026-12-08): 1 finding, figure shift 0.06 (threshold 0.01) | Not reproduced: attempt 2 and three dispatched runs on the same head (48082133496, 48083916668, 48085887058) measured 0, as did the 8 strict runs before it. The page-level CLS of that state varies between runs (0, 0.018, 0.03), so a timing-dependent shift above the figure (fonts or data) can occasionally move it. The final captures of both attempts are byte-identical. Evidence package `pr65-styleguide-attempt1-evidence.zip` (SHA-256 `cbbb30b1…ecbf5`), kept by the owner. A read-only investigation of what shifts before the figure; the threshold stays. |
+| **Visual results publication refused: "visual-results has too many folders"** | Post-merge of `867bd82` (runs 48223248517, 48223817562), 2026-12-08 | 41 folders against `LIMITS.maxFolders` 40; the guard runs before retention drops folders of deleted branches. Options for the owner: prune stale folders from `visual-results`, delete merged feature branches, or revise the publisher (security-reviewed, `scripts/visual/publish/`). |
 | Contact the St. Petersburg Arts Alliance about the HTTP 403 | STATUS (since 2026-11-18) | Access restrictions are not circumvented. Deferred unless material defects emerge (ratified 2026-12-03). |
 | A pending valid backup stays offered after a malformed file is chosen (low-priority UX ambiguity) | M2-6 | — |
 | Sprint 01 follow-ups: cited venue coordinates, excluding non-event listings, tombstone expiry, planner refinements, branch cleanup | HANDOFF (Sprint 01) | — |
