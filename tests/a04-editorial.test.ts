@@ -54,7 +54,11 @@ function reachable(day: string) {
     const id = queue.shift()!;
     const stars = constellation(world, id);
     assert.ok(stars.length <= MAX_STARS, `${id}: at most five stars`);
-    for (const s of stars) if (!seen.has(s.discovery.id)) (seen.add(s.discovery.id), queue.push(s.discovery.id));
+    for (const s of stars) {
+      if (seen.has(s.discovery.id)) continue;
+      seen.add(s.discovery.id);
+      queue.push(s.discovery.id);
+    }
   }
   return { world, starts, seen };
 }
