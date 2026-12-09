@@ -4,41 +4,41 @@
 
 ## Current verified baseline
 
-- **`main` at `2d1e405591b42550a78f4a8fa3510ab5bbc7e8b2`** (PR #65, Creative Integration Assignment 02: The Cultural Entrance), merged 2026-12-08 by owner authorisation, pinned to the approved head `5bc6119`; the trees are identical (`5ef86da`).
-- **Post-merge workflows on `2d1e405`, all passing:**
-  - Deploy to GitHub Pages 48092935256 (production smoke: deployed commit matches);
-  - Visual check 48092935064;
-  - strict style guide 48092935107;
-  - Publish visual results 48095675983.
-- **Production** serves `2d1e405` (its `version.json`, read 2026-12-08). The unlisted preview was checked at 390 and 1280 px:
-  - 9/9 photographs;
-  - both display faces;
-  - `noindex`;
-  - no overflow;
-  - bottom and top navigation as designed.
-- Real-device verification by Claude remains outstanding. The owner has tested the preview on a physical phone (DECISIONS 2026-12-08).
+- **`main` at `fd0073a143d463de49f1a5e4fe77deb0b0d42018`** (PR #66, Creative Integration Assignment 03: The Connected World). Merged 2026-12-08 by owner authorisation, pinned to the approved head `d717476`; the trees are identical (`f2108b2`).
+- **Post-merge workflows on `fd0073a`, all passing:**
+  - Deploy to GitHub Pages 48167616982 (production smoke: deployed commit matches);
+  - Visual check 48167616892 (browser 148/148);
+  - strict style guide 48167617079 (0 findings);
+  - Publish visual results 48170189303.
+- **Production** serves `fd0073a` (its `version.json`, read 2026-12-08). The preview journey Nujabes → Shades of Blue → Madlib → MF DOOM was checked there:
+  - 5 stars at Nujabes;
+  - the quiet corner and its way back;
+  - `noindex`, no overflow, the photograph at 390 px.
+- **Testing:** real-device verification by Claude remains outstanding. The owner has tested the connected world (Assignment 04 brief).
 - **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
 
 ## Recently completed
 
-- **PR #65, Assignment 02:** the Cultural Entrance at `#/preview/playground` (Issue One "Loops & Combos").
-- **Assignment 03 decisions (2026-12-08):**
-  - creative principles approved (Studies 06–09);
-  - natural endpoints;
-  - the data source, relationships, saving and Look closer;
-  - addresses, history and the constellation (DECISIONS 2026-12-08).
+- **PR #66, Assignment 03:** the connected world and the Living Constellation in the unlisted preview.
+- **Assignment 04 planning:** approved with binding decisions on 2026-12-08 (DECISIONS).
 
 ## Current phase and active objective
 
 **Creative integration against Creative Study 06** (DECISIONS 2026-12-07).
 
-**Active objective: Creative Integration, Assignment 03: The Connected World** (in review). One discovery at `#/preview/playground?d=<id>`, with Look closer, Save (Weekly Drop items only) and the Living Constellation. The journey starts at Home's Nujabes object, crosses music and anime, reaches quiet corners, and leads back. Production, its navigation, Sync, storage and the Weekly Drop are unchanged.
+**Active objective: Assignment 04, PR A: the engineering foundation for standalone discoveries** (in review). It covers:
+- the Playground preview reading the public `discoveries.json` into the same world;
+- standalone records in the established template, with Look closer showing credits, destination and sources;
+- the curated Dreamcast star order;
+- three designed-object templates, exercised with test fixtures.
+
+No editorial record is published, and Home's destinations are unchanged. PR B (editorial expansion) is not yet authorised.
 
 ## Next decision gate
 
-1. Independent engineering and creative review of the Assignment 03 PR.
-2. Owner creative evaluation: character, curiosity, flow, fun and the wish to keep exploring.
-3. Owner merge authorisation.
+1. Independent engineering and creative review of PR A.
+2. Owner merge authorisation.
+3. Separate authorisation for PR B.
 
 ## Blockers
 

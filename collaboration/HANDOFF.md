@@ -1,6 +1,28 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Creative Integration, Assignment 03: The Connected World, PR #66)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Assignment 04, PR A: standalone discovery foundation)
+
+**Baseline:** PR #66 is merged as `fd0073a` (pinned to `d717476`, trees identical). Post-merge deploy and smoke (48167616982), Visual check (48167616892), style guide (48167617079) and publication (48170189303) all passed. Production serves `fd0073a`.
+
+**This PR (PR A only, per the authorisation):**
+- The Playground preview reads the public `discoveries.json`, checks each record again, and joins valid, published, due records to the same world.
+- Standalone records render in the established template, with credits, destination and sources in Look closer.
+- The curated Dreamcast star order applies only above the cap.
+- Three designed-object templates: record label, film ticket, arcade marquee.
+- A narrow isolation-guard update.
+- Exercised with a fixture file only. **No editorial record is published, and Home's destinations are unchanged.**
+
+**Evidence:**
+- the PR description;
+- the style guide's `playground/fx-*` states (360/390/430/1280);
+- the unit tests (`tests/playground-standalone.test.ts`) and browser tests (`browser-tests/playground-standalone.test.ts`).
+
+**Next decision gate:**
+1. Independent review of PR A.
+2. Owner merge authorisation.
+3. Separate authorisation for PR B.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-08 (Creative Integration, Assignment 03: The Connected World, PR #66)
 
 **Baseline:** PR #65 merged as `2d1e405` (pinned to `5bc6119`, trees identical). Post-merge deploy and smoke (48092935256), Visual check (48092935064), style guide (48092935107) and publication (48095675983) all passed. Production serves `2d1e405`, and the preview was checked there at 390 and 1280 px.
 

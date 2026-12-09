@@ -644,3 +644,41 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 - Grouped photo credits read as a disconnected block of text.
 - The content feels somewhat surface-level.
 - The owner is most interested in the experience after leaving Home.
+
+## 2026-12-08 — Workshop VII, Assignment 04: The Expanding Universe (planning and PR A)
+
+**Planning approved, with binding scope decisions** (owner, relayed by ChatGPT, after two planning reviews):
+
+**Creative principles: approved.**
+- Curiosity is the compass. Atmosphere is the reason to stay.
+- Every thread must earn its star.
+- Interests are starting points, not boundaries.
+- Different personal worlds may eventually intersect through shared discoveries.
+- Make the playground feel larger without making it feel busier.
+
+**Decisions:**
+1. New discoveries are **standalone discovery records**, read by the Playground preview from the existing public `discoveries.json` into the same graph. The production Weekly Drop experience is unchanged, and there is no parallel content architecture.
+2. The **five-star cap** stays.
+3. A **deterministic curated order for Dreamcast** lives in `world.ts` (`STAR_ORDER`). There is no ranking system and no schema change. It applies only when a discovery has more than five neighbours, so every discovery within the cap keeps today's picture.
+4. **Daigo's Home object** will link to Evo Moment #37 once that record is published (PR B).
+5. **Lion will not link to jazz kissa**, because Lion is a classical-music kissa. Jazz kissa and Peter Cat are published only with a subject-accurate entry point; otherwise they are deferred.
+6. The **Fan Ho ↔ *36th Chamber*** relationship is removed. Fan Ho is kept for a stronger future connection.
+7. **Three designed-object templates** (record label, film ticket, arcade marquee) are approved in principle, visually restrained.
+   - They are chosen from the record's own fields, never by id: a `work` with no image, tagged film, games or music.
+   - Each uses only the title, first credit and year, is decorative (`aria-hidden`), and never copies real artwork.
+8. The **preview isolation guard** is updated narrowly: one module (`src/preview/playground/standalone.ts`) may read one public file (`data/discoveries.json`) with a plain GET. Every other guarantee stands: no storage, no other network, no personal app state.
+9. **Two focused PRs.**
+   - PR A is the engineering foundation, with fixtures, no editorial publication and no change to Home destinations.
+   - PR B, the editorial expansion, needs separate authorisation after PR A's review.
+
+**PR A engineering decisions (for review):**
+- **Records are checked again on arrival.**
+  - Each record goes through the library's own `validateDiscoveryRecord` (the image registry and curated places), and must be `published` with a publish date on or before today in New York. Ids are unique; the first one wins.
+  - A missing, unreadable or wrongly shaped file is ignored, and the Weekly Drop world is used alone.
+  - Drop ids win an id collision (the graph's existing rule).
+- **Standalone records in the template:**
+  - The kicker is the first tag and the year.
+  - Look closer is always available (every record has a destination) and shows credits with roles, the destination ("Go to …", a new tab) and sources.
+  - There is no Save: standalone records have no saved kind in the preview.
+- **PR B must reconcile publish dates** with the actual implementation and deployment date, and recalculate reachability against the live graph.
+

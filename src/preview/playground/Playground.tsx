@@ -4,6 +4,7 @@ import { useDrop } from '../../hooks/useDrop';
 import { DiscoveryView } from './Discovery';
 import { DOJO_TICKET, HELLO, INTERIM, ISSUE_ONE, liveEntries, newYorkDate, tabFrom, TABS, type IssueEntry, type Tab } from './issue';
 import { Credits, ListeningCard, Photo } from './parts';
+import { usePublicDiscoveries } from './standalone';
 import { buildWorld, findDiscovery, nextTrail } from './world';
 import './playground.css';
 
@@ -20,6 +21,8 @@ import './playground.css';
  * can be saved is a Weekly Drop discovery, through the app's own Save (the collection's `drop`
  * kind, unchanged). The way you came is remembered in memory only, for this visit.
  */
+const NONE: readonly never[] = [];
+
 export default function Playground({ params }: { params: URLSearchParams }) {
   const d = params.get('d');
   const tab = tabFrom(params.get('tab'));
@@ -28,9 +31,12 @@ export default function Playground({ params }: { params: URLSearchParams }) {
   const drop = useDrop();
   // The connected world, as of today in New York (the Weekly Drop's own publication rule).
   const today = newYorkDate(Date.now());
-  const world = useMemo(() => buildWorld(drop.editions, drop.nodes, today), [drop.editions, drop.nodes, today]);
+  // Published standalone discoveries join the same world (Assignment 04); without them, it is the Drop's alone.
+  const standalone = usePublicDiscoveries(today);
+  const records = standalone.state === 'ready' ? standalone.records : NONE;
+  const world = useMemo(() => buildWorld(drop.editions, drop.nodes, today, records), [drop.editions, drop.nodes, today, records]);
   const discovery = findDiscovery(world, d);
-  const view = d === null ? tab : discovery ? 'discovery' : drop.loading ? 'loading' : 'missing';
+  const view = d === null ? tab : discovery ? 'discovery' : drop.loading || standalone.state === 'loading' ? 'loading' : 'missing';
   const key = d === null ? `tab:${tab}` : `d:${d}`;
 
   // The trail and what you've seen: in memory, for this visit only, and never written to the

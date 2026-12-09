@@ -93,6 +93,10 @@ Recorded at creative acceptance of `2a2223a`; for the later cohesion pass (step 
 | Star labels are clamped to three lines in the sky (long Drop titles such as Jet Set Radio's); the full title is in the list below | Assignment 03 captures at 360 px | Short display titles for stars would be an editorial field (a content-model change) |
 | Thread objects (artists, series, consoles) have only a one-line summary | Owner "surface-level" concern; Assignment 03 decision 3 | An editorial depth pass |
 | Explore as a destination is still an interim page; the connected world is reached from Home's objects | Assignment 03 scope | Step 3 continued: an Explore entrance to the world |
+| **Deferred refinements from the PR #66 review** (recorded, not implemented): more editorial depth for thread-only discoveries; constellation prominence and relationship presentation on longer discovery pages; a more restrained explanatory footer; real-device creative evaluation; the remaining Assignment 02 cohesion issues | ChatGPT review of PR #66, 2026-12-08 | A later cohesion and editorial-depth pass |
+| Jazz kissa and Peter Cat have no subject-accurate entry point (Lion is a classical-music kissa, so linking it would mislead) | Assignment 04 decision 5 | Publish them in PR B only if a genuine entry point exists; otherwise defer |
+| Fan Ho's Hong Kong keeps no connection (the Shaw Brothers link to *The 36th Chamber* was removed as too indirect) | Assignment 04 decision 6 | A stronger, specific connection in future curation |
+| The *Enter the Wu-Tang (36 Chambers)* title attribution is not definitively settled | Assignment 04 planning review | PR B wording must qualify it, not present it as fact |
 
 ## Reliability and data (non-essential engineering)
 
