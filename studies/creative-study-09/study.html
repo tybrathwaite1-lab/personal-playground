@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulse study</title>
+<meta name="claude:search" content="A creative study for Pulse, a section of a personal culture app: a noticeboard of real things worth doing around St. Petersburg, Florida and beyond, as of 9 December 2026. A radar of possibilities opens onto flyer-like invitations for tonight, this weekend, from home, months ahead and worth travelling for, each with a short human note and practical details with sources. Night ground with risograph-coloured flyers.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday and warm: a friend with good taste pinning things to a noticeboard
+   IDEA a neighbourhood noticeboard read like a radar: what's near, what's soon, what's worth the trip
+   PICTURE a slow radar of the possibilities around St. Pete, then flyers in the colours of risograph prints
+   COLOUR Ultraviolet night ground; flyer papers in sun yellow, pink, cyan and orchid with black ink
+   TYPE Red Hat Display 900 italic for flyer titles, Unbounded for date stamps, Newsreader for the human note, system sans for details
+   LAYOUT phone first: radar, tonight's flyer, then the weekend board, from home, coming up, worth the trip, whenever; desktop widens each band */
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:400;font-display:swap;src:url('../../src/styles/fonts/newsreader/newsreader-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Newsreader';font-style:italic;font-weight:400;font-display:swap;src:url('../../src/styles/fonts/newsreader/newsreader-latin-400-italic.woff2') format('woff2')}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url('../../src/styles/fonts/newsreader/newsreader-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Red Hat Display';font-style:italic;font-weight:900;font-display:swap;src:url('../../src/styles/fonts/red-hat-display/red-hat-display-latin-900-italic.woff2') format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url('../../src/styles/fonts/unbounded/unbounded-latin-700-normal.woff2') format('woff2')}
+:root{color-scheme:dark;--ground:#130F1F;--ground2:#1c1630;--ink:#F5EAFF;--muted:#C9B9E5;--rule:#3b3160;--sun:#FFD84D;--pink:#FF83B7;--cyan:#83E3F1;--orchid:#C39AFF;--paper:#FAF7FF;--black:#17121f;--focus:#83E3F1;
+--display:'Red Hat Display','Arial Black',system-ui,sans-serif;--serif:'Newsreader',Georgia,serif;--stamp:'Unbounded','Arial Black',system-ui,sans-serif;--ui:system-ui,-apple-system,'Segoe UI',sans-serif;
+--gl:max(5vw,16px,env(safe-area-inset-left,0px));--gr:max(5vw,16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:17px/1.5 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.in{padding-left:var(--gl);padding-right:var(--gr);max-width:1240px;margin:0 auto}
+
+/* masthead */
+.mast{padding-block:18px 8px}
+.mast .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.word{font:700 15px/1 var(--stamp);letter-spacing:-.01em;display:inline-flex;align-items:center;gap:.55em}
+.word i{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(circle,var(--pink) 0 30%,transparent 32% 52%,var(--pink) 54% 64%,transparent 66%)}
+.posted{font:500 14px/1.3 var(--ui);color:var(--muted);text-align:right}
+.lead-in{padding-block:22px 6px}
+.lead-in h1{font:italic 900 clamp(42px,10vw,96px)/.92 var(--display);letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance}
+.lead-in p{font:400 clamp(19px,2.4vw,22px)/1.45 var(--serif);color:var(--muted);margin:0;max-width:30em}
+
+/* radar */
+.radar-band{padding-block:20px 8px}
+.radar-wrap{display:grid;gap:18px;align-items:center}
+.radar{position:relative;width:min(100%,520px);aspect-ratio:1;margin:0 auto}
+.radar svg{position:absolute;inset:0;width:100%;height:100%}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgb(131 227 241/.0) 0deg,rgb(131 227 241/.0) 300deg,rgb(131 227 241/.28) 360deg);animation:sweep 9s linear infinite;pointer-events:none}
+@keyframes sweep{to{transform:rotate(1turn)}}
+.blip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:transparent;display:grid;place-items:center;border-radius:50%}
+.blip span{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px rgb(19 15 31/.9),0 0 16px var(--c);transition:transform .2s}
+.blip.lit span{transform:scale(1.5)}
+.blip:hover span,.blip:focus-visible span{transform:scale(1.5)}
+.radar-read{height:150px;overflow:hidden}
+.radar-read .now{font:700 13px/1.2 var(--stamp);color:var(--cyan);margin:0 0 6px}
+.radar-read button{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:none;border:0;padding:0;text-align:left;font:italic 900 clamp(24px,4.5vw,34px)/1.05 var(--display);letter-spacing:-.02em;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:6px;min-height:44px}
+.radar-read p{font:400 16px/1.4 var(--serif);color:var(--muted);margin:8px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radar-read .now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 var(--ui);color:var(--muted);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+@media(min-width:900px){.radar-wrap{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px}.radar{margin:0}}
+@media(prefers-reduced-motion:reduce){.sweep{animation:none;opacity:.6}}
+
+/* tune it (secondary) */
+.tune{padding-block:10px 0}
+.tune details{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.tune summary{list-style:none;cursor:pointer;padding:14px 0;min-height:48px;font:600 15px/1.3 var(--ui);color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.tune summary::-webkit-details-marker{display:none}
+.tune summary::after{content:"+";font-size:22px;line-height:1}
+.tune details[open] summary::after{content:"−"}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px}
+.chip{border:1.5px solid var(--muted);background:transparent;border-radius:999px;padding:11px 16px;min-height:44px;font:600 15px/1 var(--ui)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.tune-note{font:400 15px/1.4 var(--ui);color:var(--muted);margin:0 0 14px}
+.tune-note button{background:none;border:0;padding:6px 0;min-height:44px;text-decoration:underline;font:600 15px/1 var(--ui);color:var(--ink)}
+
+/* sections */
+.band{padding-block:clamp(40px,7vw,80px)}
+.band > .in > h2{font:700 14px/1.2 var(--stamp);color:var(--muted);margin:0 0 6px;letter-spacing:0}
+.band > .in > .say{font:italic 400 clamp(22px,3.4vw,30px)/1.25 var(--serif);margin:0 0 22px;max-width:28em}
+
+/* flyers */
+.flyer{display:flex;flex-direction:column;justify-content:flex-start;width:100%;text-align:left;border:0;padding:0;background:var(--paper);color:var(--black);border-radius:6px;overflow:hidden;position:relative;box-shadow:0 22px 40px -28px #000}
+.flyer:hover .f-title{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.f-head{background:var(--c);padding:16px 18px 14px;position:relative;overflow:hidden}
+.f-head::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgb(23 18 31/.14) 1px,transparent 1.4px);background-size:7px 7px;pointer-events:none}
+.f-when{font:700 13px/1.25 var(--stamp);margin:0 0 8px;position:relative}
+.f-title{font:italic 900 clamp(28px,5.6vw,46px)/.98 var(--display);letter-spacing:-.025em;margin:0;position:relative;text-wrap:balance}
+.f-body{padding:14px 18px 18px}
+.f-note{font:400 18px/1.45 var(--serif);margin:0 0 12px}
+.f-facts{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 14px/1.3 var(--ui);color:#4f466e;margin:0}
+.f-facts span{white-space:nowrap}
+.f-open{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:700 15px/1 var(--ui);color:var(--black)}
+.flyer.dim{opacity:.28}
+.flyer.passed .f-when::after{content:" · has happened";font-family:var(--ui);font-weight:600}
+.big .f-title{font-size:clamp(40px,9vw,84px)}
+.big .f-head{padding:22px 22px 20px}
+.big .f-note{font-size:clamp(19px,2.2vw,22px)}
+@media(min-width:900px){.flyer.big{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.big .f-head{display:flex;flex-direction:column;justify-content:flex-end;min-height:320px}.big .f-body{padding:26px 26px 28px;align-self:end}}
+
+/* weekend board: a day-by-day strip */
+.days{display:grid;gap:22px}
+.day > h3{font:700 15px/1.2 var(--stamp);margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
+.day > h3 small{font:500 14px/1 var(--ui);color:var(--muted)}
+.day .stack{display:grid;gap:14px}
+@media(min-width:900px){.days{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+
+/* from home: broadcast tickets */
+.pair{display:grid;gap:18px}
+@media(min-width:760px){.pair{grid-template-columns:1fr 1fr}}
+.ticket .f-head{border-bottom:2px dashed rgb(23 18 31/.35)}
+
+/* coming up and worth the trip */
+.ahead{display:grid;gap:18px}
+@media(min-width:760px){.ahead{grid-template-columns:1fr 1fr}}
+.count{font:700 13px/1.2 var(--stamp);color:var(--black);background:var(--paper);border-radius:999px;padding:6px 10px;display:inline-block;margin-bottom:8px;position:relative}
+
+/* whenever: small sleeves */
+.whenever{display:grid;gap:16px}
+@media(min-width:760px){.whenever{grid-template-columns:1fr 1fr}}
+
+/* closing */
+.close-band{padding-block:56px 110px;border-top:1px solid var(--rule)}
+.close-band p{font:italic 400 clamp(22px,3.2vw,28px)/1.35 var(--serif);margin:0 0 10px;max-width:28em}
+.close-band small{display:block;font:400 14px/1.5 var(--ui);color:var(--muted);max-width:44em}
+
+/* detail sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:rgb(10 8 18/.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet-card{background:var(--paper);color:var(--black);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+@media(min-width:760px){.sheet{align-items:center}.sheet-card{border-radius:16px;max-height:88vh}}
+.sheet .f-head{padding:18px 104px 18px var(--gl)}
+@media(min-width:760px){.sheet .f-head,.sheet .s-in{padding-left:28px!important}.sheet .s-in{padding-right:28px!important}}
+.sheet .f-title{font-size:clamp(34px,7vw,52px)}
+.s-close{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 12px 0;background:transparent;z-index:2;margin-bottom:-58px}
+.s-close button{background:var(--black);color:var(--paper);border:0;border-radius:999px;padding:12px 16px;min-height:44px;font:700 15px/1 var(--ui)}
+.s-in{padding:16px var(--gr) 0 var(--gl)}
+.s-in .f-note{font-size:20px;margin-bottom:18px}
+.s-in dl{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:10px 14px;margin:0;font:400 16px/1.45 var(--ui)}
+.s-in dt{font-weight:700;color:#4f466e}
+.s-in dd{margin:0}
+.s-in .unk{color:#6b6176;font-style:italic}
+.s-links{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+.s-links a{display:inline-flex;align-items:center;background:var(--black);color:var(--paper);text-decoration:none;border-radius:999px;padding:12px 16px;min-height:44px;font:700 15px/1 var(--ui)}
+.s-src{margin-top:20px;padding-top:14px;border-top:1px solid #ddd4ee;font:400 14px/1.5 var(--ui);color:#4f466e}
+.s-src a{color:var(--black)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ── The board: real possibilities, checked on 9 December 2026. Where a source doesn't publish a detail, it says so. ── */
+const POSTED = '2026-12-09';
+const ITEMS = [
+{ id:'lights', section:'tonight', c:'#FFD84D', date:'2026-12-09', until:'2027-01-01', when:'Tonight, and every night to 1 January', title:'Walk the waterfront lights',
+  note:'No plan needed, and it’s over whenever you’ve had enough. Thousands of lights along the downtown waterfront, from the parks out onto the Pier.',
+  facts:['Downtown St. Pete', 'Outdoors'], reach:'here', tags:['people','easy'],
+  details:[['When','Nightly, 28 November to 1 January'],['Where','North Straub Park, South Straub Park, Pioneer Park and the St. Pete Pier'],['Cost',null],['Hours',null],['Drop in','Yes: a walk, not an event'],['Bring','Nothing']],
+  links:[['City holiday events','https://stpeteparksrec.org/holidayevents']], sources:[['St. Pete Parks & Recreation, Holiday Events','https://stpeteparksrec.org/holidayevents'],['A. J. Warren, downtown holiday guide','https://ajwarren.com/blog/hosting-guests-in-downtown-st-pete-this-holiday-season-saturday-by-saturday']] },
+{ id:'awards', section:'home', c:'#83E3F1', date:'2026-12-10', when:'Thursday 10 December, 7:30 pm ET', title:'The Game Awards, live',
+  note:'Three and a half hours of trailers and speeches. Put it on, half-watch, and wait for the one reveal that makes you sit up.',
+  facts:['From home', 'Free to stream'], reach:'home', tags:['free','home','easy'],
+  details:[['When','Thursday 10 December, 7:30 to 11 pm Eastern'],['Where','Live from the Peacock Theater, Los Angeles; streamed on YouTube and, for the first time, Disney+'],['Cost','Free on YouTube'],['Spectators','Anyone, anywhere with a screen'],['Bring','Nothing']],
+  links:[['Gematsu event listing','https://www.gematsu.com/event/the-game-awards-2026']], sources:[['Gematsu, The Game Awards 2026','https://www.gematsu.com/event/the-game-awards-2026'],['GamingBolt, date confirmed','https://gamingbolt.com/the-game-awards-2026-confirmed-for-december-10th/amp']] },
+{ id:'shuffle', section:'weekend', day:'Friday', c:'#FF83B7', date:'2026-12-11', when:'Friday 7–10 pm', title:'Friday night shuffleboard',
+  note:'Nobody arrives good at this. String lights, music, and a game you can learn in five minutes, at a club that has been here since 1924.',
+  facts:['Mirror Lake', '$10 for non-members'], reach:'here', tags:['people','easy'],
+  details:[['When','Fridays, 7 to 10 pm, weather permitting'],['Where','St. Petersburg Shuffleboard Club, 559 Mirror Lake Dr N'],['Cost','$10 for non-members (Tampa Bay 28); membership allows free play'],['Beginners','Staff and volunteers set you up on a court and show you how to play'],['Bring','Food and drinks are allowed, including alcohol, but no glass'],['Who comes','All ages: kids, grandparents, college students']],
+  links:[['Visit St. Pete/Clearwater listing','https://www.visitstpeteclearwater.com/event/weekly-friday-night-shuffleboard-st-pete/62271']], sources:[['Visit St. Pete/Clearwater, Weekly Friday Night Shuffleboard','https://www.visitstpeteclearwater.com/event/weekly-friday-night-shuffleboard-st-pete/62271'],['Tampa Bay 28, a Friday night hotspot','https://www.tampabay28.com/lifestyle/taste-and-see/st-petersburg-shuffleboard-club-is-a-friday-night-hotspot'],['Christian Science Monitor, “the Wimbledon of shuffleboard”','https://www.csmonitor.com/The-Culture/2025/0313/st-petersburg-florida-shuffleboard-club']] },
+{ id:'market', section:'weekend', day:'Saturday', c:'#FFD84D', date:'2026-12-12', when:'Saturday 9 am–2 pm', title:'Saturday Morning Market',
+  note:'Go hungry and leave with something you didn’t plan to buy. Rows of local food, produce and makers, every Saturday through the season.',
+  facts:['Al Lang Stadium lot', 'Free entry'], reach:'here', tags:['free','people','easy'],
+  details:[['When','Saturdays, 9 am to 2 pm (October to May)'],['Where','Al Lang Stadium parking lot, 100 1st Ave SE'],['Cost','Free admission; vendors charge'],['Drop in','Yes, rain or shine'],['Parking','South Core and Sundial garages, metered street parking']],
+  links:[['Visit St. Pete/Clearwater listing','https://www.visitstpeteclearwater.com/event/st-pete-saturday-morning-market/2061']], sources:[['Visit St. Pete/Clearwater, St. Pete Saturday Morning Market','https://www.visitstpeteclearwater.com/event/st-pete-saturday-morning-market/2061'],['I Love the Burg, weekend events','https://ilovetheburg.com/st-pete-weekend-events/']] },
+{ id:'artwalk', section:'weekend', day:'Saturday', c:'#C39AFF', date:'2026-12-12', when:'Saturday 5–9 pm', title:'Second Saturday ArtWalk',
+  note:'You don’t need to know anything about art. Walk in, look, walk out; the studios expect exactly that.',
+  facts:['Five arts districts', 'Openings'], reach:'here', tags:['people'],
+  details:[['When','Saturday 12 December, 5 to 9 pm'],['Where','Galleries and studios across five St. Petersburg arts districts'],['Cost',null],['Drop in','Yes: gallery and studio openings for new exhibits']],
+  links:[['I Love the Burg, this weekend','https://ilovetheburg.com/st-pete-weekend-events/']], sources:[['I Love the Burg, weekend events (updated 8 December)','https://ilovetheburg.com/st-pete-weekend-events/']] },
+{ id:'boats', section:'weekend', day:'Saturday', c:'#83E3F1', date:'2026-12-12', when:'Saturday 6:30 pm', title:'Boats in lights on the bay',
+  note:'You don’t need to be into boats to enjoy this one. It’s a good excuse to spend an evening by the water and see something different.',
+  facts:['From the Pier or North Shore Park', 'Free'], reach:'here', tags:['free','people','easy'], lead:true,
+  details:[['When','Saturday 12 December, from 6:30 pm, leaving St. Pete Municipal Marina'],['Where to watch','The St. Pete Pier, the Vinoy yacht basin, North Shore Park or Flora Wylie Park'],['Cost','Free to watch'],['Drop in','Yes; no registration'],['Parking','Free street parking near North Shore and Vinoy parks; metered lots at the Pier']],
+  links:[['Visit St. Pete/Clearwater listing','https://www.visitstpeteclearwater.com/event/downtown-st-pete-lighted-boat-parade/48566']], sources:[['Visit St. Pete/Clearwater, Downtown St. Pete Lighted Boat Parade','https://www.visitstpeteclearwater.com/event/downtown-st-pete-lighted-boat-parade/48566'],['I Love the Burg, weekend events','https://ilovetheburg.com/st-pete-weekend-events/']] },
+{ id:'geminids', section:'home', c:'#C39AFF', date:'2026-12-13', when:'Sunday night into Monday', title:'The Geminids, from anywhere dark',
+  note:'Lie back somewhere dark and give your eyes half an hour. It costs nothing, needs nothing, and works almost anywhere on Earth.',
+  facts:['Anywhere with a dark sky', 'Free'], reach:'home', tags:['free','home','easy'],
+  details:[['When','Peak overnight 13–14 December; start looking around 9 pm, best near 2 am. Active 4–20 December'],['Where','Anywhere away from city lights; the meteors seem to come from Gemini, rising in the east'],['Conditions','A thin crescent moon sets soon after the sun, leaving dark skies'],['How many','Up to 150 an hour in perfect skies; NASA estimates 40–50 to the naked eye'],['Bring','Nothing. Let your eyes adjust for about 30 minutes; a red light keeps your night vision']],
+  links:[['Space.com viewing guide','https://space.com/stargazing/meteor-showers/the-geminid-meteor-shower-has-begun-what-to-expect-from-one-of-the-best-shooting-star-displays-of-2026']], sources:[['Space.com, the Geminid meteor shower has begun','https://space.com/stargazing/meteor-showers/the-geminid-meteor-shower-has-begun-what-to-expect-from-one-of-the-best-shooting-star-displays-of-2026']] },
+{ id:'gasparilla', section:'ahead', c:'#FF83B7', date:'2027-01-30', when:'Saturday 30 January 2027', title:'Pirates on Bayshore Boulevard',
+  note:'Gasparilla’s Parade of Pirates rolls down Bayshore in Tampa. Some traditions only make sense in person, and this is one of them.',
+  facts:['Tampa', 'Across the bay'], reach:'bay', tags:['people'],
+  details:[['When','Gasparilla Pirate Fest, Saturday 30 January 2027 (Children’s Gasparilla is 23 January)'],['Where','Bayshore Boulevard, Tampa'],['Cost',null],['Tickets','Reserved seating and ticket details are on the official site'],['Spectators','The parade is for watching']],
+  links:[['Gasparilla Pirate Fest','https://gasparillapiratefest.com']], sources:[['Gasparilla Pirate Fest, official site','https://gasparillapiratefest.com']] },
+{ id:'evo', section:'trip', c:'#83E3F1', date:'2027-04-29', until:'2027-05-01', when:'29 April – 1 May 2027', title:'EVO Japan, Tokyo',
+  note:'If you’ve ever wanted to watch the world’s best fighting-game players in person, this is a trip worth planning, and you don’t have to compete to go.',
+  facts:['Tokyo Big Sight', 'Passes from ¥5,000'], reach:'far', tags:['people'],
+  details:[['When','Thursday 29 April (a national holiday) to Saturday 1 May 2027'],['Where','Tokyo Big Sight, East Halls 4–6'],['Games','Street Fighter 6, Tekken 8, Fatal Fury: City of the Wolves, Guilty Gear: Strive, Granblue Fantasy Versus: Rising, Virtua Fighter 5 R.E.V.O. World Stage and MARVEL Tokon: Fighting Souls'],['Cost','1-day pass ¥5,000; 3-day pass ¥10,000 early bird until 19 January, then ¥12,000 and ¥15,000'],['Tickets','On sale since 4 December 2026'],['To compete','Buy a 3-day pass, then register on start.gg by 15 March 2027']],
+  links:[['Ticket announcement','https://saiganak.com/event/evojapan-2027-ticket-registration-announcement/'],['Game lineup','https://gematsu.com/2026/11/evo-japan-2027-title-lineup-announced']], sources:[['Saiganak, EVO Japan 2027 ticket and registration announcement','https://saiganak.com/event/evojapan-2027-ticket-registration-announcement/'],['Gematsu, EVO Japan 2027 title lineup','https://gematsu.com/2026/11/evo-japan-2027-title-lineup-announced']] },
+{ id:'gardens', section:'whenever', c:'#FFD84D', date:null, when:'Any day', title:'An hour in Sunken Gardens',
+  note:'A quiet, green hour in the middle of the city. Good for a day when you have no energy left for anything louder.',
+  facts:['1825 4th St N', '$18 adults'], reach:'here', tags:['easy'],
+  details:[['Hours','Monday–Saturday 10 am–4:30 pm; Sunday noon–4:30 pm'],['Where','1825 4th St N'],['Cost','Adults $18, seniors (62+) $15, children (2–12) $8'],['Drop in','Yes']],
+  links:[['Plan your visit','https://sunkengardens.org/plan-your-visit']], sources:[['Sunken Gardens, plan your visit','https://sunkengardens.org/plan-your-visit']] },
+{ id:'records', section:'whenever', c:'#FF83B7', date:null, when:'When you feel like digging', title:'Flip through records at Daddy Kool',
+  note:'Go without a list. The record you leave with is usually not the one you came for.',
+  facts:['2606 Fairfield Ave S', 'Since 1999 in St. Pete'], reach:'here', tags:['easy'],
+  details:[['Where','2606 Fairfield Ave S (as of April 2025)'],['Hours',null],['Cost','Free to browse'],['What','Vinyl, CDs and music memorabilia; in St. Pete since 1999']],
+  links:[], sources:[['FloridaRAMA, address as of April 2025','https://www.floridarama.art/floridarama-launches-special-discount-for-daddy-kool-records-customers/'],['St Pete Catalyst, now at The Factory (2021)','https://stpetecatalyst.com/now-at-the-factory-st-pete-daddy-kool-records']] }
+];
+const BY = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const localDate = d => { const z = new Date(d + 'T12:00:00'); return z; };
+const today = new Date(); today.setHours(12, 0, 0, 0);
+const passed = i => i.date && localDate(i.until || i.date) < today;
+const daysFrom = (d, from) => Math.round((localDate(d) - localDate(from)) / 864e5);
+
+/* ── Radar: rings are time, sectors are reach ── */
+const REACH = { here:['In St. Pete','#FFD84D', -70], bay:['Around the bay','#FF83B7', 20], home:['From home','#C39AFF', 105], far:['Worth the trip','#83E3F1', 205] };
+function ring(i){ if (!i.date) return 0.92; const d = daysFrom(i.date, POSTED); return d <= 1 ? 0.28 : d <= 5 ? 0.5 : d <= 60 ? 0.72 : 0.88; }
+function radarPos(i, k, n){ const [, , base] = REACH[i.reach]; const spread = n > 1 ? (k / (n - 1) - .5) * (n > 3 ? 80 : 40) : 0; const a = (base + spread) * Math.PI / 180, r = ring(i) * 0.46; return [50 + Math.cos(a) * r * 100, 50 + Math.sin(a) * r * 100, (base + spread + 450) % 360]; }
+function radar(){
+ const groups = {}; ITEMS.forEach(i => (groups[i.reach] = groups[i.reach] || []).push(i));
+ const blips = []; Object.values(groups).forEach(g => g.forEach((i, k) => { const [x, y, ang] = radarPos(i, k, g.length); blips.push({ i, x, y, ang }); }));
+ const rings = [[.28,'Tonight'],[.5,'This week'],[.72,'Weeks away'],[.92,'Any time']];
+ return { blips, html: `<div class="radar" id="radar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#17122a"/>${rings.map(([r, t]) => `<circle cx="50" cy="50" r="${r * 46}" fill="none" stroke="#3b3160" stroke-width=".35"/><text x="${50 + Math.cos(2.79) * r * 46}" y="${50 + Math.sin(2.79) * r * 46 + 3.4}" font-size="2.6" fill="#b3a6d6" font-family="system-ui" text-anchor="middle">${t}</text>`).join('')}<path d="M50 3 V97 M3 50 H97" stroke="#2c2448" stroke-width=".3"/><circle cx="50" cy="50" r="1.6" fill="#F5EAFF"/><text x="50" y="55.5" font-size="2.8" fill="#F5EAFF" text-anchor="middle" font-family="system-ui" font-weight="700">St. Pete</text></svg><div class="sweep" id="sweep"></div>
+ ${blips.map(b => `<button class="blip" type="button" data-open="${b.i.id}" data-ang="${b.ang.toFixed(0)}" style="left:${b.x}%;top:${b.y}%;--c:${REACH[b.i.reach][1]}" aria-label="${esc(b.i.title)}, ${esc(b.i.when)}"><span></span></button>`).join('')}</div>` };
+}
+
+/* ── Flyers ── */
+function flyer(i, cls = ''){
+ return `<button class="flyer ${cls} ${passed(i) ? 'passed' : ''}" type="button" data-open="${i.id}" data-tags="${i.tags.join(' ')}" style="--c:${i.c}"><div class="f-head"><p class="f-when">${esc(i.when)}</p><h3 class="f-title">${esc(i.title)}</h3></div><div class="f-body"><p class="f-note">${esc(i.note)}</p><p class="f-facts">${i.facts.map(f => `<span>${esc(f)}</span>`).join('')}</p><span class="f-open">Details →</span></div></button>`;
+}
+function page(){
+ const r = radar();
+ const of = s => ITEMS.filter(i => i.section === s);
+ const day = d => ITEMS.filter(i => i.section === 'weekend' && i.day === d);
+ const until = i => { const d = daysFrom(i.date, POSTED); return d > 0 ? `<span class="count">${d} days from the 9th</span>` : ''; };
+ return `<header class="mast in"><div class="row"><span class="word"><i></i>Pulse</span><span class="posted">Pinned up Wednesday 9 December</span></div></header>
+ <main id="board">
+ <section class="lead-in in"><h1>Something worth doing</h1><p>Near and far, tonight and months from now. None of it is homework.</p></section>
+ <section class="radar-band in" aria-label="On the radar"><div class="radar-wrap">${r.html}
+  <div><div class="radar-read" aria-live="off"><p class="now" id="radar-when">On the radar</p><button type="button" id="radar-pick" data-open="boats">Boats in lights on the bay</button><p id="radar-note">${esc(BY.boats.facts.join(', '))}</p></div>
+  <ul class="legend">${Object.values(REACH).map(([t, c]) => `<li style="--c:${c}"><i></i>${t}</li>`).join('')}</ul></div></div></section>
+ <section class="tune in" aria-label="Narrow it down"><details id="tune"><summary>Narrow it down</summary><div class="chips" role="group" aria-label="Only show">${[['free','Free'],['home','From home'],['people','Around people'],['easy','Low energy']].map(([k, t]) => `<button class="chip" type="button" data-tag="${k}" aria-pressed="false">${t}</button>`).join('')}</div><p class="tune-note" id="tune-note" hidden></p></details></section>
+
+ <section class="band" aria-labelledby="h-tonight"><div class="in"><h2 id="h-tonight">Tonight</h2><p class="say">If you’re free this evening, here’s an easy one.</p>${flyer(BY.lights, 'big')}</div></section>
+
+ <section class="band" aria-labelledby="h-weekend"><div class="in"><h2 id="h-weekend">This weekend</h2><p class="say">The bay puts on a show Saturday night. The rest is just a good weekend.</p>
+  <div class="days">${[['Friday','11 Dec'],['Saturday','12 Dec']].map(([d, dt]) => `<div class="day"><h3>${d} <small>${dt}</small></h3><div class="stack">${day(d).sort((a, b) => (b.lead ? 1 : 0) - (a.lead ? 1 : 0)).map(i => flyer(i)).join('')}</div></div>`).join('')}
+</div></div></section>
+
+ <section class="band" aria-labelledby="h-home"><div class="in"><h2 id="h-home">Wherever you are</h2><p class="say">No car, no tickets, no plans. These work from home.</p><div class="pair">${[BY.awards, BY.geminids].map(i => flyer(i, 'ticket')).join('')}</div></div></section>
+
+ <section class="band" aria-labelledby="h-ahead"><div class="in"><h2 id="h-ahead">Something to look forward to</h2><p class="say">Not soon. Worth knowing about now.</p>
+  <div class="ahead"><div>${until(BY.gasparilla)}${flyer(BY.gasparilla)}</div><div>${until(BY.evo)}${flyer(BY.evo)}</div></div></div></section>
+
+ <section class="band" aria-labelledby="h-whenever"><div class="in"><h2 id="h-whenever">Whenever you like</h2><p class="say">For a day with no plans at all.</p><div class="whenever">${of('whenever').map(i => flyer(i)).join('')}</div></div></section>
+
+ <section class="close-band in"><p>That’s the board for now. It changes when there’s something new worth pinning up.</p>
+ <small>Creative Study 09. Everything here is real and was checked on 9 December 2026 against the sources in each listing. Where a source didn’t publish a detail, the listing says so. Details change: check the official link before you go.</small></section>
+ </main>`;
+}
+function sheet(i){
+ return `<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title"><div class="sheet-card" style="--c:${i.c}">
+ <div class="s-close"><button type="button" data-close>Close</button></div>
+ <div class="f-head"><p class="f-when">${esc(i.when)}${passed(i) ? ' · has happened' : ''}</p><h2 class="f-title" id="s-title" tabindex="-1">${esc(i.title)}</h2></div>
+ <div class="s-in"><p class="f-note">${esc(i.note)}</p>
+ <dl>${i.details.map(([k, v]) => `<dt>${esc(k)}</dt><dd${v === null ? ' class="unk"' : ''}>${v === null ? 'Not published. Check before you go.' : esc(v)}</dd>`).join('')}</dl>
+ ${i.links.length ? `<div class="s-links">${i.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>` : ''}
+ <div class="s-src">Checked 9 December 2026 against: ${i.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('; ')}.</div></div></div></div>`;
+}
+
+/* ── Mount, routing and interactions ── */
+const app = document.getElementById('app');
+app.innerHTML = page();
+let opener = null, pushed = false;
+function route(){
+ const m = /^#i-([a-z]+)$/.exec(location.hash), i = m && BY[m[1]];
+ const open = document.getElementById('sheet');
+ if (i) { if (open) open.remove(); document.body.insertAdjacentHTML('beforeend', sheet(i)); document.body.classList.add('locked'); document.getElementById('s-title').focus({ preventScroll: true }); document.title = i.title + ' · Pulse study'; }
+ else if (open) { open.remove(); document.body.classList.remove('locked'); document.title = 'Pulse study'; const el = opener && document.querySelector(`.flyer[data-open="${opener}"]:not(.dim), [data-open="${opener}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function close(){ if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); route(); } }
+document.addEventListener('click', e => {
+ const o = e.target.closest('[data-open]'); if (o && !e.target.closest('#sheet')) { opener = o.dataset.open; pushed = true; location.hash = 'i-' + o.dataset.open; return; }
+ if (e.target.closest('[data-close]') || e.target.id === 'sheet') { close(); return; }
+ const chip = e.target.closest('.chip'); if (chip) { chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true')); applyTune(); return; }
+ if (e.target.closest('#tune-reset')) { document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); applyTune(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sheet')) close(); });
+window.addEventListener('hashchange', route);
+/* Narrow it down: never hides the board, only quiets what doesn't fit */
+function applyTune(){
+ const on = [...document.querySelectorAll('.chip[aria-pressed=true]')].map(c => c.dataset.tag);
+ const fits = i => on.every(t => i.tags.includes(t));
+ let quiet = 0; document.querySelectorAll('.flyer').forEach(f => { const ok = fits(BY[f.dataset.open]); f.classList.toggle('dim', !ok); if (!ok) quiet++; });
+ const note = document.getElementById('tune-note');
+ if (on.length) { const n = ITEMS.filter(fits).length; note.hidden = false; note.innerHTML = `${n} of ${ITEMS.length} fit. The rest are dimmed, not gone. <button type="button" id="tune-reset">Show everything</button>`; } else { note.hidden = true; }
+}
+/* The radar reads out what its sweep passes; a tap opens it */
+const pick = document.getElementById('radar-pick'), when = document.getElementById('radar-when'), note = document.getElementById('radar-note');
+const blips = [...document.querySelectorAll('.blip')];
+const show = id => { const i = BY[id]; pick.textContent = i.title; pick.dataset.open = id; when.textContent = i.when; note.textContent = i.facts.join(', '); blips.forEach(b => b.classList.toggle('lit', b.dataset.open === id)); };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!still) { const t0 = performance.now(); let last = null; const tick = now => { const ang = ((now - t0) / 9000 * 360) % 360; const hit = blips.find(b => { const d = (ang - Number(b.dataset.ang) + 360) % 360; return d < 6; }); if (hit && hit.dataset.open !== last) { last = hit.dataset.open; show(last); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+blips.forEach(b => b.addEventListener('focus', () => show(b.dataset.open)));
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (location.hash) route();
+}
+</script>
+</body>
+</html>
