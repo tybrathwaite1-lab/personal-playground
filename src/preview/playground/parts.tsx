@@ -82,3 +82,39 @@ export function ListeningCard() {
     </div>
   );
 }
+
+/**
+ * A designed object for a work with no cleared photograph (Assignment 04): a record label, a
+ * film ticket or an arcade marquee, drawn in CSS from the record's own title, first credit and
+ * year. Decorative (the same words are in the page), and never a copy of real artwork: no cover,
+ * poster, logo or key art.
+ */
+export function DesignedObject({ template, title, by, year }: { template: 'record' | 'ticket' | 'marquee'; title: string; by?: string; year?: string }) {
+  if (template === 'record')
+    return (
+      <div className="pg-dobj pg-dobj-record" aria-hidden data-template="record">
+        <span className="pg-dobj-label">
+          <span className="pg-dobj-title">{title}</span>
+          {by && <span className="pg-dobj-by">{by}</span>}
+          {year && <span className="pg-dobj-year">{year}</span>}
+        </span>
+      </div>
+    );
+  if (template === 'ticket')
+    return (
+      <div className="pg-dobj pg-dobj-ticket" aria-hidden data-template="ticket">
+        <span className="pg-dobj-main">
+          <span className="pg-dobj-admit">Admit one</span>
+          <span className="pg-dobj-title">{title}</span>
+          {by && <span className="pg-dobj-by">{by}</span>}
+        </span>
+        <span className="pg-dobj-stub">{year && <span className="pg-dobj-year">{year}</span>}</span>
+      </div>
+    );
+  return (
+    <div className="pg-dobj pg-dobj-marquee" aria-hidden data-template="marquee">
+      <span className="pg-dobj-title">{title}</span>
+      {(by || year) && <span className="pg-dobj-by">{[by, year].filter(Boolean).join(' · ')}</span>}
+    </div>
+  );
+}

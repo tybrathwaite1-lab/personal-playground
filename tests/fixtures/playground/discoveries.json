@@ -1,0 +1,497 @@
+{
+  "asOf": "2026-12-08",
+  "discoveries": [
+    {
+      "schemaVersion": 1,
+      "id": "fixture-record-label",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: A Record Label",
+      "subject": "Fixture: A Record Label",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "Fixture Artist",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "1999",
+      "tags": [
+        "music"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ],
+      "related": [
+        {
+          "to": "madlib",
+          "relation": "fixture link to",
+          "note": "Fixture: a documented link to Madlib.",
+          "basis": "fact"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fixture-film-ticket",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: A Film Ticket",
+      "subject": "Fixture: A Film Ticket",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "Fixture Director",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "1982",
+      "tags": [
+        "film"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ],
+      "related": [
+        {
+          "to": "samurai-champloo",
+          "relation": "fixture link to",
+          "note": "Fixture: an editorial association with Samurai Champloo.",
+          "basis": "editorial"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fixture-arcade-marquee",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: An Arcade Marquee",
+      "subject": "Fixture: An Arcade Marquee",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "Fixture Studio",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "1986",
+      "tags": [
+        "games"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ],
+      "related": [
+        {
+          "to": "capcom",
+          "relation": "fixture link to",
+          "note": "Fixture: a documented link to Capcom.",
+          "basis": "fact"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "nakagin-capsule-tower",
+      "status": "published",
+      "title": "Tomorrow, imagined yesterday",
+      "subject": "Nakagin Capsule Tower",
+      "context": "What if a building could change as its inhabitants did? Architect Kisho Kurokawa explored that idea through prefabricated capsules attached to two central towers. Completed in Tokyo in 1972, the building became an enduring symbol of the Metabolist movement. It was dismantled in 2022; restored capsules survive in museum collections.",
+      "nature": "work",
+      "image": "img-nakagin-tower-2018",
+      "credits": [
+        {
+          "name": "Kisho Kurokawa",
+          "role": "Architect"
+        }
+      ],
+      "year": "1972",
+      "tags": [
+        "architecture",
+        "design",
+        "japan",
+        "history"
+      ],
+      "destination": {
+        "url": "https://www.moma.org/collection/works/434291",
+        "label": "MoMA collection: Capsule A1305 from the Nakagin Capsule Tower Building",
+        "verifiedAt": "2026-11-25"
+      },
+      "sources": [
+        {
+          "label": "MoMA collection: Capsule A1305 from the Nakagin Capsule Tower Building (1970–1972, restored 2022–2023)",
+          "url": "https://www.moma.org/collection/works/434291",
+          "kind": "official",
+          "verifiedAt": "2026-11-25"
+        },
+        {
+          "label": "MoMA: The Many Lives of the Nakagin Capsule Tower (exhibition, ended July 12, 2026)",
+          "url": "https://www.moma.org/calendar/exhibitions/5830",
+          "kind": "official",
+          "verifiedAt": "2026-11-25"
+        },
+        {
+          "label": "SFMOMA: A Towering Acquisition (2024)",
+          "url": "https://www.sfmoma.org/read/a-towering-acquisition/",
+          "kind": "official",
+          "verifiedAt": "2026-11-25"
+        }
+      ],
+      "publishDate": "2026-12-01"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "yu-suzuki",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: Yu Suzuki stand-in",
+      "subject": "Fixture: Yu Suzuki stand-in",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "subject",
+      "credits": [
+        {
+          "name": "Fixture Studio",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "1986",
+      "tags": [
+        "games"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ],
+      "related": [
+        {
+          "to": "dreamcast",
+          "relation": "fixture link to",
+          "note": "Fixture: a documented link to the Dreamcast.",
+          "basis": "fact"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "evo-moment-37",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: Evo Moment 37 stand-in",
+      "subject": "Fixture: Evo Moment 37 stand-in",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "subject",
+      "credits": [
+        {
+          "name": "Fixture Players",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "2004",
+      "tags": [
+        "games"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ],
+      "related": [
+        {
+          "to": "dreamcast",
+          "relation": "fixture link to",
+          "note": "Fixture: a documented link to the Dreamcast.",
+          "basis": "fact"
+        },
+        {
+          "to": "capcom",
+          "relation": "fixture link to",
+          "note": "Fixture: a documented link to Capcom.",
+          "basis": "fact"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fixture-draft",
+      "status": "draft",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: Draft",
+      "subject": "Fixture: Draft",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "X",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "2000",
+      "tags": [
+        "music"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fixture-ready",
+      "status": "ready",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: Ready",
+      "subject": "Fixture: Ready",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "X",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "2000",
+      "tags": [
+        "music"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fixture-future",
+      "status": "published",
+      "publishDate": "2099-01-01",
+      "title": "Fixture: Future",
+      "subject": "Fixture: Future",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "X",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "2000",
+      "tags": [
+        "music"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fixture-malformed",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "",
+      "subject": "",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "X",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "2000",
+      "tags": [
+        "music"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fixture-bad-image",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: Unknown image",
+      "subject": "Fixture: Unknown image",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "X",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "2000",
+      "tags": [
+        "music"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ],
+      "image": "img-not-registered"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fixture-record-label",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: Duplicate id (ignored)",
+      "subject": "Fixture: Duplicate id (ignored)",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "X",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "2000",
+      "tags": [
+        "film"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "nujabes-champloo",
+      "status": "published",
+      "publishDate": "2026-12-01",
+      "title": "Fixture: Collides with a Weekly Drop item (ignored)",
+      "subject": "Fixture: Collides with a Weekly Drop item (ignored)",
+      "context": "A test fixture for the Playground preview's standalone discoveries. It is not published content.",
+      "nature": "work",
+      "credits": [
+        {
+          "name": "X",
+          "role": "Fixture credit"
+        }
+      ],
+      "year": "2000",
+      "tags": [
+        "music"
+      ],
+      "destination": {
+        "url": "https://example.org/fixture",
+        "label": "Example fixture destination",
+        "verifiedAt": "2026-12-01"
+      },
+      "sources": [
+        {
+          "label": "Example fixture source",
+          "url": "https://example.org/fixture-source",
+          "kind": "reference",
+          "verifiedAt": "2026-12-01"
+        }
+      ]
+    }
+  ]
+}

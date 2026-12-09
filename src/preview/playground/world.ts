@@ -7,18 +7,29 @@
  * own New York publication rule, so a scheduled item is absent until its date: it can't be
  * opened, and no star leads to it. No relationship is added, inferred or reworded here: a star
  * is a claim someone authored, shown with its own note and its own basis (documented or
- * editorial). Standalone discoveries are not part of this world yet (DECISIONS 2026-12-08).
+ * editorial).
+ *
+ * Standalone discoveries (Assignment 04, PR A): records from the public discoveries.json, the
+ * same file the build already writes for published standalone records, join the same graph.
+ * Each one is checked again here with the library's own validator, and only published records
+ * whose publish date has come in New York are accepted; a missing or malformed file leaves the
+ * Weekly Drop world exactly as it was. When a discovery has more neighbours than the sky can
+ * show, a small curated order (STAR_ORDER) decides which five; otherwise the graph's order
+ * stands.
  *
  * The exploration trail is in memory only and is separate from the browser's history: the
  * trail is a simplified picture of the way you came, and revisiting a discovery shortens it;
  * the browser's Back and Forward are never touched.
  */
 import { createDiscoveryGraph, type DiscoveryGraph } from '../../discovery';
-import type { Discovery, RelationView } from '../../discovery/types';
+import type { Discovery, DiscoveryRecord, RelationView } from '../../discovery/types';
+import { validateDiscoveryRecord } from '../../discovery/validate';
+import { IMAGES } from '../../data/images';
+import { SEED_PLACES } from '../../data/places';
 import { COLUMN_META, type DropEdition, type DropItem, type ThreadNode } from '../../types/drop';
 import type { IssueImage } from './issue';
 
-export type { Discovery, DiscoveryGraph };
+export type { Discovery, DiscoveryGraph, DiscoveryRecord };
 
 /** The address of a discovery in this preview. */
 export const discoveryHref = (id: string) => `#/preview/playground?d=${encodeURIComponent(id)}`;
@@ -30,8 +41,31 @@ export const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const MAX_STARS = 5;
 
 /** The connected world as of `today` (a New York YYYY-MM-DD date). */
-export function buildWorld(editions: readonly DropEdition[], nodes: readonly ThreadNode[], today: string): DiscoveryGraph {
-  return createDiscoveryGraph({ editions, nodes }, { today });
+export function buildWorld(editions: readonly DropEdition[], nodes: readonly ThreadNode[], today: string, discoveries: readonly DiscoveryRecord[] = []): DiscoveryGraph {
+  return createDiscoveryGraph({ editions, nodes, discoveries }, { today });
+}
+
+const IMAGE_MAP = new Map(IMAGES.map((m) => [m.id, m]));
+const PLACE_MAP = new Map(SEED_PLACES.map((p) => [p.id, p]));
+
+/**
+ * The standalone records in a public discoveries.json, as of `today`: null when the file isn't
+ * one (it is then ignored), otherwise every record that passes the library's validator, is
+ * published, and whose publish date has come. Anything else (a draft, a ready record, a future
+ * date, a malformed or duplicate record) is left out, so it can't join the graph or be opened.
+ */
+export function parsePublicDiscoveries(raw: unknown, today: string): DiscoveryRecord[] | null {
+  if (typeof raw !== 'object' || raw === null || !Array.isArray((raw as { discoveries?: unknown }).discoveries)) return null;
+  const seen = new Set<string>();
+  const out: DiscoveryRecord[] = [];
+  for (const r of (raw as { discoveries: unknown[] }).discoveries) {
+    if (validateDiscoveryRecord(r, { images: IMAGE_MAP, places: PLACE_MAP }).errors.length > 0) continue;
+    const rec = r as DiscoveryRecord;
+    if (rec.status !== 'published' || !rec.publishDate || rec.publishDate > today || seen.has(rec.id)) continue;
+    seen.add(rec.id);
+    out.push(rec);
+  }
+  return out;
 }
 
 /** An available discovery for the `d` parameter, or null: unknown, malformed and scheduled ids look the same. */
@@ -87,10 +121,11 @@ export const LAYOUTS: Record<number, ReadonlyArray<readonly [number, number]>> =
 
 /** The stars around `id`, at most MAX_STARS, in the graph's order. Empty for unknown ids. */
 export function constellation(world: DiscoveryGraph, id: string): Star[] {
-  const hood = world.neighbourhood(id, { depth: 1, innerLimit: MAX_STARS });
+  const hood = world.neighbourhood(id, { depth: 1, innerLimit: Number.MAX_SAFE_INTEGER });
   if (!hood) return [];
-  const layout = LAYOUTS[hood.inner.length] ?? [];
-  return hood.inner.map((entry, i) => {
+  const inner = chooseStars(id, hood.inner);
+  const layout = LAYOUTS[inner.length] ?? [];
+  return inner.map((entry, i) => {
     const own = entry.relations.find((r) => r.direction === 'outgoing');
     const shown = own ?? entry.relations[0];
     const [x, y] = layout[i];
@@ -102,6 +137,25 @@ export function constellation(world: DiscoveryGraph, id: string): Star[] {
       y,
     };
   });
+}
+
+/**
+ * A curated order for discoveries with more neighbours than the sky shows (Assignment 04
+ * decision 3): the listed neighbours that exist come first, in this order, then the graph's
+ * order fills the rest. Used only when there are more than MAX_STARS neighbours, so a discovery
+ * within the cap keeps exactly the picture it has today. Deterministic: no ranking, no scoring,
+ * nothing random. Neighbours left out of the sky stay reachable from elsewhere (tested).
+ */
+export const STAR_ORDER: Readonly<Record<string, readonly string[]>> = {
+  dreamcast: ['jet-set-radio', 'yu-suzuki', 'evo-moment-37', 'dreamcast-today', 'phantasy-star-online'],
+};
+
+/** The neighbours shown around `id`: all of them within the cap; otherwise the curated order, then the graph's. */
+export function chooseStars<T extends { discovery: { id: string } }>(id: string, inner: readonly T[]): T[] {
+  if (inner.length <= MAX_STARS) return [...inner];
+  const curated = STAR_ORDER[id] ?? [];
+  const first = curated.map((c) => inner.find((x) => x.discovery.id === c)).filter((x): x is T => Boolean(x));
+  return [...first, ...inner.filter((x) => !curated.includes(x.discovery.id))].slice(0, MAX_STARS);
 }
 
 /**
@@ -163,7 +217,27 @@ const NODE_WORDS: Record<ThreadNode['type'], string> = {
 export function kickerOf(d: Discovery): string {
   if (d.kind === 'drop-item' && d.column) return `${COLUMN_META[d.column].name} · Weekly Drop, Issue ${d.edition?.issue ?? ''}`.trim();
   if (d.kind === 'thread-node' && d.nodeType) return NODE_WORDS[d.nodeType];
+  // Standalone: the record's first tag, as a word ("Architecture"), and its year if it has one.
+  if (d.kind === 'standalone') {
+    const tag = d.tags[0] ? d.tags[0].charAt(0).toUpperCase() + d.tags[0].slice(1) : '';
+    return [tag, d.year].filter(Boolean).join(' · ');
+  }
   return '';
+}
+
+/**
+ * A designed object for a work with no photograph (Assignment 04 decision 7), chosen from the
+ * record's own fields, never by id: a film ticket for films, an arcade marquee for games, a
+ * record label for music. Subjects (places, practices, cultures) and anything else stay in
+ * type. Thread objects keep their own label.
+ */
+export type ObjectTemplate = 'ticket' | 'marquee' | 'record';
+export function objectFor(d: Discovery): ObjectTemplate | null {
+  if (d.kind !== 'standalone' || d.image || (d.record as DiscoveryRecord).nature !== 'work') return null;
+  if (d.tags.includes('film')) return 'ticket';
+  if (d.tags.includes('games')) return 'marquee';
+  if (d.tags.includes('music')) return 'record';
+  return null;
 }
 
 /** A thread node's own reference link, named by its site (attribution, not a destination). */
@@ -176,6 +250,8 @@ export function referenceOf(d: Discovery): { href: string; label: string } | nul
 
 /** Look closer: only when there is more than the introduction already shows. */
 export function hasMore(d: Discovery): boolean {
+  // Standalone records always have somewhere to go (their destination), and often credits and sources.
+  if (d.kind === 'standalone') return true;
   if (d.kind !== 'drop-item') return false;
   const item = d.record as DropItem;
   return item.body.some((p) => p.trim().length > 0) || d.sources.length > 0;

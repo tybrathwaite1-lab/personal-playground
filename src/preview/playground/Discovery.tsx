@@ -2,8 +2,8 @@ import { useId, useState, type RefObject } from 'react';
 import { SaveButton } from '../../components/ui';
 import { isSafeUrl } from '../../utils/helpers';
 import type { DropItem } from '../../types/drop';
-import { byId, CreditText, ListeningCard, Photo } from './parts';
-import { canKeep, constellation, discoveryHref, hasMore, keepInput, kickerOf, placeOf, referenceOf, visualFor, type Discovery as D, type DiscoveryGraph, type Place, type Star } from './world';
+import { byId, CreditText, DesignedObject, ListeningCard, Photo } from './parts';
+import { canKeep, constellation, discoveryHref, hasMore, keepInput, kickerOf, objectFor, placeOf, referenceOf, visualFor, type Discovery as D, type DiscoveryGraph, type Place, type Star } from './world';
 
 /** Product shots on white (public-domain studio photographs): shown whole, as objects. */
 const WHITE = new Set(['img-dreamcast-console', 'img-dreamcast-controller-vmu']);
@@ -124,12 +124,13 @@ function Head({ d, heading }: { d: D; heading: RefObject<HTMLHeadingElement> }) 
   const visual = visualFor(d);
   const meta = visual ? byId(visual.id) : undefined;
   const Card = CARDS[d.id];
+  const template = meta || Card ? null : objectFor(d);
   const ref = referenceOf(d);
   const kicker = kickerOf(d);
   const year = d.kind === 'thread-node' ? d.year : undefined;
-  const hasVisual = Boolean(meta || Card);
+  const hasVisual = Boolean(meta || Card || template);
   return (
-    <header className={`pg-disc-head${hasVisual ? '' : ' pg-disc-type'}`} data-visual={meta ? 'photo' : Card ? 'object' : 'type'}>
+    <header className={`pg-disc-head${hasVisual ? '' : ' pg-disc-type'}`} data-visual={meta ? 'photo' : Card || template ? 'object' : 'type'} data-object={template ?? undefined}>
       {meta && visual && (
         <Photo
           image={visual}
@@ -142,6 +143,11 @@ function Head({ d, heading }: { d: D; heading: RefObject<HTMLHeadingElement> }) 
       {!meta && Card && (
         <div className="pg-disc-object">
           <Card />
+        </div>
+      )}
+      {template && (
+        <div className="pg-disc-object">
+          <DesignedObject template={template} title={d.title} by={d.creators[0]} year={d.year} />
         </div>
       )}
       <div className="pg-disc-intro">
@@ -173,10 +179,31 @@ function Head({ d, heading }: { d: D; heading: RefObject<HTMLHeadingElement> }) 
         )}
         {hasMore(d) && (
           <div id={more} className="pg-more" hidden={!open} data-more="">
-            {(d.record as DropItem).body.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-            {d.creators.length > 0 && <p className="pg-more-who">With {list(d.creators)}.</p>}
+            {d.kind === 'drop-item' && (d.record as DropItem).body.map((p, i) => <p key={i}>{p}</p>)}
+            {d.kind !== 'standalone' && d.creators.length > 0 && <p className="pg-more-who">With {list(d.creators)}.</p>}
+            {d.kind === 'standalone' && (d.credits?.length ?? 0) > 0 && (
+              <>
+                <h2 className="pg-more-title">Credits</h2>
+                <ul className="pg-more-credits" data-credits-list="">
+                  {d.credits!.map((c) => (
+                    <li key={`${c.name}-${c.role}`}>
+                      {c.name}
+                      <span className="pg-more-role">, {c.role}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {d.kind === 'standalone' && d.destination && isSafeUrl(d.destination.url) && (
+              <p className="pg-more-go">
+                <a href={d.destination.url} target="_blank" rel="noopener noreferrer" className="pg-go" data-destination="">
+                  <span>Go to {d.destination.label}</span>
+                  <span className="pg-go-arrow" aria-hidden>
+                    ↗
+                  </span>
+                </a>
+              </p>
+            )}
             {d.sources.length > 0 && (
               <>
                 <h2 className="pg-more-title">Sources</h2>

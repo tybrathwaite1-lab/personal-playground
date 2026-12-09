@@ -1061,6 +1061,18 @@
   font: 500 0.75rem/1.3 var(--pg-mono);
   color: rgb(var(--uv-cyan));
 }
+.pg-more-credits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.95rem;
+}
+.pg-more-role {
+  color: rgb(var(--fg-muted));
+}
+.pg-more-go {
+  margin: 1rem 0 0;
+}
 .pg-more-sources {
   list-style: none;
   margin: 0;
@@ -1436,6 +1448,151 @@ a.pg-star:focus-visible .pg-star-dot {
     margin: 1rem 0 0;
     align-self: center;
   }
+}
+
+/* ── Designed objects (Assignment 04): for works with no cleared photograph ──
+   Three restrained templates in the preview's own palette and faces, drawn from the record's
+   title, first credit and year: a record label, a film ticket, an arcade marquee. Decorative
+   only (aria-hidden); never a copy of real artwork. */
+.pg-dobj {
+  position: relative;
+  box-sizing: border-box;
+  box-shadow: 0 1rem 2.2rem rgb(var(--uv-nav) / 0.6);
+  overflow: hidden;
+}
+.pg-dobj-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.pg-dobj-by,
+.pg-dobj-year,
+.pg-dobj-admit {
+  font: 500 0.68rem/1.3 var(--pg-mono);
+}
+
+/* A record: grooves, and a label at the centre. */
+.pg-dobj-record {
+  width: min(100%, 16rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 31%, rgb(var(--fg) / 0.06) 31.5% 32%, transparent 32.5%),
+    repeating-radial-gradient(circle, rgb(var(--fg) / 0.07) 0 1px, transparent 1px 4px),
+    rgb(var(--uv-nav));
+  display: grid;
+  place-items: center;
+}
+.pg-dobj-record::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: -0.275rem 0 0 -0.275rem;
+  border-radius: 50%;
+  background: rgb(var(--uv-nav));
+}
+.pg-dobj-label {
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(var(--uv-orchid));
+  color: rgb(var(--surface));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0 0.9rem 0.6rem;
+  text-align: center;
+  box-sizing: border-box;
+}
+.pg-dobj-record .pg-dobj-title {
+  font: italic 900 0.88rem/1.05 var(--pg-display);
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* The title above the spindle hole, the credit and year below it. */
+.pg-dobj-record .pg-dobj-title {
+  margin-bottom: 1.15rem;
+}
+.pg-dobj-record .pg-dobj-year {
+  opacity: 0.85;
+}
+
+/* A ticket: paper, a perforated stub, notched edges. */
+.pg-dobj-ticket {
+  width: min(100%, 20rem);
+  aspect-ratio: 2 / 1;
+  display: grid;
+  grid-template-columns: 1fr 4.25rem;
+  background: rgb(var(--uv-print));
+  color: rgb(var(--uv-print-ink));
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 0.55rem, rgb(var(--surface)) 0.6rem) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 0.55rem, rgb(var(--surface)) 0.6rem) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 50%, transparent 0.55rem, rgb(var(--surface)) 0.6rem) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 0.55rem, rgb(var(--surface)) 0.6rem) right / 51% 100% no-repeat;
+}
+.pg-dobj-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.9rem 0.9rem 0.9rem 1.3rem;
+  min-width: 0;
+}
+.pg-dobj-ticket .pg-dobj-title {
+  font: italic 900 clamp(1.05rem, 0.9rem + 1vw, 1.4rem) / 1 var(--pg-display);
+}
+.pg-dobj-stub {
+  border-left: 2px dashed rgb(var(--uv-print-ink) / 0.35);
+  display: grid;
+  place-items: center;
+}
+.pg-dobj-stub .pg-dobj-year {
+  rotate: -90deg;
+  font-size: 0.8rem;
+}
+.pg-dobj-admit {
+  color: rgb(var(--uv-print-ink) / 0.7);
+}
+
+/* A marquee: the lit strip above an arcade cabinet's screen. */
+.pg-dobj-marquee {
+  width: min(100%, 22rem);
+  aspect-ratio: 3 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.8rem 1.1rem;
+  text-align: center;
+  border-radius: 6px;
+  border: 2px solid rgb(var(--uv-cyan));
+  background:
+    linear-gradient(180deg, rgb(var(--fg) / 0.08), transparent 40%),
+    radial-gradient(ellipse at 50% 120%, rgb(var(--uv-pink) / 0.35), transparent 70%),
+    rgb(var(--uv-nav));
+  color: rgb(var(--fg));
+  box-shadow:
+    0 0 0 4px rgb(var(--uv-nav)),
+    0 0 22px 2px rgb(var(--uv-cyan) / 0.35),
+    0 1rem 2.2rem rgb(var(--uv-nav) / 0.6);
+}
+.pg-dobj-marquee .pg-dobj-title {
+  font: 700 clamp(1rem, 0.85rem + 1vw, 1.35rem) / 1.1 var(--pg-accent);
+  letter-spacing: 0.01em;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.pg-dobj-marquee .pg-dobj-by {
+  color: rgb(var(--uv-cyan));
 }
 
 @media (prefers-reduced-motion: reduce) {

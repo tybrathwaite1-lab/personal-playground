@@ -26,6 +26,7 @@
  *
  * Usage: npm run build && npx tsx scripts/visual/styleguide.ts [--out dir] [--strict]
  */
+import { readFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -1047,7 +1048,7 @@ async function shellChecks(browser: Browser, origin: string, blocked: Set<string
  * app's Home is checked too). The clock is after Drop issue 3, so the whole issue shows.
  */
 const PG_TIME = '2026-12-08T20:00:00-05:00';
-const PG_STATES: { name: string; tab: string; d?: string; open?: boolean; widths: number[] }[] = [
+const PG_STATES: { name: string; tab: string; d?: string; open?: boolean; fixture?: boolean; widths: number[] }[] = [
   { name: 'home', tab: '', widths: [360, 390, 430, 1280, 1440] },
   { name: 'go-out', tab: 'go-out', widths: [390, 1280] },
   // Assignment 03, the connected world: a crossroads (designed object), its depth opened, a
@@ -1060,7 +1061,17 @@ const PG_STATES: { name: string; tab: string; d?: string; open?: boolean; widths
   { name: 'd-shing02', tab: '', d: 'shing02', widths: [390, 1280] },
   { name: 'd-mf-doom', tab: '', d: 'mf-doom', widths: [360, 390, 430, 1280] },
   { name: 'd-dreamcast', tab: '', d: 'dreamcast', widths: [360, 1280] },
+  // Assignment 04, PR A: standalone discoveries from a fixture discoveries.json (no editorial
+  // record is published): the three designed objects, a photographed record with Look closer
+  // open (credits, destination, sources), and the busy Dreamcast sky in its curated order.
+  { name: 'fx-record-label', tab: '', d: 'fixture-record-label', fixture: true, widths: [360, 390, 430, 1280] },
+  { name: 'fx-film-ticket', tab: '', d: 'fixture-film-ticket', fixture: true, widths: [360, 390, 430, 1280] },
+  { name: 'fx-arcade-marquee', tab: '', d: 'fixture-arcade-marquee', fixture: true, widths: [360, 390, 430, 1280] },
+  { name: 'fx-standalone-closer', tab: '', d: 'nakagin-capsule-tower', fixture: true, open: true, widths: [360, 390, 1280] },
+  { name: 'fx-dreamcast-curated', tab: '', d: 'dreamcast', fixture: true, widths: [360, 1280] },
 ];
+/** The standalone fixture (tests/fixtures/playground), served in place of the build's discoveries.json for fx- states. */
+const PG_FIXTURE = readFileSync(fileURLToPath(new URL('../../tests/fixtures/playground/discoveries.json', import.meta.url)), 'utf8');
 /** A complete journey, captured step by step: in from Home, a loop, a quiet corner, the way back. */
 const PG_JOURNEY: { step: string; act: { star?: string; entry?: string; back?: 'previous' | 'origin' | 'home'; history?: 'back' | 'forward' } }[] = [
   { step: 'enter-from-home', act: { entry: 'nujabes' } },
@@ -1102,6 +1113,7 @@ async function playgroundChecks(browser: Browser, origin: string, blocked: Set<s
         blocked.add(url.host);
         return route.abort('blockedbyclient');
       });
+      if (st.fixture) await ctx.route('**/data/discoveries.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: PG_FIXTURE }));
       const faces: string[] = [];
       ctx.on('request', (r) => /red-hat-display|unbounded/i.test(r.url()) && faces.push(r.url().replace(/^.*\//, '')));
       const { page, errors } = await open(ctx, origin, `#/preview/playground${st.d ? `?d=${st.d}` : st.tab ? `?tab=${st.tab}` : ''}`, PG_TIME);
@@ -1145,6 +1157,21 @@ async function playgroundChecks(browser: Browser, origin: string, blocked: Set<s
       if (shing && (!/-600\.webp$/.test(shing.src) || shing.width > 300)) problems.push(`Shing02 outside its small slot (${shing.src}, ${shing.width}px)`);
       if (st.name === 'home' && images.length !== 9) problems.push(`expected 9 photographs, found ${images.length}`);
       if (st.d) problems.push(...(await skyProblems(page)));
+      if (st.fixture) {
+        // A designed object fits the screen; the curated Dreamcast sky shows the curated five.
+        const obj = await page.evaluate(() => {
+          const o = document.querySelector('[data-template]');
+          if (!o) return null;
+          const b = o.getBoundingClientRect();
+          return { left: b.left, right: b.right, vw: document.documentElement.clientWidth };
+        });
+        if (obj && (obj.left < 0 || obj.right > obj.vw)) problems.push('the designed object is off screen');
+        if (st.d?.startsWith('fixture-') && !obj) problems.push('no designed object');
+        if (st.d === 'dreamcast') {
+          const order = await page.evaluate(() => [...document.querySelectorAll('a.pg-star')].map((a) => a.getAttribute('data-star')).join());
+          if (order !== 'jet-set-radio,yu-suzuki,evo-moment-37,dreamcast-today,phantasy-star-online') problems.push(`curated order: ${order}`);
+        }
+      }
       const loadedFaces = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded' && /Red Hat Display|Unbounded/.test(f.family)).map((f) => `${f.family.replace(/"/g, '')} ${f.weight} ${f.style}`));
       if (!loadedFaces.includes('Red Hat Display 900 italic') || !loadedFaces.includes('Unbounded 700 normal')) problems.push(`display faces not applied: ${loadedFaces.join(', ') || 'none'}`);
       const axe = (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.map((v) => ({

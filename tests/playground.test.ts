@@ -53,11 +53,15 @@ test('an unlisted preview: a hidden route, never in navigation, code-split, its 
   ]);
 });
 
-test('isolated: reads only the public Weekly Drop file; the one thing it can save is a Weekly Drop discovery, through the app’s own Save; tracks nothing', () => {
+test('isolated: reads only the public Weekly Drop file and the public discoveries.json; the one thing it can save is a Weekly Drop discovery, through the app’s own Save; tracks nothing', () => {
   for (const f of files('src/preview/playground')) {
     const s = read(f);
     assert.equal(/localStorage|sessionStorage|indexedDB|document\.cookie/.test(s), false, `${f}: storage`);
-    assert.equal(/fetch\(|sendBeacon|XMLHttpRequest/.test(s), false, `${f}: network`);
+    assert.equal(/sendBeacon|XMLHttpRequest|navigator\.|WebSocket|EventSource|import\(/.test(s), false, `${f}: network`);
+    // Assignment 04 decision 8: one read, in one module, of one public file (published standalone
+    // discoveries). Nothing else in the preview fetches.
+    const fetches = [...s.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]);
+    assert.deepEqual(fetches, f === 'src/preview/playground/standalone.ts' ? ['`${import.meta.env.BASE_URL}${PUBLIC_FILE}`'] : [], `${f}: network`);
     assert.equal(/useStore|useSync|useAppearance|useWeather|usePulse|useAtmosphere/.test(s), false, `${f}: personal app state`);
     // App hooks: only the Weekly Drop's public library (Assignment 03), and only in the shell.
     const hooks = [...s.matchAll(/from '\.\.\/\.\.\/hooks\/([^']+)'/g)].map((m) => m[1]);
@@ -66,6 +70,8 @@ test('isolated: reads only the public Weekly Drop file; the one thing it can sav
     const ui = [...s.matchAll(/import \{([^}]*)\} from '\.\.\/\.\.\/components\/ui'/g)].flatMap((m) => m[1].split(',').map((x) => x.trim()));
     assert.deepEqual(ui, f === 'src/preview/playground/Discovery.tsx' ? ['SaveButton'] : [], `${f}: app components`);
   }
+  assert.match(read('src/preview/playground/standalone.ts'), /export const PUBLIC_FILE = 'data\/discoveries\.json';/, 'the public file the build writes, published records only');
+  assert.doesNotMatch(read('src/preview/playground/standalone.ts'), /method|body:|headers/, 'a plain GET, nothing sent');
   const world = read('src/preview/playground/world.ts');
   assert.match(world, /kind: 'drop' as const/, 'the saved kind is the Weekly Drop’s');
   assert.equal((world.match(/kind: '/g) ?? []).length, 1, 'and no other');

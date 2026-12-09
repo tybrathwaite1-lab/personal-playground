@@ -2,13 +2,13 @@
 
 Prioritised outcomes and milestone scope. Rules for using it are in [PROTOCOL](PROTOCOL.md); the current baseline and active objective are in [STATUS](STATUS.md). A priority here is not implementation authorisation: each objective still needs its own brief and owner approval.
 
-**Reconciled:** 2026-12-08, against `main` at `2d1e405` (PR #65). The owner approved Creative Study 06 as the benchmark and the revised delivery approach the same day (DECISIONS 2026-12-07).
+**Reconciled:** 2026-12-08, against `main` at `fd0073a` (PR #66). The owner approved Creative Study 06 as the benchmark and the revised delivery approach the same day (DECISIONS 2026-12-07).
 
 ## Now
 
 **Phase: creative integration against [Creative Study 06](references/creative-study-06/README.md).**
 
-**Active objective: Creative Integration, Assignment 03: The Connected World** (in review): connected discoveries and the Living Constellation in the unlisted preview, starting from Home's Nujabes object (the first slice of step 3 below; Explore as a destination is still an interim page). Step 2 is complete: Assignment 02, merged as `2d1e405` (PR #65). Step 1 is complete: Assignment 01, merged as `293d435` (PR #64).
+**Active objective: Assignment 04, PR A: the engineering foundation for standalone discoveries** (in review). PR B, the editorial expansion, comes next once separately authorised. Completed so far: step 3's first slice, Assignment 03 (`fd0073a`, PR #66); step 2, Assignment 02 (`2d1e405`, PR #65); and step 1, Assignment 01 (`293d435`, PR #64).
 
 ### Revised implementation sequence (approved direction; each step needs its own brief and approval)
 1. Benchmark preservation and imagery feasibility (Assignment 01).
@@ -96,6 +96,7 @@ Existing GitHub issues remain authoritative for their backlog items; there is no
 | **The Art of Wandering (Creative Build 02)** | Resting cues, quiet metadata, phone orientation, calmer rhythm, forest After hours (#63) | `f3079c1` |
 | **Creative Integration, Assignment 01** | Creative Study 06 benchmark record and imagery feasibility, documentation only (#64) | `293d435` |
 | **Creative Integration, Assignment 02** | The Cultural Entrance: unlisted Ultraviolet shell and Issue One "Loops & Combos" (#65) | `2d1e405` |
+| **Creative Integration, Assignment 03** | The Connected World: discoveries, the Living Constellation and natural endpoints in the unlisted preview (#66) | `fd0073a` |
 
 ## Deferred and on hold
 

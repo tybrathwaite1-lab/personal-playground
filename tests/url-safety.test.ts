@@ -233,7 +233,8 @@ test('every JSX href is a constant, a trusted builder, guarded by isSafeUrl, or 
     'src/preview/living/Living.tsx: local.source.url',
     'src/preview/living/Living.tsx: r.destination.url',
     'src/preview/living/Living.tsx: s.url',
-    // Assignment 03: a discovery's sources and a thread object's reference link (Drop data, https per the Drop validator).
+    // Assignments 03–04: a discovery's sources, a thread object's reference link and a standalone record's destination (https per the validators).
+    'src/preview/playground/Discovery.tsx: d.destination.url',
     'src/preview/playground/Discovery.tsx: ref.href',
     'src/preview/playground/Discovery.tsx: s.url',
   ].sort());
