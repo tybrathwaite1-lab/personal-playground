@@ -5,7 +5,7 @@
   "publishDate": "2026-12-08",
   "title": "Rammellzee",
   "subject": "Rammellzee (1960–2010)",
-  "context": "Rammellzee treated letters as armour. His theory of Gothic Futurism imagined a battle between letters, and he performed in masks and costumes he made himself. A wider audience found him through Wild Style. In 1983 Jean-Michel Basquiat produced 'Beat Bop', Rammellzee's record with K-Rob, and drew its cover for the first pressing on his own Tartown label. In 2020 Supreme made a collection with his estate.",
+  "context": "Rammellzee treated letters as armour. His theory of Gothic Futurism imagined a battle between letters, and he performed in masks and costumes of his own design. A wider audience found him through Wild Style. In 1983 Jean-Michel Basquiat produced 'Beat Bop', Rammellzee's record with K-Rob, and drew its cover for the first pressing on his own Tartown label. In 2020 Supreme made a collection with his estate.",
   "nature": "subject",
   "credits": [],
   "tags": [
@@ -53,8 +53,8 @@
     },
     {
       "to": "mf-doom",
-      "relation": "shares a mask with",
-      "note": "Our pairing: two MCs who performed behind faces they made themselves.",
+      "relation": "performed masked, like",
+      "note": "Our pairing: two MCs who performed behind masks.",
       "basis": "editorial"
     }
   ]
