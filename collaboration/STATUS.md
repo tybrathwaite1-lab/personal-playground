@@ -1,6 +1,6 @@
 # Status
 
-**As of 2026-12-08 (closeout of Assignment 04).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
+**As of 2026-12-09 (Explore creative closeout).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
 
 ## Current verified baseline
 
@@ -23,13 +23,22 @@
 
 ## Recently completed
 
+- **Explore's creative direction approved** (owner, 2026-12-09):
+  - Creative Study 08, "The Exhibition" (PR #71), is Explore's primary creative reference;
+  - Creative Study 07 (PR #70) is design research;
+  - both PRs stay open and unmerged;
+  - the record is in [references/explore-study-08](references/explore-study-08/README.md) and DECISIONS 2026-12-09.
 - **PR #68, Assignment 04 PR B:** eighteen standalone records and thirty relationships (24 documented, 6 editorial); game centers and Nakagin published; Daigo opens Evo Moment #37.
 - **PR #67, Assignment 04 PR A:** the standalone discovery foundation.
 - **PR #66, Assignment 03:** the connected world and the Living Constellation in the unlisted preview.
 
 ## Current phase
 
-**Personal usage and observation** (owner, 2026-12-08). Assignment 04 is complete. No creative or engineering assignment is active, and none begins without a new brief and authorisation.
+**Personal usage and observation** (owner, 2026-12-08). Assignment 04 is complete, and Explore's creative direction is approved (2026-12-09).
+
+- No creative or engineering assignment is active, and none begins without a new brief and authorisation.
+- Explore's refresh cadence and production architecture remain undecided.
+- Pulse development has not begun.
 
 **Scheduled publication (automatic, by the daily deploy):**
 - 2026-12-11: *Jodorowsky's Dune*, *Dark Souls* × *Berserk* (with Drop issue 5);

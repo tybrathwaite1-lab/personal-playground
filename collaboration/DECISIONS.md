@@ -703,3 +703,46 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 
 **Accepted verification limitation:** the discovery link checker could not run without network. A manual reading of all 39 source URLs on 2026-12-08 stands in for it. **Assignment 04 is complete.** The project enters a personal usage and observation period. No further assignment is authorised.
 
+## 2026-12-09 — Workshop IX: Explore's creative direction approved (Creative Studies 07 and 08)
+
+**Studies:**
+- **Creative Study 07** built two isolated Explore prototypes from the same six verified stories: an editorial invitation (A) and a curiosity shop (B). PR #70, head `bc8b188`.
+  - A had the better flow, the clearer hierarchy and the stronger invitations, but felt too close to Home, with a risk of Playground becoming an archive of articles.
+  - B felt unintentionally chaotic.
+- **Creative Study 08** responded with one mobile-first exhibition of varied encounters: listening and decoding, looking closely, playing instruments, extending an idea and stepping through a moment. PR #71, head `3163348`.
+
+**Owner evaluation:**
+- Study 08 successfully differentiated Explore from Home.
+- The Detroit techno drum machine was particularly effective, "like visiting an interactive science museum as a child": discovering how something works, then being able to play with it.
+- Preserve that sense of wonder **without requiring every encounter to be interactive**.
+
+**Approved (owner):**
+- **The three pillars:**
+  - Home — Belonging: make my world feel richer.
+  - Explore — Freedom: make my world feel bigger.
+  - Pulse — Possibility: give me something worth doing.
+- **Explore — Freedom:** a living cultural exhibition that invites visitors to encounter the unfamiliar through observation, listening, play and curiosity.
+- **Principles:**
+  - encounter before explanation;
+  - structure without prescription;
+  - curate the environment, not the journey;
+  - interactivity is an editorial choice, not a technical requirement;
+  - enjoyment must not depend on reading;
+  - obscurity and unexpected discoveries are welcome;
+  - exhibitions evolve through periodic, partial content refreshes;
+  - no urgency, completion pressure or engagement manipulation.
+- **Study 08 is Explore's primary creative reference.** Study 07 is retained as design research. Both are recorded in [references/explore-study-08](references/explore-study-08/README.md).
+- **Both PRs stay open and unmerged** as references. Their branches hold the studies.
+
+**Recorded, not decided:** implementation considerations for accessibility, media rights, mobile audio, content rotation and sustainable editorial production (in the reference).
+
+**Deliberately undecided:** refresh cadence and production architecture.
+
+**Not authorised:**
+- merging #70 or #71;
+- integrating Explore into production;
+- changing application behaviour;
+- starting Pulse development.
+
+**Terminology.** Creative Blueprint V2 §08 uses *Explore* for a level of progressive disclosure ("open the constellation"). The Explore **pillar** approved here is a separate place in Playground. The Blueprint text is left as written.
+
