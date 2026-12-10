@@ -746,3 +746,76 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 
 **Terminology.** Creative Blueprint V2 §08 uses *Explore* for a level of progressive disclosure ("open the constellation"). The Explore **pillar** approved here is a separate place in Playground. The Blueprint text is left as written.
 
+## 2026-12-10 — Assignment 05: creative closeout and foundational philosophy
+
+**Approved (owner).** The creative workshop's outcomes are consolidated into a durable source of truth, [FOUNDATION](FOUNDATION.md). It holds:
+- **the pitch and tagline,** verbatim; future creative workshops begin with it;
+- **why Playground exists,** a short, non-personal statement of the project's motivation, distinct from the refined philosophy (revised in PR #74 Revision 1, see below);
+- **the creative constitution:** personal agency, cultural philosophy and product philosophy;
+- **the three pillars:**
+  - Home — Belonging ("Get into your element");
+  - Explore — Freedom ("Make my world feel bigger");
+  - Pulse — Possibility ("Give me something worth doing");
+  - with discovery as a shared capability, not a fourth destination;
+- **the Constellation's role,** "Home is the expression. The Constellation is the connective tissue.";
+- **cohesion,** "Curate for resonance, not uniformity.";
+- **intentional evolution;**
+- **personalisation** (reflect and expand);
+- **project scale.**
+
+**Pillar references:**
+- [Home direction](references/home-direction/README.md): the revised direction, with the Weekly Drop evolution and the rotating living cover as **proposed concepts**;
+- [Explore](references/explore-study-08/README.md): Studies 07 and 08 closed out;
+- [Pulse](references/pulse-study-09/README.md): **Study 09 (PR #73, reviewed head `05e79d7`) recorded as a successful creative direction,** not production-ready implementation approval.
+
+**Supersession map.** History is preserved; each earlier document keeps its text and gains a status note.
+- **VISION:** the founding pillars (Go Somewhere, Do Something, Discover Something) evolved into Home, Explore and Pulse. The North Star lines and "No goals. No quotas. Just curiosity." remain.
+- **Creative Blueprint V2:**
+  - superseded as the top-level structure: the four qualities (§03) and the blueprint pillars (Living Cover, Living Constellation, My Finds);
+  - the Constellation becomes connective tissue, not a mandatory related-content mechanism;
+  - §08's "Explore" (a disclosure level) stays distinct from the Explore pillar;
+  - still in force: creator credit, imagery (§18), transparency, assisted curation with personal authorship (§18) and what we deliberately avoid.
+- **Living Cover Specification v1:** "the magazine leads" is refined to *the magazine is how we present it; the personal blog is how we want it to feel*. The rotating cover is a proposed concept, not an approved specification.
+- **Editorial Strategy v1:** its identity is refined by FOUNDATION. The publishing gates and open discovery remain.
+- **DECISIONS 2026-12-09:**
+  - Home's objective changes from "Make my world feel richer" to "Get into your element".
+  - Explore's statement gains its 2026-12-10 wording; the first wording is preserved in the Explore reference.
+  - "Periodic, partial refreshes" is clarified as a proposed direction, not an approved schedule or quota.
+
+**Unresolved** (FOUNDATION §10):
+- navigation, entry behaviour and integration architecture;
+- Home presentation;
+- Weekly Drop and living cover cadence and architecture;
+- personalisation architecture;
+- Explore and Pulse production concerns.
+
+**Idea Vault:** the **Shoebox** ("Ephemeral by nature, permanent by choice.") is preserved as a future idea. It is not a pillar, not a roadmap feature and not committed work.
+
+**Engineering debt,** recorded separately in [STATUS](STATUS.md#engineering-debt):
+- the intermittent deploy test failure (suspected cause and proposed remediation, not a conclusive diagnosis);
+- the visual-results folder limit (acknowledged, non-blocking).
+
+No remediation is authorised.
+
+**Proposed next phase** ([ROADMAP](ROADMAP.md)). A proposed sequence, not approved implementation commitments; each step needs its own brief and owner approval:
+1. this closeout's review;
+2. an engineering reliability assignment;
+3. an integration workshop;
+4. a bounded implementation plan;
+5. reviewed increments;
+6. owner usage;
+7. a small trusted-user evaluation with additional distinct Playground profiles.
+
+**Not authorised:**
+- production, navigation, schema, pipeline, personalisation, dependency or infrastructure changes;
+- test remediation;
+- merging or deleting PRs #70, #71 or #73 or their branches;
+- deleting archives.
+
+**Privacy revision (PR #74 Revision 1, owner, 2026-12-10):**
+- The founder's original reflection is **not kept in this public repository**. It is intended for a separate, private Founder's Archive, which is not created here.
+- FOUNDATION §2 now holds a short, non-personal statement of why Playground exists.
+- Personal anecdotes (Home's illustrative examples, the Shoebox's origin) are generalized, keeping their creative meaning.
+- The pitch, tagline, creative constitution and pillar philosophies are unchanged.
+- No Git history was rewritten. Earlier commits of the PR branch remain reachable (see the PR #74 handoff).
+

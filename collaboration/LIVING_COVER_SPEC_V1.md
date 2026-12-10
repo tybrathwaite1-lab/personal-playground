@@ -1,5 +1,7 @@
 # Living Cover Specification v1
 
+> **Evolution, 2026-12-10:** the owner's revised Home direction refines this specification. The rotating living cover (changing emphasis within one collection through the week) is a **proposed concept**, and "the magazine leads" becomes *the magazine is how we present it; the personal blog is how we want it to feel*. See the [Home direction reference](references/home-direction/README.md) and DECISIONS 2026-12-10. The text below is unchanged.
+
 **Status:** approved product direction (owner and ChatGPT, 2026-11-24). It describes where Personal Playground is going. It does not by itself authorize any implementation: each change still needs its own scoped authorization. Known conflicts with what exists today are listed in [HANDOFF](HANDOFF.md) (2026-11-24, creative direction consolidation) and are not resolved here. Companion to [Editorial Strategy v1](EDITORIAL_STRATEGY_V1.md).
 
 Guiding principles:

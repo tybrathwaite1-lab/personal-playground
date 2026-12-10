@@ -11,13 +11,19 @@
 
 | Pillar | Value | Promise | Led by |
 |---|---|---|---|
-| **Home** | Belonging | Make my world feel richer. | Editorial |
+| **Home** | Belonging | Get into your element. (Was "Make my world feel richer" on 2026-12-09; revised 2026-12-10, see [FOUNDATION](../../FOUNDATION.md).) | Editorial |
 | **Explore** | Freedom | Make my world feel bigger. | Experience |
 | **Pulse** | Possibility | Give me something worth doing. | Activity |
 
 Discovery is a shared experience across all three, not a fourth pillar.
 
 ## Approved philosophy
+
+**Current statement** (Assignment 05, 2026-12-10; [FOUNDATION](../../FOUNDATION.md) §4):
+
+> A world beyond your own. A living cultural exhibition that invites you to encounter the unfamiliar through observation, listening, play and curiosity. Its contents evolve. Its atmosphere remains. There is no prescribed journey and nothing to complete.
+
+**As first approved on 2026-12-09** (preserved):
 
 > **Explore — Freedom.** A living cultural exhibition that invites visitors to encounter the unfamiliar through observation, listening, play and curiosity.
 
@@ -27,7 +33,7 @@ Discovery is a shared experience across all three, not a fourth pillar.
 - Interactivity is an editorial choice, not a technical requirement.
 - Enjoyment must not depend on reading.
 - Obscurity and unexpected discoveries are welcome.
-- Exhibitions evolve through periodic, partial content refreshes.
+- Exhibitions evolve through periodic, partial content refreshes. *(Clarified 2026-12-10: partial periodic rotation is a proposed direction, not an approved schedule or a fixed quota.)*
 - No urgency, completion pressure or engagement manipulation.
 
 ## Owner evaluation (2026-12-09)
@@ -142,4 +148,30 @@ These are recorded for a future brief. **None is decided here.**
   - how they are routed, tested and published;
   - how Explore relates to the existing discovery data and preview routes.
 
-Both await a future brief and owner decision. Nothing in Explore is integrated into production, and no Pulse work has begun.
+Both await a future brief and owner decision. Nothing in Explore is integrated into production. (Updated 2026-12-10: Pulse has since completed a creative study, Study 09, PR #73, open and unmerged; see the [Pulse reference](../pulse-study-09/README.md). No Pulse production implementation has begun.)
+
+## Closeout (Assignment 05, 2026-12-10)
+
+**Study outcomes:**
+- **Study 07** showed that changing the visual presentation of articles did not sufficiently distinguish Explore from Home. The owner preferred aspects of the editorial invitation's flow, but considered neither Study 07 direction the final answer.
+- **Study 08** established the stronger direction: a living cultural exhibition built around encounters. The owner particularly enjoyed the Detroit techno drum pattern and compared it to a science museum where learning and play coexist.
+
+**Principles, as consolidated:**
+- Encounter before explanation.
+- Structure without prescription.
+- Curate the environment, not the journey.
+- Interactivity is an editorial choice, not a technical requirement.
+- Explore should remain interesting even when it does not feel like reading.
+- Contents evolve while atmosphere remains recognisable.
+- No prescribed journey and no completion mechanic.
+
+**Unresolved concerns:**
+- authentic media sourcing and rights;
+- accessibility, including **dialog focus containment**;
+- real-device audio behaviour;
+- sustainable encounter production.
+
+Details of each are in "Open implementation considerations" above.
+
+**PRs #70 and #71 and their branches are preserved.** Do not merge or delete them.
+
