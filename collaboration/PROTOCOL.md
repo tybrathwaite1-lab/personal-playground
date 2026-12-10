@@ -21,7 +21,7 @@ Each kind of information has one home. Don't track it anywhere else.
 | [DECISIONS](DECISIONS.md) | Approved decisions, dated. |
 | [IDEA_VAULT](IDEA_VAULT.md) | Deferred ideas. **Not implementation authorisation.** |
 
-The project's foundation (the pitch, the founder's reflection, the creative constitution and the three pillars) lives in [FOUNDATION](FOUNDATION.md), with pillar references under [references/](references/). Earlier creative direction ([Creative Blueprint V2](CREATIVE_BLUEPRINT_V2.md) and the documents it cites) applies where FOUNDATION hasn't superseded it. [VISION](VISION.md) is the original product vision. **Creative workshops begin with the pitch in FOUNDATION §1.** Existing GitHub issues (PP-005, PP-006, PP-007, PP-009, PP-010) remain the record for those backlog items; new work is tracked in the files above, not in new issues, unless the owner asks for one.
+The project's foundation (the pitch, why Playground exists, the creative constitution and the three pillars) lives in [FOUNDATION](FOUNDATION.md), with pillar references under [references/](references/). Earlier creative direction ([Creative Blueprint V2](CREATIVE_BLUEPRINT_V2.md) and the documents it cites) applies where FOUNDATION hasn't superseded it. [VISION](VISION.md) is the original product vision. **Creative workshops begin with the pitch in FOUNDATION §1.** Existing GitHub issues (PP-005, PP-006, PP-007, PP-009, PP-010) remain the record for those backlog items; new work is tracked in the files above, not in new issues, unless the owner asks for one.
 
 ## Delivery rules
 1. **One active implementation objective at a time.** STATUS names it, or says there is none.

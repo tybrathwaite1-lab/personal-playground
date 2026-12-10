@@ -28,17 +28,21 @@ Engineering debt is kept separately, in [STATUS](STATUS.md#engineering-debt). Fu
 
 > Somewhere to go when you have nowhere in particular to be.
 
-The pitch explains what we are building. The foundational philosophy (§3) explains why.
+The pitch explains what we are building. §2 and the foundational philosophy (§3) explain why.
 
-## 2. Why Playground Exists — December 10, 2026
+## 2. Why Playground exists — *Foundational*
 
-*The founder's original reflection, preserved verbatim as a historical record of the project's motivation. It is not an implementation specification or a public-facing marketing statement, and it is kept distinct from the refined philosophy in §3.*
+Much of the internet has become the arbiter of what people should care about and how they should think: ranked lists of the best and worst, virality, clickbait, and repetition of what people already know in slightly different forms.
 
-> Your Playground reflects your taste, not ours. It helps you expand your world without telling you what your world should be. This is kinda what ive been trying to articulate. its not about whats viral or what another user may think. its about you. its not about flooding you with more of what you already know in semi different ways because thats just noise. its about connecting dots you didnt even know existed. its not about telling you what to do, its about letting you know that theres shit out there if you wanna go experience it. or you can just do nothing if thats what you want.
->
-> i just feel like the internet has slowly started becoming the source of truth for what you should care about, how you should think, the best this, the worst that. spammy, click baity, way too objective
->
-> haha this is rant but the idea is in there somewhere
+Playground takes the opposite position:
+- It centres the visitor's own taste, not what is viral or what others think.
+- It connects dots the visitor didn't know existed, rather than adding noise.
+- It lets the visitor know there is something out there to experience, without telling them what to do.
+- Doing nothing is a valid choice.
+
+The refined principles are the creative constitution (§3).
+
+**The original reflection.** The founder's original reflection of December 10, 2026, which this section summarises, is intended for a separate, private Founder's Archive outside this public repository. It is not reproduced here.
 
 ## 3. The creative constitution — *Foundational*
 
@@ -188,7 +192,7 @@ The project remains a low-cost passion project. The goal is:
 - a highly functional proof of concept;
 - then a small number of distinct builds that show the experience can reflect different individuals.
 
-We don't prematurely design a commercial-scale platform. The next-phase sequence is in [ROADMAP](ROADMAP.md).
+We don't prematurely design a commercial-scale platform. A **proposed** next-phase sequence is in [ROADMAP](ROADMAP.md). It is not an approved implementation commitment: each step needs its own brief and owner approval.
 
 ## 10. Unresolved decisions
 

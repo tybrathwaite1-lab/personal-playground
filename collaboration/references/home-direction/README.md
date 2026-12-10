@@ -19,13 +19,13 @@ Home received substantial further creative exploration in the owner-led workshop
 
 ### The emotional range — *Illustrative*
 
-The owner described experiences that illustrate the intended range:
+Everyday experiences illustrate the intended range:
 
-- Playing at an arcade.
+- Playing games for the fun of it.
 - Listening to familiar artists.
-- Eating the same Subway order enjoyed since childhood.
-- Staying up late, doodling and browsing the internet in the glow of a screen.
-- Enjoying a sunny Saturday afternoon, cleaning the apartment, listening to music, getting dressed and putting on a fresh pair of sneakers without necessarily having a destination in mind.
+- Returning to a favourite comfort food.
+- Staying up late, sketching and browsing the internet.
+- A slow weekend afternoon with music on, getting ready with no particular destination in mind.
 
 They illustrate comfort, confidence, appreciation, creativity, energy and personal freedom. They are examples of a feeling, not features or content requirements.
 

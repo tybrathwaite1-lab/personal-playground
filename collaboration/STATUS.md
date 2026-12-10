@@ -30,7 +30,7 @@
 
 **Documentation closeout (Assignment 05) in review.** It consolidates the foundation into [FOUNDATION](FOUNDATION.md).
 
-**Next, each separately authorised** (ROADMAP):
+**Proposed next steps** (ROADMAP; a proposed sequence, not approved commitments, each needing separate authorisation):
 - an engineering reliability assignment;
 - then an integration workshop.
 

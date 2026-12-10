@@ -750,7 +750,7 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 
 **Approved (owner).** The creative workshop's outcomes are consolidated into a durable source of truth, [FOUNDATION](FOUNDATION.md). It holds:
 - **the pitch and tagline,** verbatim; future creative workshops begin with it;
-- **the founder's reflection,** "Why Playground Exists — December 10, 2026", verbatim, as a historical record distinct from the refined philosophy;
+- **why Playground exists,** a short, non-personal statement of the project's motivation, distinct from the refined philosophy (revised in PR #74 Revision 1, see below);
 - **the creative constitution:** personal agency, cultural philosophy and product philosophy;
 - **the three pillars:**
   - Home — Belonging ("Get into your element");
@@ -797,7 +797,7 @@ Home moves ahead of Discovery because it is the primary expression of the direct
 
 No remediation is authorised.
 
-**Next phase** ([ROADMAP](ROADMAP.md)):
+**Proposed next phase** ([ROADMAP](ROADMAP.md)). A proposed sequence, not approved implementation commitments; each step needs its own brief and owner approval:
 1. this closeout's review;
 2. an engineering reliability assignment;
 3. an integration workshop;
@@ -811,4 +811,11 @@ No remediation is authorised.
 - test remediation;
 - merging or deleting PRs #70, #71 or #73 or their branches;
 - deleting archives.
+
+**Privacy revision (PR #74 Revision 1, owner, 2026-12-10):**
+- The founder's original reflection is **not kept in this public repository**. It is intended for a separate, private Founder's Archive, which is not created here.
+- FOUNDATION §2 now holds a short, non-personal statement of why Playground exists.
+- Personal anecdotes (Home's illustrative examples, the Shoebox's origin) are generalized, keeping their creative meaning.
+- The pitch, tagline, creative constitution and pillar philosophies are unchanged.
+- No Git history was rewritten. Earlier commits of the PR branch remain reachable (see the PR #74 handoff).
 

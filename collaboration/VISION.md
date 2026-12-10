@@ -1,6 +1,6 @@
 # Personal Playground — vision
 
-> **Status (2026-12-10):** the project's current source of truth is [FOUNDATION](FOUNDATION.md), which holds the pitch, the founder's reflection, the creative constitution and the three pillars (Home, Explore, Pulse). This file is kept as the original vision. Its founding pillars (Go Somewhere, Do Something, Discover Something) evolved into Home, Explore and Pulse, with discovery as a shared capability (DECISIONS 2026-12-10). Its North Star lines and "No goals. No quotas. Just curiosity." remain in force.
+> **Status (2026-12-10):** the project's current source of truth is [FOUNDATION](FOUNDATION.md), which holds the pitch, why Playground exists, the creative constitution and the three pillars (Home, Explore, Pulse). This file is kept as the original vision. Its founding pillars (Go Somewhere, Do Something, Discover Something) evolved into Home, Explore and Pulse, with discovery as a shared capability (DECISIONS 2026-12-10). Its North Star lines and "No goals. No quotas. Just curiosity." remain in force.
 
 ## North Star
 

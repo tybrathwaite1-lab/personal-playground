@@ -148,13 +148,13 @@ These are recorded for a future brief. **None is decided here.**
   - how they are routed, tested and published;
   - how Explore relates to the existing discovery data and preview routes.
 
-Both await a future brief and owner decision. Nothing in Explore is integrated into production, and no Pulse work has begun.
+Both await a future brief and owner decision. Nothing in Explore is integrated into production. (Updated 2026-12-10: Pulse has since completed a creative study, Study 09, PR #73, open and unmerged; see the [Pulse reference](../pulse-study-09/README.md). No Pulse production implementation has begun.)
 
 ## Closeout (Assignment 05, 2026-12-10)
 
 **Study outcomes:**
 - **Study 07** showed that changing the visual presentation of articles did not sufficiently distinguish Explore from Home. The owner preferred aspects of the editorial invitation's flow, but considered neither Study 07 direction the final answer.
-- **Study 08** established the stronger direction: a living cultural exhibition built around encounters. The owner particularly enjoyed the Detroit techno drum pattern and compared it to a childhood science museum where learning and play coexist.
+- **Study 08** established the stronger direction: a living cultural exhibition built around encounters. The owner particularly enjoyed the Detroit techno drum pattern and compared it to a science museum where learning and play coexist.
 
 **Principles, as consolidated:**
 - Encounter before explanation.

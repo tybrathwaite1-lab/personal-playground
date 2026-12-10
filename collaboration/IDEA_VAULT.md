@@ -64,7 +64,7 @@ Seeded 2026-12-03 from DECISIONS, HANDOFF, ROADMAP, STATUS and the architecture 
 
 ### The Shoebox (working name only)
 
-**Origin.** The owner described periodically returning to an old Tumblr account and finding posts that unexpectedly evoke who they were, where they were and what mattered to them. The significance of those posts often emerged years after they were made. The founder's reflection ([FOUNDATION](FOUNDATION.md) §2) represents the spirit of this idea.
+**Origin.** Old posts and saved fragments on the internet can unexpectedly evoke who someone was, where they were and what mattered to them, and their significance often emerges years after they were made. The motivation in [FOUNDATION](FOUNDATION.md) §2 represents the spirit of this idea.
 
 **Working principles:**
 

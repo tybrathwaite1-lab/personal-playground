@@ -2,11 +2,11 @@
 
 Prioritised outcomes and milestone scope. Rules for using it are in [PROTOCOL](PROTOCOL.md); the current baseline and active objective are in [STATUS](STATUS.md). A priority here is not implementation authorisation: each objective still needs its own brief and owner approval.
 
-**Reconciled:** 2026-12-10, against `main` at `e46482d` (PR #72). The owner approved Creative Study 06 as the benchmark and the revised delivery approach the same day (DECISIONS 2026-12-07).
+**Reconciled:** 2026-12-10, against `main` at `e46482d` (PR #72). Creative Study 06 was approved as the benchmark, with the revised delivery approach, by the owner on 2026-12-07 (DECISIONS 2026-12-07).
 
 ## Next phase (proposed sequence, Assignment 05, 2026-12-10)
 
-The project's foundation is now [FOUNDATION](FOUNDATION.md). The proposed sequence:
+The project's foundation is now [FOUNDATION](FOUNDATION.md). The proposed sequence below is **not an approved implementation commitment**; each step needs its own brief and owner approval:
 
 1. Complete and independently review the documentation closeout (Assignment 05).
 2. Address engineering reliability through a separately approved assignment ([STATUS](STATUS.md#engineering-debt), debt A and B).
@@ -18,7 +18,7 @@ The project's foundation is now [FOUNDATION](FOUNDATION.md). The proposed sequen
 
 **Scale.** A low-cost passion project. The goal is a highly functional proof of concept, then a small number of distinct builds that show the experience can reflect different individuals, not a commercial-scale platform.
 
-**What it supersedes.** This sequence supersedes the revised implementation sequence below as the plan of record. That sequence's completed steps are kept as history.
+**Relation to the earlier sequence.** If the owner approves it, this sequence would replace the revised implementation sequence below as the plan of record. That sequence's completed steps are kept as history.
 
 ## Now
 
