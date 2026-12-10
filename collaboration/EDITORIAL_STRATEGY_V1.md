@@ -1,5 +1,7 @@
 # Editorial Strategy v1
 
+> **Evolution, 2026-12-10:** the identity below is refined by [FOUNDATION](FOUNDATION.md): the three pillars, the creative constitution, and the personal-blog influence on Home. The publishing gates (accuracy, sources, attribution, rights, functioning links) and open discovery remain in force. The text below is unchanged.
+
 **Status:** approved product direction (owner and ChatGPT, 2026-11-24). It describes where Personal Playground is going. It does not by itself authorize any implementation: each change still needs its own scoped authorization. Known conflicts with what exists today are listed in [HANDOFF](HANDOFF.md) (2026-11-24, creative direction consolidation) and are not resolved here.
 
 Guiding principle: **The library has shelves. Curiosity doesn't.**

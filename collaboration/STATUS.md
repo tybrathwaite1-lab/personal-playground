@@ -1,28 +1,22 @@
 # Status
 
-**As of 2026-12-09 (Explore creative closeout).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
+**As of 2026-12-10 (Assignment 05: creative closeout and foundational philosophy, in review).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
 
 ## Current verified baseline
 
-- **`main` at `867bd82b8fea208145b6b3aefde370b6b2ceb7d6`** (PR #68, Assignment 04 PR B: the editorial expansion). Merged 2026-12-08 by owner authorisation, pinned to the approved head `31cd5e3`; the trees are identical (`f2c2b17`).
-- **Post-merge workflows on `867bd82`:**
-  - Deploy to GitHub Pages 48222789251 (production smoke: deployed commit matches; 16 discoveries public as of 2026-12-08, New York date);
-  - Visual check 48222789459 (passed);
-  - Style guide evidence 48222789135 (passed);
-  - **Publish visual results failed** (48223248517, 48223817562): "visual-results has too many folders". The results branch holds 41 folders against the publisher's limit of 40 (`scripts/visual/publish/policy.mjs`), and the guard refuses before its retention step can drop folders of deleted branches. Deployment and production are unaffected; the screenshots remain in each run's evidence bundle. A fix (pruning the results branch or a policy change) needs owner authorisation.
-- **Production** serves `867bd82` (its `version.json`). The preview was smoke-tested there at 375 and 360 px on 2026-12-08:
-  - `discoveries.json` holds 16 published records, none dated after 2026-12-08, with no editor-only fields;
-  - Daigo's object opens Evo Moment #37, which shows its corrected text and three stars;
-  - Dreamcast shows its curated five;
-  - the journeys Madlib → MF DOOM → Rammellzee and game centers → Kowloon → *Ghost in the Shell* work, with the trail;
-  - Look closer shows credits, destination and sources;
-  - there is no horizontal overflow on any page checked;
-  - jazz kissa, Peter Cat, the four scheduled records and an Edition 001 `ready` record all show the "missing" state.
+- **`main` at `e46482df3308f559d1070d656154f2cfb9755452`** (PR #72, the Explore creative closeout, documentation). Merged 2026-12-09 by owner authorisation, pinned to the reviewed head `84961ee`; the trees are identical (`ee6635e`).
+- **Post-merge workflows on `e46482d`:**
+  - Visual check 48393597610, passed.
+  - Style guide evidence 48393597778, passed.
+  - Deploy to GitHub Pages 48393598011: failed on attempt 1 (in its test step), passed on an owner-authorised re-run (attempt 2). The smoke check reported "deployed commit e46482d built 2026-12-09T20:43:58Z ✓ deployed commit matches". See Engineering debt A.
+  - Publish visual results 48394617514 and 48395892711 failed on the folder limit. See Engineering debt B.
+- **Production** serves `e46482d`. Its `version.json` was checked in the browser, and `discoveries.json` held 16 records as of 2026-12-09.
 - **Testing:** real-device verification by Claude remains outstanding.
 - **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
 
 ## Recently completed
 
+- **Creative Study 09, "The Invitation" (Pulse)** (PR #73, head `05e79d7`): evaluated by the owner as a successful creative direction (DECISIONS 2026-12-10). Open and unmerged as a reference; see [references/pulse-study-09](references/pulse-study-09/README.md).
 - **Explore's creative direction approved** (owner, 2026-12-09):
   - Creative Study 08, "The Exhibition" (PR #71), is Explore's primary creative reference;
   - Creative Study 07 (PR #70) is design research;
@@ -34,11 +28,13 @@
 
 ## Current phase
 
-**Personal usage and observation** (owner, 2026-12-08). Assignment 04 is complete, and Explore's creative direction is approved (2026-12-09).
+**Documentation closeout (Assignment 05) in review.** It consolidates the foundation into [FOUNDATION](FOUNDATION.md).
 
-- No creative or engineering assignment is active, and none begins without a new brief and authorisation.
-- Explore's refresh cadence and production architecture remain undecided.
-- Pulse development has not begun.
+**Next, each separately authorised** (ROADMAP):
+- an engineering reliability assignment;
+- then an integration workshop.
+
+**Not active:** no creative or engineering implementation is active. Navigation, integration and personalisation architecture are unresolved.
 
 **Scheduled publication (automatic, by the daily deploy):**
 - 2026-12-11: *Jodorowsky's Dune*, *Dark Souls* × *Berserk* (with Drop issue 5);
@@ -51,6 +47,32 @@
 ## Next decision gate
 
 None scheduled. The owner's observations from personal use inform any next brief.
+
+## Engineering debt
+
+Recorded separately from creative direction (DECISIONS 2026-12-10). **No remediation is authorised;** a separate reliability assignment will address both items after review and owner authorisation.
+
+### A. Intermittent deploy test failure
+
+**Confirmed findings:**
+- After the documentation merge `e46482d`, deploy run 48393598011 failed on attempt 1. In its test step, `tests/discovery-preview.test.ts` ("the build writes both files…") failed its `deterministic` assertion: a second read of `public/data/discoveries.json` returned an empty string.
+- An owner-authorised re-run (attempt 2) of the same commit passed, and production was confirmed serving `e46482d`.
+- `tests/discovery-preview.test.ts` and `tests/discovery-records.test.ts` both run `scripts/discoveries/build.ts`. It writes fixed paths under `public/data` and has no output option.
+- `scripts/test/run.ts` runs test files concurrently (`concurrency: true`, process isolation).
+
+**Suspected cause (not conclusively established):** the two test files' builds overlap, so one test reads a generated discovery file while the other is rewriting it.
+
+**Proposed remediation (not authorised):**
+- An optional build output directory for `build.ts`, keeping the existing `public/data` production default.
+- Isolated temporary directories for the two tests, with their assertions unchanged.
+
+**Risk until fixed:** any deploy, including the scheduled ones that publish dated discoveries, may fail at random in its test step. A failed deploy leaves production unchanged.
+
+### B. Visual publication retention limit
+
+- **The failure.** The Publish visual results workflow has repeatedly failed because the `visual-results` archive exceeds its configured folder limit: 41 against 40, `scripts/visual/publish/policy.mjs`. Recent runs: 48223248517, 48223817562, 48394617514, 48395892711.
+- **Status.** Acknowledged, non-blocking engineering debt. Each run's own CI visual evidence remains available.
+- **Constraints.** No archives, branches or evidence are deleted; no retention policy, guard or security setting is changed.
 
 ## Blockers
 

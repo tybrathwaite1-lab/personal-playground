@@ -7,6 +7,15 @@
 >
 > **Amendment, 2026-12-02:** §18 records the owner-approved direction from the Visual Discovery Audit and Creative Lab 07: an expanded North Star, the creative principles, ownership and curation, cultural and local discovery, and kinds of imagery. Sections 01–17 are unchanged; where §18 adds to them, both apply.
 >
+> **Evolution, 2026-12-10:** [FOUNDATION](FOUNDATION.md) now holds the project's foundation and the three pillars (Home, Explore, Pulse).
+> - **Superseded as top-level structure:** this blueprint's four qualities (§03) and its Living Cover, Living Constellation and My Finds.
+> - **Constellation:** now connective tissue rather than a destination.
+> - **Living Cover:** now a proposed rotating emphasis within Home.
+> - **"Explore" (§08):** a disclosure level, distinct from the Explore pillar.
+> - **Still in force:** creator credit, imagery rules (§18), transparency, assisted curation with personal authorship (§18) and what we deliberately avoid.
+>
+> The map is in DECISIONS 2026-12-10. Sections 01–18 are unchanged.
+>
 > **Related:** [Editorial Strategy v1](EDITORIAL_STRATEGY_V1.md) and [Living Cover Specification v1](LIVING_COVER_SPEC_V1.md) remain in force where they're compatible with this blueprint. The decision record (DECISIONS, 2026-11-24) maps where this blueprint extends, clarifies or supersedes them and lists open questions. The primary interaction reference, [Experience Lab 06](references/experience-lab-06/README.md), is reconstructed and illustrative. The engineering assessment is in [ARCHITECTURE_ASSESSMENT_V2](ARCHITECTURE_ASSESSMENT_V2.md).
 
 ---

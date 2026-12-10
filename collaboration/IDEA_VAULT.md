@@ -60,6 +60,36 @@ Seeded 2026-12-03 from DECISIONS, HANDOFF, ROADMAP, STATUS and the architecture 
 | Quieter page openers on section pages (catalogue numbering such as `03A`, repeated Japanese subtitles) | Experience audit F6 | Owner decision: these are identity elements and are kept for now | — |
 | Feedback buttons' 32 px height (below the 44 px target used elsewhere) | Experience audit, Drop | Layout check on Drop and Pulse | — |
 
+## Future ideas outside the roadmap (Assignment 05, 2026-12-10)
+
+### The Shoebox (working name only)
+
+**Origin.** The owner described periodically returning to an old Tumblr account and finding posts that unexpectedly evoke who they were, where they were and what mattered to them. The significance of those posts often emerged years after they were made. The founder's reflection ([FOUNDATION](FOUNDATION.md) §2) represents the spirit of this idea.
+
+**Working principles:**
+
+> Ephemeral by nature, permanent by choice. The world evolves. The visitor decides what stays.
+
+> Build for the present. Leave room for the past to become meaningful.
+
+**What it might be.** It may eventually let visitors preserve meaningful fragments of their Playground experience, possibly including context, not only isolated content.
+
+**What it is not:**
+- It is not a fourth pillar.
+- It is not an approved roadmap feature, and no engineering resources are committed.
+- No name, placement, storage model or preservation mechanism is final.
+- No manufactured nostalgia, compulsory reflection or retrospective notifications.
+- No collecting scores, rarity mechanics or completion requirements.
+
+**Relation to existing ideas:** separate from My Finds and the Collection (Blueprint V2 §09), and from any existing saving feature.
+
+### Home proposals
+
+| Idea | Origin | What it would need | Status |
+|---|---|---|---|
+| **The Weekly Drop as a small, individually curated collection** (music, art, videos, games, stories, connections; not always an article) | [Home direction](references/home-direction/README.md) | An integration workshop and brief; per-visitor curation without identical selections | Proposed concept |
+| **A rotating living cover** (emphasis changes within one collection through the week) | [Home direction](references/home-direction/README.md) | Decisions on feature count, cadence, scheduling, presentation and architecture | Proposed concept |
+
 ## Explore (from Creative Studies 07 and 08, 2026-12-09; not yet briefed)
 
 | Idea | Origin | What it would need | Status |

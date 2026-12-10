@@ -1,6 +1,24 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-09 (Explore creative closeout)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-10 (Assignment 05: creative closeout and foundational philosophy)
+
+**Documentation only.** New:
+- [FOUNDATION](FOUNDATION.md): the pitch, the founder's reflection, the creative constitution, the three pillars, the Constellation's role, cohesion, intentional evolution, personalisation, scale and unresolved decisions; every section marked by status;
+- [Home direction](references/home-direction/README.md);
+- [Pulse reference](references/pulse-study-09/README.md).
+
+Updated:
+- the Explore reference;
+- status notes on VISION, Creative Blueprint V2, Living Cover Spec v1 and Editorial Strategy v1;
+- PROTOCOL's sources of truth;
+- DECISIONS 2026-12-10, with the supersession map;
+- STATUS, with an Engineering debt section;
+- ROADMAP's next-phase sequence;
+- IDEA_VAULT: the Shoebox and the Home proposals.
+
+**Unchanged:** production behaviour. PRs #70, #71 and #73 stay open and unmerged.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-09 (Explore creative closeout)
 
 **Documentation only:**
 - the approved Explore direction is recorded in [references/explore-study-08](references/explore-study-08/README.md) and DECISIONS 2026-12-09;
