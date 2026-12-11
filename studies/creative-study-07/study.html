@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en" data-default="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explore study</title>
+<meta name="claude:search" content="A creative study for Explore, a section of a personal culture app: two prototypes, an editorial invitation and a curiosity shop, offering the same six illustrated stories. Deep violet pages with drawn objects such as a painted flour-sack poster, a shortwave radio and a chess clock; each opens into a story on white paper with sources and further reading. Resembles an independent magazine or a small curiosities shop.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday, unhurried: an afternoon with nothing to do
+   IDEA something handed to you to read (A) / a small independent shop to look around (B)
+   PICTURE one drawn object per subject: flour-sack poster, Superstudio grid, record and sequencer, tape and oscilloscope, chess clock, shortwave dial
+   COLOUR Ultraviolet night ground and paper-white stories; each object keeps its subject's own colours
+   TYPE Red Hat Display 900 italic for titles, Newsreader for reading, Unbounded for the wordmark
+   LAYOUT A: feature picture left, invitation right, then a short list of others; phone: picture, title, invitation, list.
+          B: an asymmetric shop floor of objects at different scales with paper tags; phone: a staggered two-column floor */
+/*FONTS*/
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:400;font-display:swap;src:url('../../src/styles/fonts/newsreader/newsreader-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Newsreader';font-style:italic;font-weight:400;font-display:swap;src:url('../../src/styles/fonts/newsreader/newsreader-latin-400-italic.woff2') format('woff2')}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url('../../src/styles/fonts/newsreader/newsreader-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Red Hat Display';font-style:italic;font-weight:900;font-display:swap;src:url('../../src/styles/fonts/red-hat-display/red-hat-display-latin-900-italic.woff2') format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url('../../src/styles/fonts/unbounded/unbounded-latin-700-normal.woff2') format('woff2')}
+/*/FONTS*/
+:root{color-scheme:dark;--bg:#19132E;--raised:#221A3E;--deep:#100D20;--ink:#F5EAFF;--muted:#C9B9E5;--rule:#4A3D78;--orchid:#C39AFF;--cyan:#83E3F1;--pink:#FF83B7;--paper:#FAF7FF;--paper-ink:#19132E;--paper-muted:#4f466e;--focus:#83E3F1;
+--display:'Red Hat Display','Arial Black',system-ui,sans-serif;--serif:'Newsreader',Georgia,'Times New Roman',serif;--mark:'Unbounded','Arial Black',system-ui,sans-serif;--ui:system-ui,-apple-system,'Segoe UI',sans-serif;--gut:max(5vw,16px,env(safe-area-inset-left,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased}
+#a-home,#b-home{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+[tabindex="-1"]:focus{outline:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button{font:inherit;color:inherit}
+svg{display:block}
+.wrap{padding-left:var(--gut);padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.word{font:700 15px/1 var(--mark);letter-spacing:-.01em;text-decoration:none;display:inline-flex;align-items:center;gap:.55em}
+.word i{display:inline-block;width:.8em;height:.8em;border:2px solid var(--cyan);border-radius:50%;position:relative}
+.word i::after{content:"";position:absolute;width:.32em;height:2px;background:var(--cyan);right:-.32em;bottom:-.12em;transform:rotate(45deg)}
+.top{display:flex;align-items:center;gap:16px;padding-block:18px}
+.top .aside{color:var(--muted);font:italic 400 16px/1.3 var(--serif)}
+
+/* Study switch: deliberately outside the design (dashed, plain system type) */
+.switch{position:fixed;z-index:50;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:4px;padding:5px;background:#0b0916;border:1.5px dashed #8f86b3;border-radius:12px;font:600 13px/1 var(--ui);color:#e9e3ff;box-shadow:0 6px 20px rgb(0 0 0/.35)}
+.switch span{padding:0 6px 0 4px;color:#b9b0d9;font-weight:500}
+.switch button{border:0;background:transparent;border-radius:8px;padding:9px 11px;min-height:40px;cursor:pointer}
+.switch button[aria-pressed=true]{background:#e9e3ff;color:#0b0916}
+
+/* Objects */
+.obj{position:relative;width:100%}
+.obj svg{width:100%;height:100%}
+
+/* ── A: editorial invitation ── */
+.a-feature{display:grid;gap:0}
+.a-pic{display:block;aspect-ratio:4/3.6;overflow:hidden}
+.a-pic{position:relative}
+.a-pic .obj{position:absolute;inset:0}
+.a-copy{padding:20px var(--gut) 40px}
+.a-copy .top{padding-block:0 18px}
+.kick{font:500 16px/1.35 var(--serif);color:var(--cyan);margin:0 0 10px}
+.a-copy h1{font:italic 900 clamp(40px,min(7.2vw,9.5vh),76px)/.98 var(--display);letter-spacing:-.025em;margin:0 0 18px;text-wrap:balance}
+.dek{font:400 clamp(19px,2vw,22px)/1.45 var(--serif);color:var(--ink);margin:0 0 26px;max-width:34em}
+.read{display:inline-flex;align-items:center;gap:14px;text-decoration:none;background:var(--pink);color:#1b0f22;font:600 17px/1 var(--ui);padding:16px 22px;border-radius:999px}
+.read:hover{background:#ffa1c9}
+.read small{font:400 14px/1 var(--ui);opacity:.8}
+.a-more{padding-block:12px 120px}
+.a-more h2{font:500 22px/1.2 var(--serif);color:var(--muted);margin:0 0 6px;font-style:italic}
+.toc{list-style:none;margin:0;padding:0}
+.toc li{border-top:1px solid var(--rule)}
+.toc a{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:18px;align-items:center;padding:20px 0;text-decoration:none}
+.toc .t{font:500 clamp(22px,2.6vw,30px)/1.12 var(--serif);letter-spacing:-.01em;display:block;margin:2px 0 6px}
+.toc .k{font:400 15px/1.3 var(--serif);color:var(--cyan)}
+.toc .d{font:italic 400 16px/1.4 var(--serif);color:var(--muted);display:block}
+.toc .th{aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--raised)}
+.toc .th .obj{height:100%}
+.toc a:hover .t{text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:5px;text-decoration-thickness:2px}
+@media(min-width:900px){
+.a-feature{grid-template-columns:minmax(0,7fr) minmax(0,5fr);min-height:min(100svh,880px)}
+.a-pic{aspect-ratio:auto;height:100%}
+.a-copy{display:flex;flex-direction:column;justify-content:center;padding:48px var(--gut) 56px clamp(32px,4vw,64px)}
+.a-copy .top{position:absolute;top:0;padding-top:22px}
+.a-side{position:relative}
+.a-more .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;padding-top:56px}
+.a-more h2{position:sticky;top:24px;align-self:start;font-size:26px}
+.toc a{grid-template-columns:minmax(0,1fr) 128px;padding:24px 0}
+}
+
+/* ── B: curiosity shop ── */
+.b-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding-block:20px 6px}
+.b-sign{font:italic 900 clamp(44px,8vw,96px)/.9 var(--display);letter-spacing:-.03em;margin:8px 0 0;width:100%}
+.b-sign em{font-style:inherit;color:var(--orchid)}
+.b-line{font:italic 400 19px/1.4 var(--serif);color:var(--muted);margin:0}
+.floor{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:34px 16px;padding-block:28px 140px;align-items:start}
+.piece{display:block;text-decoration:none;position:relative}
+.piece .obj{border-radius:4px;overflow:hidden;box-shadow:0 18px 30px -18px rgb(0 0 0/.8);transition:transform .25s ease,box-shadow .25s ease}
+.piece:hover .obj,.piece:focus-visible .obj{transform:translateY(-6px) rotate(var(--r,0deg));box-shadow:0 26px 36px -18px rgb(0 0 0/.9)}
+.piece .obj{transform:rotate(var(--r,0deg))}
+.tag{position:relative;display:block;margin:14px 0 0 var(--tx,10px);padding:10px 14px 12px 22px;background:var(--paper);color:var(--paper-ink);border-radius:3px 10px 10px 3px;max-width:19em;transform:rotate(var(--tr,-1deg));box-shadow:0 8px 14px -10px rgb(0 0 0/.9)}
+.tag::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1.5px #b7acd6}
+.tag b{display:block;font:500 18px/1.2 var(--serif)}
+.tag span{display:block;font:italic 400 15px/1.35 var(--serif);color:var(--paper-muted);margin-top:3px}
+.piece:hover .tag b,.piece:focus-visible .tag b{text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:4px}
+.note{font:italic 400 20px/1.4 var(--serif);color:var(--muted);margin:0;padding:18px 0 0;border-top:1px solid var(--rule)}
+.p-ghana{grid-column:1/5;grid-row:1}.p-ghana .obj{aspect-ratio:3/4.2}
+.n1{grid-column:5/7;grid-row:1;align-self:end;font-size:16px}
+.p-numbers{grid-column:2/7;grid-row:2;--r:-1deg}.p-numbers .obj{aspect-ratio:16/10}
+.p-detroit{grid-column:1/4;grid-row:3;--r:2deg}.p-detroit .obj{aspect-ratio:1}
+.p-chess{grid-column:4/7;grid-row:3;margin-top:48px;--r:-2deg}.p-chess .obj{aspect-ratio:1/1.05}
+.p-nhk{grid-column:1/5;grid-row:4}.p-nhk .obj{aspect-ratio:1/1.1}
+.p-superstudio{grid-column:1/7;grid-row:5}.p-superstudio .obj{aspect-ratio:2.2/1}
+.floor .tag{padding:8px 10px 10px 20px}
+@media(max-width:600px){.floor .tag b{font-size:16px}.floor .tag span{font-size:14px}}
+@media(min-width:900px){
+.floor{grid-template-columns:repeat(12,minmax(0,1fr));gap:40px 28px}
+.p-ghana{grid-column:1/5;grid-row:1/3}
+.p-numbers{grid-column:5/10;grid-row:1}
+.p-detroit{grid-column:10/13;grid-row:1;margin-top:64px}
+.p-chess{grid-column:5/8;grid-row:2;margin-top:0}
+.p-nhk{grid-column:8/10;grid-row:2;margin-top:48px}.p-nhk .obj{aspect-ratio:1/1.45}
+.n1{grid-column:10/13;grid-row:2;align-self:center;font-size:20px}
+.p-superstudio{grid-column:3/12;grid-row:3;margin-top:8px}.p-superstudio .obj{aspect-ratio:3/1}
+.floor .tag{padding:10px 14px 12px 22px}
+}
+@media(prefers-reduced-motion:reduce){.piece .obj{transition:none}.piece:hover .obj,.piece:focus-visible .obj{transform:rotate(var(--r,0deg))}}
+
+/* ── Story ── */
+.story{background:var(--paper);color:var(--paper-ink);min-height:100vh}
+.s-band{background:var(--bg);color:var(--ink)}
+.s-band .top{justify-content:space-between}
+.back{display:inline-flex;align-items:center;gap:10px;font:600 16px/1 var(--ui);text-decoration:none;padding:12px 16px 12px 12px;min-height:44px;border-radius:999px;background:var(--raised);border:1px solid var(--rule)}
+.back:hover{border-color:var(--orchid)}
+.s-pic{aspect-ratio:16/8.5;max-height:62vh;width:100%;overflow:hidden}
+.s-pic{position:relative}
+.s-pic .obj{position:absolute;inset:0}
+.s-body{max-width:760px;margin:0 auto;padding:36px var(--gut) 120px}
+.s-body .kick{color:#6a3fb0}
+.s-body h1{font:italic 900 clamp(36px,6vw,64px)/1 var(--display);letter-spacing:-.025em;margin:0 0 18px;text-wrap:balance}
+.s-body .dek{color:var(--paper-ink);font-size:clamp(20px,2.4vw,24px);margin-bottom:34px}
+.s-body h2{font:500 24px/1.25 var(--serif);margin:36px 0 8px}
+.s-body p{font-size:19px;line-height:1.62;margin:0 0 16px}
+.s-body blockquote{margin:22px 0;padding:0 0 0 18px;border-left:3px solid var(--pink);font:italic 400 22px/1.45 var(--serif)}
+.s-end{margin-top:44px;padding-top:24px;border-top:1px solid #d9d1ec;display:grid;gap:28px}
+.s-end h3{font:500 18px/1.3 var(--serif);margin:0 0 10px}
+.s-end ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.s-end li{font:400 16px/1.45 var(--ui);color:var(--paper-muted)}
+.s-end li a{color:var(--paper-ink);font-weight:600;text-decoration-color:#a990d8;text-underline-offset:3px}
+.s-end .ext{font-weight:400;color:var(--paper-muted)}
+.s-body .s-foot{font:400 14px/1.5 var(--ui);color:var(--paper-muted);margin:8px 0 0}
+.story .back.bottom{background:var(--paper-ink);color:var(--paper);border:0;margin-top:30px}
+@media(min-width:900px){.s-end{grid-template-columns:1fr 1fr}.s-pic{aspect-ratio:16/6.5}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="switch" role="group" aria-label="Study view (for review only)"><span>Study</span><button type="button" data-v="a" aria-pressed="false">A Editorial</button><button type="button" data-v="b" aria-pressed="false">B Shop</button></div>
+<script>
+{
+/* ── Shared editorial material: identical in A and B ─────────────────────────────── */
+const STORIES = [
+{ id:'ghana', kick:'Painting, Ghana, the 1980s to the 2000s', title:'Coming tonight, painted on a flour sack',
+  dek:'When travelling video shows reached towns and villages, painters advertised them on recycled flour sacks, and often painted scenes that never appeared on screen.',
+  teaser:'Video-show posters, painted with more nerve than the films had.', mins:4,
+  body:[
+   ['Cinema on a truck','In the late 1980s, mobile cinemas toured Ghanaian villages that had no theatre and often no electricity. Each one travelled with a diesel generator, a VCR and a television or projector loaded onto a truck. In towns, small video centres rented out VHS tapes and screened films too.'],
+   ['A sack and a brush','There were no original posters to hand and nowhere to print new ones, so the clubs hired local artists to paint their advertisements, usually in acrylic on recycled flour sacks. Each poster was a single painting, made to be carried from village to village and hung where people would pass.'],
+   ['Painting what was not there','The painters did not always see the films first, and they did not feel bound by them. One of them, Heavy J, recalled that when a film was dull he “had to do it by my own imagination”. Monsters, fire, gore and supernatural beings filled the canvases. The painter called Leonardo was known best for his gore and fire.'],
+   ['Names like graffiti writers','The artists often worked under noms de plume “with the street style of graffiti artists”: Leonardo, Heavy J, Death is Wonder, D.A. Jasper, Stoger, Socrates. In the 1990s, at the height of the video-club business, several dozen of them were painting posters.'],
+   ['After the boom','Cheap printing and home viewing brought the golden age to an end from the late 1990s into the 2000s. By then the posters had found collectors. Ernie Wolfe published two books of them, Extreme Canvas (2000) and Extreme Canvas 2 (2012), and in 2019 Poster House in New York showed them as Baptized by Beefcake.']],
+  sources:[['Ghanaian film poster','Wikipedia','https://en.wikipedia.org/wiki/Ghanaian_film_poster'],['The unexpected art of Ghana’s hand-painted movie posters','MyJoyOnline','https://www.myjoyonline.com/the-unexpected-art-of-ghanas-hand-painted-movie-posters/'],['Ghana’s handmade movie poster boom','The New York Review of Books','https://www.nybooks.com/daily/2020/01/18/ghanas-handmade-movie-poster-boom/']],
+  further:[['Ghana’s handmade movie poster boom','The New York Review of Books','https://www.nybooks.com/daily/2020/01/18/ghanas-handmade-movie-poster-boom/'],['Hand-painted movie posters from Ghana','Chapman University collections blog','https://blogs.chapman.edu/collections/2015/09/28/hand-painted-movie-posters-from-ghana/']] },
+{ id:'numbers', kick:'Radio, from the Cold War to now', title:'Voices reading numbers into the dark',
+  dek:'For decades, anyone with a shortwave radio could hear a voice reading out strings of numbers. Nobody said who was sending them, or who was listening.',
+  teaser:'Strings of numbers on shortwave, sent to someone.', mins:4,
+  body:[
+   ['What you would hear','Tune across the shortwave bands and you might find a voice reciting numbers, steadily, for minutes at a time. These broadcasts have been heard for decades. They carry no information about where the transmitter is or who the audience might be.'],
+   ['Why numbers','The usual explanation is espionage: messages to agents abroad, encrypted with a one-time pad, a sheet of random digits in groups of five or more. The message is combined with the pad and read out as numbers. Without the recipient’s copy of the pad, it cannot be decoded. Shortwave suits the job because the signals reflect back down to Earth far beyond the horizon, so a station at home can reach a listener in another country.'],
+   ['Evidence in court','The explanation is not only folklore. In the 2001 trial of the Cuban Five, prosecutors showed that coded messages had been sent to the spies by radio and entered into a laptop.'],
+   ['An archive, and a record','In 1997 the London label Irdial-Discs released The Conet Project, four CDs of numbers-station recordings, and made the collection free to download. Wilco sampled one of its tracks on “Poor Places” from Yankee Hotel Foxtrot without permission; the case was settled out of court. The recordings have turned up since in films, records and, in 2022, the game Signalis.']],
+  sources:[['The shortwave numbers mystery','NPR','https://www.npr.org/2004/05/26/3202088/the-shortwave-numbers-mystery'],['Explaining the “mystery” of numbers stations','War on the Rocks','https://warontherocks.com/explaining-the-mystery-of-numbers-stations/'],['The Conet Project','Wikipedia','https://en.wikipedia.org/wiki/The_Conet_Project']],
+  further:[['Numbers Stations','99% Invisible','https://99percentinvisible.org/episode/numbers-stations/'],['Explaining the “mystery” of numbers stations','War on the Rocks','https://warontherocks.com/explaining-the-mystery-of-numbers-stations/']] },
+{ id:'superstudio', kick:'Architecture, Florence, 1966 to 1978', title:'The grid that was meant to cover the Earth',
+  dek:'A group of young Florentine architects drew one endless building running across landscapes and cities, as a warning about where architecture was heading.',
+  teaser:'One endless building, drawn across the world as a warning.', mins:4,
+  body:[
+   ['A manifesto, not a practice','Superstudio was founded in Florence in 1966 by Adolfo Natalini and Cristiano Toraldo di Francia, who had studied at the University of Florence alongside Andrea Branzi of Archizoom. Their first show, Superarchitettura in 1966, became a manifesto of the movement later called Radical Design.'],
+   ['The Continuous Monument','In 1969 they presented the Continuous Monument: a single uniform structure, drawn and collaged so that it ran across deserts, rivers and cities. Dezeen describes it as “a huge grid that could envelop the earth and turn it into a homogenised urban landscape”. It was a model of total urbanisation, made to criticise the planning of its time. In one collage, now in MoMA’s collection, the structure extends Manhattan’s profile across part of the island, its top reflecting the sky.'],
+   ['A grid you can sit at','In 1970 the grid became furniture. The Quaderna range, tables and benches covered in white plastic laminate screen-printed so that they look tiled, is still produced today by Zanotta.'],
+   ['Afterwards','Superstudio took part in MoMA’s 1972 exhibition Italy: The New Domestic Landscape. Its later Fundamental Acts imagined life with no buildings at all, only free movement across natural land. The collective disbanded in 1978. Critics trace its strong geometric line and its megastructures in the early work of Rem Koolhaas and Zaha Hadid, and in Bernard Tschumi’s.']],
+  sources:[['Superstudio','Wikipedia','https://en.wikipedia.org/wiki/Superstudio'],['The Continuous Monument: New York Extrusion Project, 1969','The Museum of Modern Art','https://www.moma.org/collection/works/938'],['Superstudio co-founder Adolfo Natalini dies at 78','Dezeen','https://www.dezeen.com/2020/01/28/superstudio-adolfo-natalini-obituary/']],
+  further:[['The Continuous Monument: New York Extrusion Project','The Museum of Modern Art','https://www.moma.org/collection/works/938'],['Superstudio','Zanotta magazine','https://www.zanotta.com/en-us/magazine/quaderna-50/superstudio']] },
+{ id:'detroit', kick:'Music, Detroit, the 1980s', title:'Three friends from Belleville and a new kind of dance music',
+  dek:'Juan Atkins, Derrick May and Kevin Saunderson met at school outside Detroit and built techno out of Kraftwerk, funk and a radio show that came on late at night.',
+  teaser:'Machines, funk and a late-night radio show.', mins:4,
+  body:[
+   ['After midnight on the radio','Charles Johnson, known on air as the Electrifying Mojo, hosted a long-running late-night show on Detroit radio that mixed electronic music with funk. Kraftwerk, Parliament and Prince were among the records three teenagers from Belleville, a small town outside the city, shared.'],
+   ['Belleville','Kevin Saunderson befriended Juan Atkins and Derrick May at Belleville High School. Atkins went on to form Cybotron with Rick Davis, whom he met at community college; its records included “Alleys of Your Mind” and “Clear” (1983). The futurist Alvin Toffler supplied some of the words, Cybotron and Metroplex among them.'],
+   ['The first techno records','In 1985 Atkins began recording as Model 500 on his own label, Metroplex. Its single “No UFO’s” is generally considered the first techno production. May, recording as Rhythim Is Rhythim, made “Strings of Life” (1987), a classic of both house and techno. Saunderson’s group Inner City, with the singer Paris Grey, crossed over with “Big Fun” in the autumn of 1988.'],
+   ['A name for it','In mid-1988 a UK compilation, Techno! The New Dance Sound of Detroit, compiled by Neil Rushton, introduced the word techno to British audiences. The three are credited with inventing the genre; Underground Resistance, formed by Jeff Mills and Mike Banks, carried it into the 1990s.']],
+  sources:[['Detroit techno','Wikipedia','https://en.wikipedia.org/wiki/Detroit_techno'],['The Belleville Three','Wikipedia','https://en.wikipedia.org/wiki/The_Belleville_Three']],
+  further:[['Detroit techno','Carnegie Hall: Timeline of African American Music','https://timeline.carnegiehall.org/genres/detroit-techno'],['The Belleville Three','Wikipedia','https://en.wikipedia.org/wiki/The_Belleville_Three']] },
+{ id:'nhk', kick:'Music, Tokyo, from 1955', title:'A broadcaster’s laboratory for sounds no one had heard',
+  dek:'Inside Japan’s national broadcaster, composers built music out of oscillators and tape. In 1966 Karlheinz Stockhausen came to Tokyo to make a piece there.',
+  teaser:'Oscillators, tape and a visit from Stockhausen.', mins:4,
+  body:[
+   ['Tape and oscillators','NHK, Japan’s public broadcaster, began experimenting with electronic music on tape in 1955, in a studio set up by its radio producers, engineers and composers. Its equipment was modest and exact: six stepped and three continuously variable sine-wave oscillators, tape recorders, two ring modulators, a 32-band filter, an ondes Martenot, a Monochord and a Melochord.'],
+   ['The principle of seven','Toshiro Mayuzumi and Makoto Moroi’s early piece, known as Variations on the Numerical Principle of Seven, dates from 1956. Like other early NHK works it owed a clear debt to Stockhausen’s Studies I and II. By the late 1950s Toru Takemitsu was a regular in the studio, alongside composers such as Minao Shibata, Toshi Ichiyanagi and Joji Yuasa.'],
+   ['Stockhausen in Tokyo','On his first visit to Japan, in 1966, Stockhausen composed Telemusik at the NHK studio between January and March. He built it from recordings of traditional music from around the world, including Japanese temple music, ring-modulated with electronic sounds and with each other. It was first performed at NHK on 25 April 1966.'],
+   ['','“In this way, symbiotic things can be generated, which have never before been heard.” Karlheinz Stockhausen, on Telemusik']],
+  sources:[['Stockhausen in Japan','Red Bull Music Academy Daily','https://daily.redbullmusicacademy.com/2014/10/stockhausen-in-japan'],['Crosscurrents in early electronic music of Japan','Thom Holmes','https://www.thomholmes.com/post/crosscurrents-in-early-electronic-music-of-japan'],['Telemusik','Wikipedia','https://en.wikipedia.org/wiki/Telemusik']],
+  further:[['Stockhausen in Japan','Red Bull Music Academy Daily','https://daily.redbullmusicacademy.com/2014/10/stockhausen-in-japan'],['Telemusik','IRCAM, Brahms','https://brahms.ircam.fr/en/work/telemusik']] },
+{ id:'chess', kick:'Games, Reykjavík, 1972', title:'The world title moved to a ping-pong room',
+  dek:'In the summer of 1972, the American challenger Bobby Fischer met the Soviet champion Boris Spassky in Reykjavík, in a match followed far beyond the chessboard.',
+  teaser:'Fischer, Spassky and the Match of the Century.', mins:4,
+  body:[
+   ['The Match of the Century','The first game was played on 11 July 1972 at the Laugardalshöll arena in Reykjavík. Spassky, the defending champion, was rated 2660; Fischer, the challenger, 2785. It was played in the middle of the Cold War, and in the United States it was shown on ABC’s Wide World of Sports and on public television.'],
+   ['The game that never happened','Fischer did not appear for game two and forfeited it. For game three, on 16 July, Spassky agreed to play in the back ping-pong room of the arena. Even there Fischer objected to a single closed-circuit camera, wrapped in blankets. He won: his first win ever against Spassky.'],
+   ['Adjourned, then resigned','The twenty-first game began on 31 August and was adjourned after 40 moves. Spassky resigned the next day without resuming play. Fischer won the match 12½ to 8½, the first champion born in the United States, ending, for a while, 24 years of Soviet dominance of the title.']],
+  sources:[['World Chess Championship 1972','Wikipedia (Wikiwand)','https://wikiwand.com/en/World_Chess_Championship_1972'],['50-year anniversary: Fischer–Spassky game 3','Chess.com','https://www.chess.com/article/view/50-year-anniversary-fischer-spassky-game-3']],
+  further:[['The Match of the Century','Chess.com','https://www.chess.com/article/the-match-of-the-century'],['Fischer vs Spassky, 50 years ago','ChessBase','https://en.chessbase.com/post/fischer-vs-spassky-50-years-ago/1']] }
+];
+const BY = Object.fromEntries(STORIES.map(s => [s.id, s]));
+const FEATURE = 'ghana';
+
+/* ── Drawn objects: original artwork made for this study, no third-party imagery ── */
+const rnd = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const OBJ = {
+ghana(){ const r=rnd(7); let weave=''; for(let y=0;y<420;y+=6) weave+=`<line x1="0" y1="${y}" x2="300" y2="${y+r()*2-1}" stroke="#c7b48c" stroke-width="1" opacity=".35"/>`;
+ let rays=''; for(let i=0;i<18;i++){const a=i/18*Math.PI*2; rays+=`<path d="M150 150 L${150+Math.cos(a)*260} ${150+Math.sin(a)*260} L${150+Math.cos(a+.12)*260} ${150+Math.sin(a+.12)*260}Z" fill="#ffcf2e" opacity="${i%2?.85:.55}"/>`;}
+ return `<svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="420" fill="#e8d9b4"/>${weave}
+ <text x="150" y="404" text-anchor="middle" font-family="Arial Black,system-ui" font-size="15" fill="#9a8a68" opacity=".55" letter-spacing="3">FINEST FLOUR  50 KG</text>
+ <g clip-path="url(#gc)"><clipPath id="gc"><path d="M16 18 Q150 10 284 20 L282 372 Q150 382 18 370Z"/></clipPath>
+ <rect width="300" height="420" fill="#b3181b"/>${rays}<circle cx="150" cy="150" r="54" fill="#fff3a6"/>
+ <path d="M30 372 C40 300 70 280 92 250 C104 200 96 160 120 140 C132 128 168 128 180 140 C204 160 196 200 208 250 C230 280 260 300 270 372Z" fill="#12361f"/>
+ <path d="M92 250 C70 220 50 190 36 150 C30 134 46 128 52 142 C64 170 84 196 104 214Z M208 250 C230 220 250 190 264 150 C270 134 254 128 248 142 C236 170 216 196 196 214Z" fill="#12361f"/>
+ <circle cx="134" cy="172" r="9" fill="#ff2a12"/><circle cx="166" cy="172" r="9" fill="#ff2a12"/><circle cx="134" cy="172" r="3" fill="#fff"/><circle cx="166" cy="172" r="3" fill="#fff"/>
+ <path d="M124 198 Q150 218 176 198 Q170 226 150 228 Q130 226 124 198Z" fill="#140c08"/><path d="M128 201 l5 10 l4 -8 l5 11 l4 -10 l4 11 l4 -11 l4 10 l4 -11 l5 9 l3 -8" fill="#fff3a6"/><path d="M110 150 q14 -12 30 -6 M190 150 q-14 -12 -30 -6" stroke="#0b2414" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M60 300 q10 -30 22 0 q10 -24 20 0 q12 -34 24 0" fill="none" stroke="#ff7a1a" stroke-width="7" stroke-linecap="round"/>
+ <path d="M178 312 q10 -30 22 0 q10 -24 20 0 q12 -34 24 0" fill="none" stroke="#ff7a1a" stroke-width="7" stroke-linecap="round"/>
+ <g font-family="Arial Black,Impact,system-ui" font-weight="900" text-anchor="middle" paint-order="stroke" stroke="#140c08" stroke-width="6" stroke-linejoin="round">
+ <text x="150" y="62" font-size="40" fill="#ffe14d" transform="rotate(-3 150 62)">TONIGHT</text>
+ <text x="150" y="350" font-size="27" fill="#fff" transform="rotate(2 150 350)">VIDEO SHOW</text></g></g>
+ <path d="M16 18 Q150 10 284 20 L282 372 Q150 382 18 370Z" fill="none" stroke="#7d6b47" stroke-width="2" stroke-dasharray="6 5"/></svg>`; },
+numbers(){ let scale=''; for(let i=0;i<=40;i++){const x=40+i*8; scale+=`<line x1="${x}" y1="${i%5?112:104}" x2="${x}" y2="122" stroke="#f3e6c4" stroke-width="${i%5?1:1.6}"/>`; if(i%10===0) scale+=`<text x="${x}" y="98" fill="#f3e6c4" font-size="10" font-family="system-ui" text-anchor="middle">${[5,6,7,8,9][i/10]} MHz</text>`;}
+ const r=rnd(19); let pad=''; for(let row=0;row<4;row++){let g=[];for(let k=0;k<4;k++){let s='';for(let d=0;d<5;d++)s+=Math.floor(r()*10);g.push(s);} pad+=`<text x="34" y="${232+row*20}" font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#2b2536" letter-spacing="1.5">${g.join('  ')}</text>`;}
+ let grille=''; for(let y=150;y<196;y+=7) grille+=`<line x1="260" y1="${y}" x2="372" y2="${y}" stroke="#0d0a14" stroke-width="3" stroke-linecap="round"/>`;
+ return `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="nb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3355"/><stop offset="1" stop-color="#241d38"/></linearGradient><linearGradient id="nd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a08"/><stop offset="1" stop-color="#1e1004"/></linearGradient></defs>
+ <rect width="400" height="250" fill="#0e0b1a"/><rect x="10" y="22" width="380" height="190" rx="18" fill="url(#nb)"/><rect x="10" y="22" width="380" height="6" rx="3" fill="#5a4f7a"/>
+ <rect x="30" y="80" width="340" height="52" rx="6" fill="url(#nd)"/><rect x="30" y="80" width="340" height="52" rx="6" fill="#ffb23e" opacity=".12"/>${scale}
+ <line x1="241" y1="84" x2="241" y2="128" stroke="#ff4d3d" stroke-width="2.5"/><circle cx="241" cy="84" r="3" fill="#ff4d3d"/>
+ <text x="32" y="60" fill="#c9b9e5" font-family="system-ui" font-size="11" letter-spacing="2">SHORTWAVE</text>
+ <circle cx="90" cy="170" r="26" fill="#1a1528"/><circle cx="90" cy="170" r="20" fill="#2e2742"/><line x1="90" y1="170" x2="104" y2="158" stroke="#f3e6c4" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="170" cy="170" r="18" fill="#1a1528"/><circle cx="170" cy="170" r="13" fill="#2e2742"/><line x1="170" y1="170" x2="160" y2="160" stroke="#f3e6c4" stroke-width="2.5" stroke-linecap="round"/>
+ <rect x="252" y="142" width="128" height="60" rx="8" fill="#17121f"/>${grille}
+ <g transform="rotate(-4 200 250)"><rect x="20" y="206" width="330" height="96" fill="#f4efe2"/><line x1="20" y1="212" x2="350" y2="212" stroke="#d8cfbb"/>${pad}</g></svg>`; },
+superstudio(){ const L=(a,b,t)=>a+(b-a)*t; const P=t=>Math.pow(t,1.6);
+ let grid=''; for(let i=0;i<=22;i++){const t=P(i/22); const x=L(-20,470,t), y1=L(86,118,t), y2=L(196,134,t); grid+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#b9b4cc" stroke-width="${L(1.6,.5,t)}"/>`;}
+ for(let j=1;j<6;j++){const u=j/6; grid+=`<line x1="-20" y1="${L(86,196,u)}" x2="470" y2="${L(118,134,u)}" stroke="#b9b4cc" stroke-width="1"/>`;}
+ let tg=''; for(let i=0;i<=22;i++){const t=P(i/22); const x=L(-20,470,t); tg+=`<line x1="${x}" y1="${L(86,118,t)}" x2="${x+L(26,4,t)}" y2="${L(60,114,t)}" stroke="#ffffff" stroke-width=".8" opacity=".6"/>`;}
+ return `<svg viewBox="0 0 440 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa6e2"/><stop offset=".75" stop-color="#f2d6c6"/></linearGradient><linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe3fb"/><stop offset="1" stop-color="#f6e2d8"/></linearGradient><linearGradient id="sf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d6e6"/></linearGradient></defs>
+ <rect width="440" height="200" fill="url(#ss)"/>
+ <path d="M0 112 L40 98 L70 106 L120 84 L170 104 L210 96 L260 110 L320 100 L380 112 L440 106 L440 200 L0 200Z" fill="#a58fb3"/>
+ <path d="M0 150 L90 128 L180 140 L260 126 L340 136 L440 128 L440 200 L0 200Z" fill="#c9a77e"/>
+ <path d="M-20 86 L6 60 L474 114 L470 118Z" fill="url(#st)"/>${tg}
+ <path d="M-20 86 L470 118 L470 134 L-20 196Z" fill="url(#sf)"/>${grid}
+ <path d="M-20 196 L470 134 L470 140 L-20 204Z" fill="#7c6a8f" opacity=".55"/>
+ <path d="M0 200 L440 200 L440 170 Q300 180 200 196 Z" fill="#9a7c5a"/></svg>`; },
+detroit(){ let steps=''; const on=[1,0,0,1,0,1,0,0,1,0,1,1,0,1,0,0, 0,0,1,0,0,0,1,0,0,0,1,0,0,1,0,1, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+ for(let row=0;row<3;row++) for(let c=0;c<16;c++){const v=on[row*16+c]; steps+=`<rect x="${22+c*22}" y="${232+row*24}" width="16" height="16" rx="3" fill="${v?(row===2?'#83E3F1':'#FF83B7'):'#2f2650'}"/>`;}
+ let grooves=''; for(let rr=40;rr<150;rr+=5) grooves+=`<circle cx="230" cy="130" r="${rr}" fill="none" stroke="#2a2a33" stroke-width="1"/>`;
+ return `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="320" fill="#120f1f"/>
+ <circle cx="230" cy="130" r="150" fill="#0b0b10"/>${grooves}<path d="M230 -20 A150 150 0 0 1 380 130" fill="none" stroke="#fff" stroke-width="10" opacity=".06"/>
+ <circle cx="230" cy="130" r="40" fill="#C39AFF"/><circle cx="230" cy="130" r="4" fill="#0b0b10"/><text x="230" y="112" text-anchor="middle" font-family="system-ui" font-size="9" fill="#19132E">SIDE A</text><text x="230" y="156" text-anchor="middle" font-family="system-ui" font-size="9" fill="#19132E">33⅓</text>
+ <rect x="0" y="0" width="150" height="320" fill="#e9e1f7"/><rect x="0" y="0" width="150" height="320" fill="#C39AFF" opacity=".28"/>
+ <path d="M18 40 h110 M18 64 h80 M18 88 h96" stroke="#19132E" stroke-width="9" stroke-linecap="square"/>
+ <rect x="10" y="218" width="380" height="92" rx="8" fill="#1d1733"/>${steps}</svg>`; },
+nhk(){ let wave=''; for(let x=0;x<=150;x+=3) wave+=`${x?'L':'M'}${126+x} ${88+Math.sin(x/9)*18*Math.sin(x/55)}`;
+ let wave2=''; for(let x=0;x<=150;x+=3) wave2+=`${x?'L':'M'}${126+x} ${88+Math.sin(x/4)*8}`;
+ const reel=(cx,cy)=>{let sp=''; for(let i=0;i<3;i++){const a=i*Math.PI*2/3; sp+=`<path d="M${cx} ${cy} L${cx+Math.cos(a-.35)*34} ${cy+Math.sin(a-.35)*34} A34 34 0 0 1 ${cx+Math.cos(a+.35)*34} ${cy+Math.sin(a+.35)*34}Z" fill="#100d20"/>`;} return `<circle cx="${cx}" cy="${cy}" r="56" fill="#3a2f22"/><circle cx="${cx}" cy="${cy}" r="48" fill="#cfd3da"/>${sp}<circle cx="${cx}" cy="${cy}" r="8" fill="#8b8f99"/>`;};
+ return `<svg viewBox="0 0 300 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="340" fill="#1f2a2a"/><rect x="14" y="14" width="272" height="312" rx="10" fill="#d8d2c2"/><rect x="14" y="14" width="272" height="8" rx="4" fill="#ece7da"/>
+ ${reel(84,88)}${reel(216,88)}<path d="M84 144 L120 176 L180 176 L216 144" fill="none" stroke="#3a2f22" stroke-width="3"/><rect x="132" y="168" width="36" height="16" rx="3" fill="#6d6a62"/>
+ <rect x="110" y="196" width="168" height="118" rx="8" fill="#2a2a26"/><rect x="118" y="204" width="152" height="102" rx="6" fill="#0c1f17"/>
+ <g transform="translate(0,166)"><path d="M126 88 H278 M200 40 V136" stroke="#1d4a36" stroke-width="1"/><path d="${wave}" fill="none" stroke="#6cf0a8" stroke-width="2"/><path d="${wave2}" fill="none" stroke="#6cf0a8" stroke-width="1" opacity=".45"/></g>
+ <g>${[0,1,2].map(i=>`<circle cx="${40}" cy="${214+i*34}" r="12" fill="#2a2a26"/><line x1="40" y1="${214+i*34}" x2="${40+Math.cos(i*1.3+1)*9}" y2="${214+i*34+Math.sin(i*1.3+1)*9}" stroke="#ece7da" stroke-width="2.5" stroke-linecap="round"/>`).join('')}</g>
+ <text x="64" y="318" font-family="system-ui" font-size="9" fill="#6d6a62" letter-spacing="1.5">OSC 7</text></svg>`; },
+chess(){ const face=(cx,cy,a)=>{let t=''; for(let i=0;i<12;i++){const q=i/12*Math.PI*2; t+=`<line x1="${cx+Math.cos(q)*34}" y1="${cy+Math.sin(q)*34}" x2="${cx+Math.cos(q)*40}" y2="${cy+Math.sin(q)*40}" stroke="#19132E" stroke-width="${i%3?1.5:3}"/>`;} return `<circle cx="${cx}" cy="${cy}" r="46" fill="#f6f1e4"/><circle cx="${cx}" cy="${cy}" r="46" fill="none" stroke="#c9a96a" stroke-width="4"/>${t}<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*30}" y2="${cy+Math.sin(a)*30}" stroke="#19132E" stroke-width="3.5" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a*3.1)*22}" y2="${cy+Math.sin(a*3.1)*22}" stroke="#19132E" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#b3181b"/>`;};
+ let board=''; for(let r=0;r<3;r++) for(let c=0;c<8;c++) board+=`<rect x="${20+c*45}" y="${266+r*45}" width="45" height="45" fill="${(r+c)%2?'#6b4a2e':'#e6d3ad'}"/>`;
+ return `<svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="420" fill="#26203b"/>${board}
+ <path d="M150 300 q-8 -30 10 -44 q-14 -10 0 -22 q14 -6 22 8 q10 18 -8 30 q10 14 4 28Z" fill="#141019"/>
+ <path d="M290 320 c0 -26 10 -40 10 -56 a14 14 0 1 1 20 0 c0 16 10 30 10 56Z" fill="#f6f1e4"/>
+ <path d="M56 236 L72 96 L328 96 L344 236Z" fill="#7a4b26"/><path d="M56 236 L344 236 L344 252 L56 252Z" fill="#5b371b"/><path d="M72 96 L328 96 L326 110 L74 110Z" fill="#9a6435"/>
+ <rect x="120" y="72" width="24" height="26" rx="4" fill="#c9a96a"/><rect x="256" y="80" width="24" height="18" rx="4" fill="#c9a96a"/>
+ ${face(140,170,-1.2)}${face(260,170,-.4)}<path d="M146 130 l10 -12 l4 10z" fill="#b3181b"/>
+ </svg>`; }
+};
+const GROUND = {ghana:'#e8d9b4',numbers:'#0e0b1a',superstudio:'#9cc4ef',detroit:'#120f1f',nhk:'#1f2a2a',chess:'#26203b'};
+const obj = (id, fit) => { let svg = OBJ[id](); if (fit === 'meet') svg = svg.replace(/preserveAspectRatio="[^"]+"/, 'preserveAspectRatio="xMidYMid meet"'); return `<div class="obj" style="background:${GROUND[id]}">${svg}</div>`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── Views ── */
+const app = document.getElementById('app');
+const mark = '<a class="word" href="#{v}"><i></i>Explore</a>';
+function viewA(){
+ const f = BY[FEATURE];
+ const others = STORIES.filter(s => s.id !== FEATURE);
+ return `<main id="a-home"><section class="a-feature" aria-labelledby="a-feat">
+  <a class="a-pic" href="#a-${f.id}" data-open="${f.id}" tabindex="-1" aria-hidden="true" style="background:${GROUND[f.id]}">${obj(f.id, f.id === 'ghana' ? 'meet' : '')}</a>
+  <div class="a-side"><div class="a-copy"><div class="top">${mark.replace('{v}','a')}<span class="aside">for a slow afternoon</span></div>
+   <p class="kick">${esc(f.kick)}</p><h1 id="a-feat">${esc(f.title)}</h1><p class="dek">${esc(f.dek)}</p>
+   <p><a class="read" href="#a-${f.id}" data-open="${f.id}">Read the story <small>${f.mins} min</small></a></p></div></div></section>
+  <section class="a-more" aria-labelledby="a-more-h"><div class="wrap"><h2 id="a-more-h">Or wander somewhere else</h2>
+  <ul class="toc">${others.map(s => `<li><a href="#a-${s.id}" data-open="${s.id}"><span><span class="k">${esc(s.kick)}</span><span class="t">${esc(s.title)}</span><span class="d">${esc(s.teaser)}</span></span><span class="th" aria-hidden="true">${obj(s.id)}</span></a></li>`).join('')}</ul></div></section></main>`;
+}
+const SHOP = ['ghana','numbers','detroit','chess','nhk','superstudio'];
+const TILT = {ghana:['-1.5deg','14px'],numbers:['1deg','40px'],detroit:['-2deg','0px'],chess:['2deg','24px'],nhk:['-1deg','6px'],superstudio:['1.2deg','30%']};
+function viewB(){
+ return `<main id="b-home"><header class="wrap b-head">${mark.replace('{v}','b')}<h1 class="b-sign">Curiosities<em>.</em></h1><p class="b-line">Look around. Everything here opens.</p></header>
+ <div class="wrap"><div class="floor">${SHOP.map(id => { const s = BY[id]; return `<a class="piece p-${id}" href="#b-${id}" data-open="${id}" style="--tr:${TILT[id][0]};--tx:${TILT[id][1]}">${obj(id)}<span class="tag"><b>${esc(s.title)}</b><span>${esc(s.teaser)}</span></span></a>`; }).join('')}
+ <p class="note n1">Nothing here is in any order. Pick something up.</p></div></div></main>`;
+}
+function viewStory(v, s){
+ const back = v === 'a' ? 'Back to Explore' : 'Back to the shop';
+ return `<article class="story" aria-labelledby="s-title"><div class="s-band"><div class="wrap top"><a class="back" href="#${v}" data-back>← ${back}</a>${mark.replace('{v}',v)}</div><div class="s-pic" style="background:${GROUND[s.id]}">${obj(s.id, s.id === 'ghana' || s.id === 'nhk' || s.id === 'chess' ? 'meet' : '')}</div></div>
+ <div class="s-body"><p class="kick">${esc(s.kick)}</p><h1 id="s-title" tabindex="-1">${esc(s.title)}</h1><p class="dek">${esc(s.dek)}</p>
+ ${s.body.map(([h,p]) => h ? `<h2>${esc(h)}</h2><p>${esc(p)}</p>` : `<blockquote>${esc(p)}</blockquote>`).join('')}
+ <div class="s-end"><section><h3>Read further</h3><ul>${s.further.map(([t,pub,u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a> <span class="ext">${esc(pub)}, opens in a new tab</span></li>`).join('')}</ul></section>
+ <section><h3>Where these facts come from</h3><ul>${s.sources.map(([t,pub,u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>, ${esc(pub)}</li>`).join('')}</ul></section></div>
+ <p class="s-foot">Creative Study 07 material, checked against the sources above on 9 December 2026. The drawing is an original object made for the study.</p>
+ <a class="back bottom" href="#${v}" data-back>← ${back}</a></div></article>`;
+}
+
+/* ── Routing: #a, #b, #a-<story>, #b-<story>. Browsing context kept per view. ── */
+const saved = { a: { y: 0, from: null }, b: { y: 0, from: null } };
+let current = null;
+function parse(){ const h = location.hash.slice(1); const m = /^([ab])(?:-([a-z]+))?$/.exec(h); if (!m) return { v: document.documentElement.dataset.default || 'a', id: null }; return { v: m[1], id: m[2] && BY[m[2]] ? m[2] : null }; }
+function render(){
+ const r = parse();
+ if (current && !current.id) saved[current.v].y = window.scrollY;
+ if (r.id) { if (!current || current.v !== r.v || current.id) {} saved[r.v].from = r.id; app.innerHTML = viewStory(r.v, BY[r.id]); document.title = BY[r.id].title + ' · Explore study'; window.scrollTo(0, 0); document.getElementById('s-title').focus({ preventScroll: true }); }
+ else { app.innerHTML = r.v === 'a' ? viewA() : viewB(); document.title = (r.v === 'a' ? 'A Editorial' : 'B Curiosity shop') + ' · Explore study';
+   const back = current && current.id && current.v === r.v;
+   window.scrollTo(0, back ? saved[r.v].y : 0);
+   if (back) { const el = app.querySelector(`[data-open="${current.id}"]:not([tabindex="-1"])`); if (el) el.focus({ preventScroll: true }); } }
+ document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === r.v)));
+ current = r;
+}
+let pushed = 0;
+app.addEventListener('click', e => {
+ const open = e.target.closest('[data-open]'); if (open && current && !current.id) { saved[current.v].y = window.scrollY; pushed++; return; }
+ const back = e.target.closest('[data-back]'); if (back && pushed > 0) { e.preventDefault(); pushed--; history.back(); }
+});
+document.querySelector('.switch').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; const r = parse(); if (r.v === b.dataset.v && !r.id) return; if (current && !current.id) saved[current.v].y = window.scrollY; pushed = 0; location.hash = b.dataset.v; });
+window.addEventListener('hashchange', render);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (!/^#[ab](-[a-z]+)?$/.test(location.hash)) history.replaceState(null, '', '#' + (document.documentElement.dataset.default || 'a'));
+render();
+}
+</script>
+</body>
+</html>
