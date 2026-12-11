@@ -14,7 +14,12 @@
  * PR 3; src/discovery/preview.ts): ready records (never drafts) through the same allowlist, with
  * no status or publish date, read only by #/preview/living. discoveries.json is unaffected.
  *
- * Usage: npx tsx scripts/discoveries/build.ts [--strict] [--today YYYY-MM-DD]
+ * Usage: npx tsx scripts/discoveries/build.ts [--strict] [--today YYYY-MM-DD] [--out-dir DIR]
+ *
+ * --out-dir writes both files under DIR (DIR/discoveries.json, DIR/preview/living.json) instead of
+ * the default public/data. Inputs are unchanged. Tests use it with a fresh temporary directory each,
+ * so concurrent test processes never share, truncate or overwrite each other's output and never
+ * touch the real public/data files (Assignment 06, PR A).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,6 +40,15 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(today ?? '')) {
   console.log(`✗ --today must be YYYY-MM-DD (got ${String(today)})`);
   process.exit(1);
 }
+const oi = process.argv.indexOf('--out-dir');
+const OUT = oi > 0 ? process.argv[oi + 1] : 'public/data';
+if (!OUT || OUT.startsWith('--')) {
+  console.log(`✗ --out-dir needs a directory (got ${String(OUT)})`);
+  process.exit(1);
+}
+const PUBLIC_FILE = join(OUT, 'discoveries.json');
+const PREVIEW_DIR = join(OUT, 'preview');
+const PREVIEW_FILE = join(PREVIEW_DIR, 'living.json');
 
 let errorCount = 0;
 const valid: DiscoveryRecord[] = [];
@@ -90,14 +104,14 @@ const file = publicDiscoveryFile(
 );
 const shippable = file.discoveries;
 
-mkdirSync('public/data', { recursive: true });
-writeFileSync('public/data/discoveries.json', JSON.stringify(file, null, 2) + '\n');
+mkdirSync(OUT, { recursive: true });
+writeFileSync(PUBLIC_FILE, JSON.stringify(file, null, 2) + '\n');
 const preview = previewDiscoveryFile(valid.filter((r) => !colliding.has(r.id)), today);
-mkdirSync('public/data/preview', { recursive: true });
-writeFileSync('public/data/preview/living.json', JSON.stringify(preview, null, 2) + '\n');
+mkdirSync(PREVIEW_DIR, { recursive: true });
+writeFileSync(PREVIEW_FILE, JSON.stringify(preview, null, 2) + '\n');
 const by = (s: string) => valid.filter((r) => r.status === s).length;
 console.log(
-  `Discoveries: ${files.length} records (${by('draft')} draft, ${by('ready')} ready, ${by('published')} published), ${shippable.length} public as of ${today}, ${errorCount} errors → public/data/discoveries.json`,
+  `Discoveries: ${files.length} records (${by('draft')} draft, ${by('ready')} ready, ${by('published')} published), ${shippable.length} public as of ${today}, ${errorCount} errors → ${PUBLIC_FILE}`,
 );
-console.log(`Preview (unlisted, #/preview/living): ${preview.discoveries.length} records → public/data/preview/living.json`);
+console.log(`Preview (unlisted, #/preview/living): ${preview.discoveries.length} records → ${PREVIEW_FILE}`);
 if (strict && errorCount > 0) process.exit(1);
