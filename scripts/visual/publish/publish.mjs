@@ -17,7 +17,11 @@
  *      regular file at an expected path and every folder must re-validate (meta, report,
  *      JPEGs), otherwise the publish fails closed. Fetch failures fail closed; only a branch
  *      that is absent from the remote starts empty;
- *   7. refuse stale runs (an older run id than the results already published for the branch),
+ *   7. refuse stale runs (an older run id than the results already published for the branch);
+ *      apply retention (deleted branches, non-standard captures, replacement, then oldest-first
+ *      eviction to stay within the folder, file and byte limits: policy.planRetention);
+ *      verify that any historical evidence leaving the archive is preserved, identically, under
+ *      the approved annotated tag (verifyPreserved); check the output limits on the exact tree;
  *      re-check freshness, build a brand-new tree from validated blobs plus regenerated
  *      REPORT.md/README.md, and push one parentless commit with --force-with-lease.
  * Nothing from the artifact or the results branch is ever executed, checked out, or used as
@@ -38,6 +42,7 @@ import { readZip } from './zip.mjs';
 import {
   HARNESS_PATHS,
   LIMITS,
+  PRESERVED_ARCHIVE,
   RESULTS_BRANCH,
   ZIP_LIMITS,
   PolicyError,
@@ -47,6 +52,11 @@ import {
   matrixGaps,
   metaJson,
   parseMeta,
+  parseReport,
+  peeledTag,
+  planRetention,
+  checkOutputLimits,
+  possiblyHistorical,
   renderIndex,
   renderReport,
   resultPath,
@@ -55,6 +65,29 @@ import {
   text,
   validateContents,
 } from './policy.mjs';
+
+/**
+ * Test-only overrides (tests/visual-publish-e2e.test.ts), honoured only when PUBLISH_GIT_URL is
+ * a local file:// repository and otherwise refused, so they are inert in the real workflow
+ * (which sets neither). Limits can only be tightened, never loosened.
+ * @param {string} gitUrl
+ */
+function testOverrides(gitUrl) {
+  const rawLimits = process.env.PUBLISH_TEST_LIMITS;
+  const rawPreserved = process.env.PUBLISH_TEST_PRESERVED;
+  if ((rawLimits || rawPreserved) && !gitUrl.startsWith('file://')) throw new Error('test overrides are only allowed against a local file:// repository');
+  const limits = { maxFolders: LIMITS.maxFolders, maxImportFolders: LIMITS.maxImportFolders, maxResultFiles: LIMITS.maxResultFiles, maxResultBytes: LIMITS.maxResultBytes };
+  if (rawLimits) {
+    for (const [k, v] of Object.entries(JSON.parse(rawLimits))) {
+      if (!(k in limits) || !Number.isSafeInteger(v) || v < 1 || v > limits[/** @type {keyof typeof limits} */ (k)]) throw new Error(`bad test limit ${k}`);
+      limits[/** @type {keyof typeof limits} */ (k)] = /** @type {number} */ (v);
+    }
+  }
+  /** @type {{ ref: string, commit: string, publishedThrough: string }} */
+  const preserved = rawPreserved ? JSON.parse(rawPreserved) : PRESERVED_ARCHIVE;
+  if (!/^refs\/tags\/[A-Za-z0-9._/-]+$/.test(preserved.ref) || !/^[0-9a-f]{40}$/.test(preserved.commit) || !Number.isFinite(Date.parse(preserved.publishedThrough))) throw new Error('bad preserved archive');
+  return { limits, preserved };
+}
 
 const env = (/** @type {string} */ k) => {
   const v = process.env[k];
@@ -185,20 +218,25 @@ function readBlobs(repo, oids) {
 
 /**
  * @typedef {{ meta: import('./policy.mjs').Meta, report: import('./policy.mjs').Report,
- *   blobs: Map<string, string> }} Folder   blobs: validated JPEG name → blob oid
+ *   blobs: Map<string, string>, jpgBytes: number }} Folder
+ *   blobs: validated JPEG name → blob oid; jpgBytes: their total size from the tree listing
+ * @typedef {{ maxFolders: number, maxImportFolders: number, maxResultFiles: number, maxResultBytes: number }} ResultLimits
  */
 
 /**
  * Import the existing results branch as untrusted data, without a checkout. Every entry must be
  * a regular, non-executable file at an expected path, within limits, and every folder must
- * re-validate. Anything unexpected throws: the publish fails closed and the branch is left
- * untouched.
+ * re-validate. The folder, file and logical-byte ceilings are checked from the tree listing
+ * (sizes included) before any blob is loaded; blobs are then loaded one folder at a time, each
+ * folder first bounded by the per-artifact entry and byte limits. Anything unexpected throws:
+ * the publish fails closed and the branch is left untouched.
  * @param {string} work  fresh repository (no checkout) to fetch into
  * @param {string} gitUrl
  * @param {string | null} oid  current tip from ls-remote; null when the branch is absent
+ * @param {ResultLimits} limits
  * @returns {Map<string, Folder>}
  */
-function importResults(work, gitUrl, oid) {
+function importResults(work, gitUrl, oid, limits) {
   /** @type {Map<string, Folder>} */
   const folders = new Map();
   if (!oid) return folders;
@@ -209,31 +247,41 @@ function importResults(work, gitUrl, oid) {
   }
   if (gitText(work, ['cat-file', '-t', oid]) !== 'commit') throw new PolicyError(`${RESULTS_BRANCH} does not point at a commit`);
   const listing = /** @type {Buffer} */ (git(work, ['ls-tree', '-r', '-l', '-z', '--full-tree', oid], { buffer: true })).toString('latin1');
-  /** @type {Map<string, { meta?: string, report?: string, jpgs: Map<string, string> }>} */
+  /** @type {Map<string, { meta?: string, report?: string, jpgs: Map<string, string>, entries: number, bytes: number, jpgBytes: number }>} */
   const raw = new Map();
   let count = 0;
+  let total = 0;
   for (const rec of listing.split('\0')) {
     if (!rec) continue;
     const tab = rec.indexOf('\t');
     const [mode, type, blob, sizeStr] = rec.slice(0, tab).split(/ +/);
     const path = rec.slice(tab + 1);
-    if (++count > LIMITS.maxResultFiles) throw new PolicyError(`${RESULTS_BRANCH} has too many files`);
+    if (++count > limits.maxResultFiles) throw new PolicyError(`${RESULTS_BRANCH} has too many files`);
     if (mode !== '100644' || type !== 'blob') throw new PolicyError(`${RESULTS_BRANCH} contains a non-regular entry (mode ${mode}): ${JSON.stringify(path.slice(0, 120))}`);
     const rp = resultPath(path);
     if (!rp) throw new PolicyError(`${RESULTS_BRANCH} contains an unexpected path: ${JSON.stringify(path.slice(0, 120))}`);
     const size = Number(sizeStr);
     if (!Number.isSafeInteger(size) || size > (path.endsWith('.jpg') ? LIMITS.maxFileBytes : LIMITS.maxReportBytes)) throw new PolicyError(`${RESULTS_BRANCH} file too large: ${path}`);
+    total += size;
+    if (total > limits.maxResultBytes) throw new PolicyError(`${RESULTS_BRANCH} is too large (more than ${limits.maxResultBytes} bytes)`);
     if (!rp.folder) continue; // README.md is regenerated
-    const f = raw.get(rp.folder) ?? { jpgs: new Map() };
+    const f = raw.get(rp.folder) ?? { jpgs: new Map(), entries: 0, bytes: 0, jpgBytes: 0 };
     raw.set(rp.folder, f);
-    if (raw.size > LIMITS.maxFolders) throw new PolicyError(`${RESULTS_BRANCH} has too many folders`);
+    if (raw.size > limits.maxImportFolders) throw new PolicyError(`${RESULTS_BRANCH} has too many folders`);
+    f.entries++;
+    f.bytes += size;
     if (rp.name === 'meta.json') f.meta = blob;
     else if (rp.name === 'report.json') f.report = blob;
-    else if (rp.name.endsWith('.jpg')) f.jpgs.set(rp.name, blob);
+    else if (rp.name.endsWith('.jpg')) {
+      f.jpgs.set(rp.name, blob);
+      f.jpgBytes += size;
+    }
     // REPORT.md is regenerated from the validated report.
   }
   for (const [folder, f] of raw) {
     if (!f.meta || !f.report) throw new PolicyError(`${RESULTS_BRANCH}/${folder} is incomplete (meta.json and report.json required)`);
+    // Bounded before loading: a published folder is one validated artifact plus meta.json.
+    if (f.entries > LIMITS.maxEntries + 1 || f.bytes > LIMITS.maxTotalBytes + LIMITS.maxReportBytes) throw new PolicyError(`${RESULTS_BRANCH}/${folder} is too large`);
     const blobs = readBlobs(work, [f.meta, f.report, ...f.jpgs.values()]);
     const meta = parseMeta(/** @type {Buffer} */ (blobs.get(f.meta)), folder);
     /** @type {Map<string, Buffer>} */
@@ -245,9 +293,65 @@ function importResults(work, gitUrl, oid) {
     } catch (e) {
       throw new PolicyError(`${RESULTS_BRANCH}/${folder} failed validation: ${e instanceof Error ? e.message : String(e)}`);
     }
-    folders.set(folder, { meta, report: validated.report, blobs: f.jpgs });
+    folders.set(folder, { meta, report: validated.report, blobs: f.jpgs, jpgBytes: f.jpgBytes });
   }
   return folders;
+}
+
+/**
+ * Verify that historical evidence about to leave the active archive is preserved, identically,
+ * under the approved annotated tag. The tag must exist, be annotated and peel to exactly the
+ * approved commit; the commit is fetched by id (never by name) and, for each departing folder,
+ * its meta (branch, commit, run, publication time), its validated report and every screenshot
+ * blob must be identical in the snapshot. Anything else throws: nothing is pushed.
+ * @param {string} work @param {string} gitUrl
+ * @param {{ ref: string, commit: string }} preserved
+ * @param {Folder[]} departing  folders within the preserved period that would leave the archive
+ */
+function verifyPreserved(work, gitUrl, preserved, departing) {
+  const label = preserved.ref.replace(/^refs\/tags\//, '');
+  let peeled;
+  try {
+    peeled = peeledTag(gitText(work, ['ls-remote', gitUrl, preserved.ref, `${preserved.ref}^{}`]), preserved.ref);
+  } catch (e) {
+    if (e instanceof PolicyError) throw e;
+    throw new Error(`cannot read the preservation tag ${label}; historical evidence was not evicted`);
+  }
+  if (!peeled) throw new PolicyError(`the preservation tag ${label} does not exist; historical evidence cannot leave the archive, so nothing was pushed`);
+  if (peeled.commit !== preserved.commit) throw new PolicyError(`the preservation tag ${label} points at ${peeled.commit.slice(0, 12)}, not the approved ${preserved.commit.slice(0, 12)}; nothing was pushed`);
+  try {
+    gitText(work, ['fetch', '--quiet', '--no-tags', '--depth=1', gitUrl, preserved.commit]);
+  } catch {
+    throw new Error(`cannot fetch the preserved archive ${preserved.commit.slice(0, 12)}; historical evidence was not evicted`);
+  }
+  if (gitText(work, ['cat-file', '-t', preserved.commit]) !== 'commit') throw new PolicyError('the preserved archive is not a commit');
+  const listing = /** @type {Buffer} */ (git(work, ['ls-tree', '-r', '-z', '--full-tree', preserved.commit, '--', ...departing.map((f) => f.meta.folder)], { buffer: true })).toString('latin1');
+  /** @type {Map<string, Map<string, string>>} folder → name → blob oid */
+  const snap = new Map();
+  for (const rec of listing.split('\0')) {
+    if (!rec) continue;
+    const tab = rec.indexOf('\t');
+    const [mode, type, blob] = rec.slice(0, tab).split(/ +/);
+    const path = rec.slice(tab + 1);
+    const rp = resultPath(path);
+    if (mode !== '100644' || type !== 'blob' || !rp || !rp.folder) throw new PolicyError(`the preserved archive contains an unexpected entry: ${JSON.stringify(path.slice(0, 120))}`);
+    const m = snap.get(rp.folder) ?? new Map();
+    snap.set(rp.folder, m);
+    m.set(rp.name, blob);
+  }
+  for (const f of departing) {
+    const folder = f.meta.folder;
+    const s = snap.get(folder);
+    const fail = (/** @type {string} */ why) => new PolicyError(`historical evidence \`${folder}\` (run ${f.meta.runId}) is not preserved in ${label}: ${why}; nothing was pushed`);
+    if (!s || !s.get('meta.json') || !s.get('report.json')) throw fail('the folder is missing from the snapshot');
+    const blobs = readBlobs(work, [/** @type {string} */ (s.get('meta.json')), /** @type {string} */ (s.get('report.json'))]);
+    const m = parseMeta(/** @type {Buffer} */ (blobs.get(/** @type {string} */ (s.get('meta.json')))), folder);
+    if (m.branch !== f.meta.branch || m.sha !== f.meta.sha || m.runId !== f.meta.runId || Date.parse(m.publishedAt) !== Date.parse(f.meta.publishedAt)) throw fail('a different capture');
+    const rep = parseReport(/** @type {Buffer} */ (blobs.get(/** @type {string} */ (s.get('report.json')))), { headSha: m.sha, headBranch: m.branch });
+    if (JSON.stringify(rep) !== JSON.stringify(f.report)) throw fail('a different report');
+    const shots = [...s].filter(([n]) => n.endsWith('.jpg'));
+    if (shots.length !== f.blobs.size || shots.some(([n, oid]) => f.blobs.get(n) !== oid)) throw fail('different screenshots');
+  }
 }
 
 /** Store a buffer as a blob in `repo` (no filters, no attributes) and return its id. */
@@ -274,6 +378,7 @@ export async function main() {
   if (!/^\d{1,20}$/.test(runId) || !/^[0-9a-f]{40}$/.test(headSha) || !/^[0-9a-f]{40}$/.test(trustedSha)) throw new Error('bad run id or sha');
   const apiBase = (process.env.GITHUB_API_URL ?? 'https://api.github.com').replace(/\/$/, '');
   const gitUrl = process.env.PUBLISH_GIT_URL ?? `https://github.com/${repo}.git`;
+  const { limits, preserved } = testOverrides(gitUrl);
   const repoDir = process.cwd(); // the trusted checkout of the workflow's own commit
   if (gitText(repoDir, ['rev-parse', 'HEAD']) !== trustedSha) throw new Error('trusted checkout is not the workflow commit');
   const label = `${text(headBranch, 80)} @ \`${headSha}\` (run ${runId})`;
@@ -309,12 +414,12 @@ export async function main() {
     gitText(work, ['init', '--quiet']);
     // 6. Existing results: untrusted, imported without a checkout, fail closed.
     const resultsOid = heads.get(RESULTS_BRANCH) ?? null;
-    const existing = importResults(work, gitUrl, resultsOid);
+    const existing = importResults(work, gitUrl, resultsOid, limits);
     const prev = existing.get(folder);
     if (prev && prev.meta.branch !== headBranch) throw new PolicyError(`results folder ${folder} belongs to another branch`);
     if (prev && runIdCompare(prev.meta.runId, runId) > 0) return notPublished('stale', `${label}: newer results (run ${prev.meta.runId}) are already published for this branch.`);
 
-    // 7. Build a brand-new tree: validated blobs + regenerated reports, nothing else.
+    // 7. Retention, preservation and a brand-new tree: validated blobs + regenerated reports.
     const live = new Set();
     for (const b of heads.keys()) {
       try {
@@ -323,28 +428,80 @@ export async function main() {
         /* reserved or unusable names have no folder */
       }
     }
-    const keep = [...existing.values()].filter((f) => {
-      if (f.meta.folder === folder || !(live.has(f.meta.folder) || f.meta.folder === folderFor(defaultBranch))) return false;
-      // Valid but no longer a complete standard run (e.g. the standard route set changed): dropped, not carried.
-      const g = matrixGaps(f.report);
-      if (g.length) summary(`Dropped \`${f.meta.folder}\`: no longer a complete standard capture (${g.join('; ')}).`);
-      return g.length === 0;
-    });
+    const defaultFolder = folderFor(defaultBranch);
+    /** @type {{ f: Folder, why: string }[]} */
+    const departing = [];
+    /** @type {Folder[]} */
+    const carried = [];
+    for (const f of existing.values()) {
+      if (f.meta.folder === folder) departing.push({ f, why: `replaced by run ${runId}` });
+      else if (!(live.has(f.meta.folder) || f.meta.folder === defaultFolder)) departing.push({ f, why: 'its branch no longer exists' });
+      else {
+        // Valid but no longer a complete standard run (e.g. the standard route set changed): dropped, not carried.
+        const g = matrixGaps(f.report);
+        if (g.length) departing.push({ f, why: `no longer a complete standard capture (${g.join('; ')})` });
+        else carried.push(f);
+      }
+    }
     const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
     const meta = { branch: headBranch, folder, sha: headSha, runId, publishedAt: now };
+    // Exact output bytes of every folder: regenerated meta.json, report.json and REPORT.md, plus
+    // screenshot sizes (carried: from the validated listing; new: the validated artifact).
+    /** @type {Map<string, { meta: Buffer, report: Buffer, md: Buffer }>} */
+    const regen = new Map();
+    for (const f of carried)
+      regen.set(f.meta.folder, {
+        meta: metaJson(f.meta),
+        report: Buffer.from(JSON.stringify(f.report, null, 1)),
+        md: Buffer.from(renderReport({ repo, folder: f.meta.folder, branch: f.meta.branch, sha: f.meta.sha, runId: f.meta.runId }, f.report)),
+      });
+    const newMeta = metaJson(meta);
+    const newMd = Buffer.from(renderReport({ repo, folder, branch: headBranch, sha: headSha, runId }, report));
+    const newBytes = newMeta.length + newMd.length + [...files.values()].reduce((a, b) => a + b.length, 0);
+    /** @type {import('./policy.mjs').RetentionItem[]} */
+    const items = carried.map((f) => {
+      const r = /** @type {{ meta: Buffer, report: Buffer, md: Buffer }} */ (regen.get(f.meta.folder));
+      return { folder: f.meta.folder, publishedAt: f.meta.publishedAt, runId: f.meta.runId, files: 3 + f.blobs.size, bytes: r.meta.length + r.report.length + r.md.length + f.jpgBytes, protected: f.meta.folder === defaultFolder };
+    });
+    items.push({ folder, publishedAt: now, runId, files: 2 + files.size, bytes: newBytes, protected: true });
+    // README.md shrinks as folders are evicted, so its size with every candidate is an upper bound.
+    const readmeMax = Buffer.byteLength(renderIndex([...carried.map((f) => f.meta), meta]));
+    const plan = planRetention(items, { files: 1, bytes: readmeMax }, limits);
+    const evicted = new Set(plan.evict);
+    for (const f of carried) if (evicted.has(f.meta.folder)) departing.push({ f, why: 'oldest beyond the results limits (rolling retention)' });
+    const keep = carried.filter((f) => !evicted.has(f.meta.folder));
+
+    // Historical evidence may leave only if it is preserved, identically, under the approved tag.
+    const historical = departing.filter((d) => possiblyHistorical(d.f.meta, preserved)).map((d) => d.f);
+    if (historical.length) verifyPreserved(work, gitUrl, preserved, historical);
+    const tagName = preserved.ref.replace(/^refs\/tags\//, '');
+    const dropped = departing
+      .sort((a, b) => (a.f.meta.folder < b.f.meta.folder ? -1 : a.f.meta.folder > b.f.meta.folder ? 1 : 0))
+      .map(({ f, why }) => `Dropped \`${f.meta.folder}\`: ${why} (branch ${text(f.meta.branch, 80)}, run ${f.meta.runId}; ${historical.includes(f) ? `historical evidence, verified preserved in \`${tagName}\`` : 'routine capture'}).`);
+    // (Reported after the push: a publish that fails closed drops nothing.)
+
     /** @type {string[]} */
     const index = [];
-    const add = (/** @type {string} */ path, /** @type {string} */ oid) => index.push(`100644 ${oid}\t${path}`);
+    let outBytes = 0;
+    const add = (/** @type {string} */ path, /** @type {string} */ oid, /** @type {number} */ size) => {
+      index.push(`100644 ${oid}\t${path}`);
+      outBytes += size;
+    };
+    const addBuf = (/** @type {string} */ path, /** @type {Buffer} */ data) => add(path, hashBlob(work, data), data.length);
     for (const f of keep) {
-      add(`${f.meta.folder}/meta.json`, hashBlob(work, metaJson(f.meta)));
-      add(`${f.meta.folder}/report.json`, hashBlob(work, Buffer.from(JSON.stringify(f.report, null, 1))));
-      add(`${f.meta.folder}/REPORT.md`, hashBlob(work, Buffer.from(renderReport({ repo, folder: f.meta.folder, branch: f.meta.branch, sha: f.meta.sha, runId: f.meta.runId }, f.report))));
-      for (const [name, oid] of f.blobs) add(`${f.meta.folder}/${name}`, oid);
+      const r = /** @type {{ meta: Buffer, report: Buffer, md: Buffer }} */ (regen.get(f.meta.folder));
+      addBuf(`${f.meta.folder}/meta.json`, r.meta);
+      addBuf(`${f.meta.folder}/report.json`, r.report);
+      addBuf(`${f.meta.folder}/REPORT.md`, r.md);
+      for (const [name, oid] of f.blobs) add(`${f.meta.folder}/${name}`, oid, 0);
+      outBytes += f.jpgBytes;
     }
-    add(`${folder}/meta.json`, hashBlob(work, metaJson(meta)));
-    for (const [name, data] of files) add(`${folder}/${name}`, hashBlob(work, data));
-    add(`${folder}/REPORT.md`, hashBlob(work, Buffer.from(renderReport({ repo, folder, branch: headBranch, sha: headSha, runId }, report))));
-    add('README.md', hashBlob(work, Buffer.from(renderIndex([...keep.map((f) => f.meta), meta]))));
+    addBuf(`${folder}/meta.json`, newMeta);
+    for (const [name, data] of files) addBuf(`${folder}/${name}`, data);
+    addBuf(`${folder}/REPORT.md`, newMd);
+    addBuf('README.md', Buffer.from(renderIndex([...keep.map((f) => f.meta), meta])));
+    // The exact tree, checked before anything is committed or pushed.
+    checkOutputLimits({ folders: new Set(index.map((l) => l.slice(l.indexOf('\t') + 1).split('/')).filter((p) => p.length > 1).map((p) => p[0])).size, files: index.length, bytes: outBytes }, limits);
     for (const line of index) if (!resultPath(line.slice(line.indexOf('\t') + 1))) throw new Error(`internal: unexpected output path ${line}`);
     const indexFile = join(work, '.git', 'publish-index');
     gitText(work, ['update-index', '--add', '--index-info'], { input: `${index.join('\n')}\n`, env: { GIT_INDEX_FILE: indexFile } });
@@ -364,6 +521,7 @@ export async function main() {
             GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`,
           };
     gitText(work, ['push', '--quiet', `--force-with-lease=refs/heads/${RESULTS_BRANCH}:${resultsOid ?? ''}`, gitUrl, `${commit}:refs/heads/${RESULTS_BRANCH}`], { env: auth });
+    for (const line of dropped) summary(line);
     summary(`Published ${label} → \`${RESULTS_BRANCH}/${folder}\` (${files.size} files${resultsOid ? '' : ', new branch'}): https://github.com/${repo}/blob/${RESULTS_BRANCH}/${folder}/REPORT.md`);
     return { published: true, folder, files: [...files.keys()].sort() };
   } finally {

@@ -1,15 +1,15 @@
 # Status
 
-**As of 2026-12-11 (Assignment 06: engineering reliability, PR A in review).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
+**As of 2026-12-11 (Assignment 06: engineering reliability; PR A merged, PR B in review).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
 
 ## Current verified baseline
 
-- **`main` at `6afea75691fdd85925745719b79fa93fe3d800e2`** (PR #74, Assignment 05, documentation). Merged 2026-12-10 by owner authorisation, pinned to the reviewed head `0a00fe2`; the trees are identical (`f10dab7`).
-- **Post-merge workflows on `6afea75`:**
-  - Deploy to GitHub Pages 48635809748, passed on attempt 1 (build, deploy, smoke). The smoke check reported "deployed commit 6afea75 built 2026-12-10T20:06:50Z ✓ deployed commit matches".
-  - Visual check 48635809831 and Style guide evidence 48635809903, passed.
-  - Publish visual results 48636668986 failed on the folder limit. See Engineering debt B.
-- **Production** serves `6afea75`. Its `version.json` was checked in the browser.
+- **`main` at `e65017e38768c6d5623916513f6287925e4cbabf`** (PR #75, Assignment 06 PR A). Merged 2026-12-11 by owner authorisation, pinned to the reviewed head `368378c`; the trees are identical (`6d43457`).
+- **Post-merge workflows on `e65017e`:**
+  - Deploy to GitHub Pages 48844094320, passed on attempt 1 (484 tests; build; deploy; smoke "deployed commit e65017e built 2026-12-11T18:10:18Z ✓ deployed commit matches").
+  - Visual check 48844094263 and Style guide evidence 48844094437, passed.
+  - Publish visual results 48844934768 failed on the folder limit. See Engineering debt B.
+- **Production** serves `e65017e`. Checked in the browser: `discoveries.json` as of 2026-12-11 holds 18 records, all published and due, including that day's two scheduled records.
 - **Testing:** real-device verification by Claude remains outstanding.
 - **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
 
@@ -27,7 +27,7 @@
 
 ## Current phase
 
-**Assignment 06, engineering reliability.** PR A (discovery test isolation, Engineering debt A) is in review. PR B (debt B) is not started: it waits for PR A's review and merge, and its remediation needs the owner's approval of a proposed solution. The visitor experience is unchanged.
+**Assignment 06, engineering reliability.** PR A (debt A) is merged (#75). PR B (debt B, rolling retention with historical preservation) is in review and unmerged. The preservation tag `visual-results-archive/2026-12-11` could not be created from Claude's environment (network policy); the owner creates it before PR B merges. Without it, PR B fails closed and evicts nothing historical. The visitor experience is unchanged.
 
 **Proposed next steps** (ROADMAP; a proposed sequence, not approved commitments, each needing separate authorisation):
 - the engineering reliability assignment (now Assignment 06, in progress);
@@ -49,7 +49,7 @@ None scheduled. The owner's observations from personal use inform any next brief
 
 ## Engineering debt
 
-Recorded separately from creative direction (DECISIONS 2026-12-10). Assignment 06 addresses both: A in PR A (in review, unmerged); B after PR A, with remediation only on the owner's approval.
+Recorded separately from creative direction (DECISIONS 2026-12-10). Assignment 06 addresses both: A is resolved (PR #75, merged); B is in PR B (in review, unmerged).
 
 ### A. Intermittent deploy test failure
 
@@ -63,13 +63,18 @@ Recorded separately from creative direction (DECISIONS 2026-12-10). Assignment 0
 
 **Fix (PR A, in review):** the builder takes an optional `--out-dir` (default unchanged: `public/data`); each test builds into its own temporary directory, removed in `finally`. New regression tests (`tests/discovery-build-isolation.test.ts`) prove that concurrent builds cannot interfere, that tests never touch the real `public/data` files, and that the default output is byte-identical.
 
-**Risk until merged:** any deploy may still fail at random in its test step; a failed deploy leaves production unchanged.
+**Resolved:** merged as `e65017e` (PR #75); the post-merge deploy passed on its first attempt.
 
 ### B. Visual publication retention limit
 
-- **The failure.** The Publish visual results workflow has repeatedly failed because the `visual-results` archive exceeds its configured folder limit: 41 against 40, `scripts/visual/publish/policy.mjs`. Recent runs: 48223248517, 48223817562, 48394617514, 48395892711, 48636668986.
-- **Status.** Acknowledged, non-blocking engineering debt. Each run's own CI visual evidence remains available.
-- **Constraints.** No archives, branches or evidence are deleted; no retention policy, guard or security setting is changed.
+- **The failure.** Publish visual results has failed on every run since 2026-12-09 03:31 UTC (16 runs through 48844934768): `visual-results` holds 41 folders against a limit of 40.
+- **Root cause (established, DECISIONS 2026-12-11):** the limit was checked only when importing the existing branch, never on the tree written, so one publish wrote 41; every later publish refuses to import before retention can run. Retention only removed deleted branches' folders, and all 41 branches exist.
+- **Fix (PR B, in review, owner-approved design):**
+  - output limits of 40 folders, 16,000 files and 1 GiB of logical bytes, enforced by deterministic oldest-first eviction and again on the exact tree;
+  - an import ceiling of 41 folders, checked from the listing before content is loaded;
+  - historical evidence leaves the archive only after verification against the annotated tag `visual-results-archive/2026-12-11` → `104c17f`.
+- **Preservation tag:** not yet created (Claude's environment cannot push tags or write refs). The owner creates it before merge.
+- **Constraints kept:** no archive, branch or evidence deletion; no workflow, permission or settings change; `visual-results` unchanged at `104c17f` until a merged publisher runs.
 
 ## Blockers
 
