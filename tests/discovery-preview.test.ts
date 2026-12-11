@@ -7,7 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { previewDiscoveryFile, previewEligible, publicDiscoveryFile, type DiscoveryRecord } from '../src/discovery/index.ts';
@@ -128,10 +129,24 @@ test('the production boundary: on 2026-11-25 the public file ships nothing; from
 test('the build writes both files: discoveries.json holds what is public on the day, the preview file adds the ready records', () => {
   // Assignment 04's records were verified on 2026-12-08 and the first of them publish that day.
   const BUILD_DAY = '2026-12-08';
-  const run = () => {
-    execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', BUILD_DAY], { cwd: root, stdio: 'pipe' });
-    return [readFileSync(join(root, 'public/data/discoveries.json'), 'utf8'), readFileSync(join(root, 'public', PREVIEW_FILE), 'utf8')];
-  };
+  // A fresh output directory for this test alone (Assignment 06, PR A): the build's default,
+  // public/data, is shared with other test processes and with the real generated files.
+  const out = mkdtempSync(join(tmpdir(), 'pp-discovery-preview-'));
+  try {
+    const run = () => {
+      execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', BUILD_DAY, '--out-dir', out], { cwd: root, stdio: 'pipe' });
+      return [readFileSync(join(out, 'discoveries.json'), 'utf8'), readFileSync(join(out, PREVIEW_FILE.replace(/^data\//, '')), 'utf8')];
+    };
+    previewBuildAssertions(BUILD_DAY, run);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+  // Generated, never committed.
+  assert.match(readFileSync(join(root, '.gitignore'), 'utf8'), /^public\/data\/preview\/$/m);
+});
+
+// The test's assertions, unchanged; kept in a function so the output directory can wrap them.
+function previewBuildAssertions(BUILD_DAY: string, run: () => string[]) {
   const [pub, prev] = run();
   assert.deepEqual(run(), [pub, prev], 'deterministic');
   const pubFile = JSON.parse(pub) as { asOf: string; discoveries: { id: string; publishDate: string }[] };
@@ -144,9 +159,7 @@ test('the build writes both files: discoveries.json holds what is public on the 
   assert.equal(p.preview, true);
   assert.equal(p.discoveries.length, 8 + 16, 'the eight ready records and the sixteen available published ones');
   assert.ok(!/seed-erosion-blocks|editorialNotes|linkReviews|"status"|publishDate/.test(prev));
-  // Generated, never committed.
-  assert.match(readFileSync(join(root, '.gitignore'), 'utf8'), /^public\/data\/preview\/$/m);
-});
+}
 
 // ─── The page's data layer ───────────────────────────────────────────
 const fileWith = (discoveries: unknown[], extra: Record<string, unknown> = {}) => ({ preview: true, asOf: TODAY, discoveries, ...extra });

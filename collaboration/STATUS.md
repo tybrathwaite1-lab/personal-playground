@@ -1,16 +1,15 @@
 # Status
 
-**As of 2026-12-10 (Assignment 05: creative closeout and foundational philosophy, in review).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
+**As of 2026-12-11 (Assignment 06: engineering reliability, PR A in review).** This top section is the current status; everything under "Historical record" is preserved as it was written and is not current.
 
 ## Current verified baseline
 
-- **`main` at `e46482df3308f559d1070d656154f2cfb9755452`** (PR #72, the Explore creative closeout, documentation). Merged 2026-12-09 by owner authorisation, pinned to the reviewed head `84961ee`; the trees are identical (`ee6635e`).
-- **Post-merge workflows on `e46482d`:**
-  - Visual check 48393597610, passed.
-  - Style guide evidence 48393597778, passed.
-  - Deploy to GitHub Pages 48393598011: failed on attempt 1 (in its test step), passed on an owner-authorised re-run (attempt 2). The smoke check reported "deployed commit e46482d built 2026-12-09T20:43:58Z ✓ deployed commit matches". See Engineering debt A.
-  - Publish visual results 48394617514 and 48395892711 failed on the folder limit. See Engineering debt B.
-- **Production** serves `e46482d`. Its `version.json` was checked in the browser, and `discoveries.json` held 16 records as of 2026-12-09.
+- **`main` at `6afea75691fdd85925745719b79fa93fe3d800e2`** (PR #74, Assignment 05, documentation). Merged 2026-12-10 by owner authorisation, pinned to the reviewed head `0a00fe2`; the trees are identical (`f10dab7`).
+- **Post-merge workflows on `6afea75`:**
+  - Deploy to GitHub Pages 48635809748, passed on attempt 1 (build, deploy, smoke). The smoke check reported "deployed commit 6afea75 built 2026-12-10T20:06:50Z ✓ deployed commit matches".
+  - Visual check 48635809831 and Style guide evidence 48635809903, passed.
+  - Publish visual results 48636668986 failed on the folder limit. See Engineering debt B.
+- **Production** serves `6afea75`. Its `version.json` was checked in the browser.
 - **Testing:** real-device verification by Claude remains outstanding.
 - **Pulse:** the SPAA source still returns HTTP 403 (investigation deferred, ROADMAP).
 
@@ -28,13 +27,13 @@
 
 ## Current phase
 
-**Documentation closeout (Assignment 05) in review.** It consolidates the foundation into [FOUNDATION](FOUNDATION.md).
+**Assignment 06, engineering reliability.** PR A (discovery test isolation, Engineering debt A) is in review. PR B (debt B) is not started: it waits for PR A's review and merge, and its remediation needs the owner's approval of a proposed solution. The visitor experience is unchanged.
 
 **Proposed next steps** (ROADMAP; a proposed sequence, not approved commitments, each needing separate authorisation):
-- an engineering reliability assignment;
+- the engineering reliability assignment (now Assignment 06, in progress);
 - then an integration workshop.
 
-**Not active:** no creative or engineering implementation is active. Navigation, integration and personalisation architecture are unresolved.
+**Not active:** no creative implementation is active. Navigation, integration and personalisation architecture are unresolved.
 
 **Scheduled publication (automatic, by the daily deploy):**
 - 2026-12-11: *Jodorowsky's Dune*, *Dark Souls* × *Berserk* (with Drop issue 5);
@@ -50,7 +49,7 @@ None scheduled. The owner's observations from personal use inform any next brief
 
 ## Engineering debt
 
-Recorded separately from creative direction (DECISIONS 2026-12-10). **No remediation is authorised;** a separate reliability assignment will address both items after review and owner authorisation.
+Recorded separately from creative direction (DECISIONS 2026-12-10). Assignment 06 addresses both: A in PR A (in review, unmerged); B after PR A, with remediation only on the owner's approval.
 
 ### A. Intermittent deploy test failure
 
@@ -60,17 +59,15 @@ Recorded separately from creative direction (DECISIONS 2026-12-10). **No remedia
 - `tests/discovery-preview.test.ts` and `tests/discovery-records.test.ts` both run `scripts/discoveries/build.ts`. It writes fixed paths under `public/data` and has no output option.
 - `scripts/test/run.ts` runs test files concurrently (`concurrency: true`, process isolation).
 
-**Suspected cause (not conclusively established):** the two test files' builds overlap, so one test reads a generated discovery file while the other is rewriting it.
+**Root cause (established, Assignment 06 PR A, DECISIONS 2026-12-11):** the two test files' builds wrote the same fixed files concurrently. `writeFileSync` truncates before writing, so one test could read the other's empty, half-written file, or a file built for a different date. Under controlled stress (six paired runs at once, 15 rounds) the unmodified tests failed 50 of 90 runs, including the original `deterministic` failure with an empty read; after the fix, 0 of 90.
 
-**Proposed remediation (not authorised):**
-- An optional build output directory for `build.ts`, keeping the existing `public/data` production default.
-- Isolated temporary directories for the two tests, with their assertions unchanged.
+**Fix (PR A, in review):** the builder takes an optional `--out-dir` (default unchanged: `public/data`); each test builds into its own temporary directory, removed in `finally`. New regression tests (`tests/discovery-build-isolation.test.ts`) prove that concurrent builds cannot interfere, that tests never touch the real `public/data` files, and that the default output is byte-identical.
 
-**Risk until fixed:** any deploy, including the scheduled ones that publish dated discoveries, may fail at random in its test step. A failed deploy leaves production unchanged.
+**Risk until merged:** any deploy may still fail at random in its test step; a failed deploy leaves production unchanged.
 
 ### B. Visual publication retention limit
 
-- **The failure.** The Publish visual results workflow has repeatedly failed because the `visual-results` archive exceeds its configured folder limit: 41 against 40, `scripts/visual/publish/policy.mjs`. Recent runs: 48223248517, 48223817562, 48394617514, 48395892711.
+- **The failure.** The Publish visual results workflow has repeatedly failed because the `visual-results` archive exceeds its configured folder limit: 41 against 40, `scripts/visual/publish/policy.mjs`. Recent runs: 48223248517, 48223817562, 48394617514, 48395892711, 48636668986.
 - **Status.** Acknowledged, non-blocking engineering debt. Each run's own CI visual evidence remains available.
 - **Constraints.** No archives, branches or evidence are deleted; no retention policy, guard or security setting is changed.
 

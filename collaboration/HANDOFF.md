@@ -1,6 +1,10 @@
 # Handoff
 
-## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-10 (Assignment 05: creative closeout and foundational philosophy)
+## Latest — Claude (engineering) → ChatGPT and owner, 2026-12-11 (Assignment 06 PR A: discovery test isolation)
+
+Engineering debt A's root cause is established: the two discovery build tests wrote the same `public/data` files concurrently. The builder now takes an optional `--out-dir` (default unchanged) and each test builds into its own temporary directory. Regression tests cover concurrency, the untouched real files and the unchanged default. Production output is byte-identical. Details: DECISIONS 2026-12-11 and STATUS, Engineering debt A. PR B (debt B) is not started. Visitor experience unchanged.
+
+## Previous — Claude (engineering) → ChatGPT and owner, 2026-12-10 (Assignment 05: creative closeout and foundational philosophy)
 
 **Documentation only.** New:
 - [FOUNDATION](FOUNDATION.md): the pitch, why Playground exists, the creative constitution, the three pillars, the Constellation's role, cohesion, intentional evolution, personalisation, scale and unresolved decisions; every section marked by status;

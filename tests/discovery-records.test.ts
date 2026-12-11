@@ -6,7 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IMAGES } from '../src/data/images.ts';
@@ -408,16 +409,22 @@ test('public relations: only targets available on the build date ship (review fi
 });
 
 test('the build script writes that file from the real content, deterministically, with only what is due', () => {
-  const run = (day: string) => {
-    execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', day], { cwd: root, stdio: 'pipe' });
-    return readFileSync(join(root, 'public/data/discoveries.json'), 'utf8');
-  };
-  const a = run('2026-12-08');
-  assert.equal(a, run('2026-12-08'), 'same input and date → identical bytes');
-  const ids = (txt: string) => (JSON.parse(txt) as { discoveries: { id: string }[] }).discoveries.map((r) => r.id);
-  assert.equal(ids(a).length, 16);
-  // Later dates add exactly the records scheduled for them.
-  assert.deepEqual(ids(run('2026-12-11')).filter((x) => !ids(a).includes(x)), ['dark-souls-berserk', 'jodorowskys-dune']);
-  assert.deepEqual(ids(run('2027-01-01')).filter((x) => !ids(a).includes(x)).sort(), ['dark-souls-berserk', 'hara-museum', 'jodorowskys-dune', 'the-microsoft-sound']);
-  run('2026-12-08');
+  // A fresh output directory for this test alone (Assignment 06, PR A): the build's default,
+  // public/data, is shared with other test processes and with the real generated files.
+  const out = mkdtempSync(join(tmpdir(), 'pp-discovery-records-'));
+  try {
+    const run = (day: string) => {
+      execFileSync(process.execPath, ['--import', 'tsx', join(root, 'scripts/discoveries/build.ts'), '--strict', '--today', day, '--out-dir', out], { cwd: root, stdio: 'pipe' });
+      return readFileSync(join(out, 'discoveries.json'), 'utf8');
+    };
+    const a = run('2026-12-08');
+    assert.equal(a, run('2026-12-08'), 'same input and date → identical bytes');
+    const ids = (txt: string) => (JSON.parse(txt) as { discoveries: { id: string }[] }).discoveries.map((r) => r.id);
+    assert.equal(ids(a).length, 16);
+    // Later dates add exactly the records scheduled for them.
+    assert.deepEqual(ids(run('2026-12-11')).filter((x) => !ids(a).includes(x)), ['dark-souls-berserk', 'jodorowskys-dune']);
+    assert.deepEqual(ids(run('2027-01-01')).filter((x) => !ids(a).includes(x)).sort(), ['dark-souls-berserk', 'hara-museum', 'jodorowskys-dune', 'the-microsoft-sound']);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 });

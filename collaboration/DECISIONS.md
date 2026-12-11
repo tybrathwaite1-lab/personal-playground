@@ -819,3 +819,24 @@ No remediation is authorised.
 - The pitch, tagline, creative constitution and pillar philosophies are unchanged.
 - No Git history was rewritten. Earlier commits of the PR branch remain reachable (see the PR #74 handoff).
 
+
+## 2026-12-11 — Assignment 06 PR A: discovery test isolation (engineering debt A)
+
+**Root cause (established with evidence):**
+- `tests/discovery-preview.test.ts` and `tests/discovery-records.test.ts` both ran `scripts/discoveries/build.ts`, which always wrote `public/data/discoveries.json` and `public/data/preview/living.json`. `npm test` runs test files concurrently in separate processes.
+- `writeFileSync` truncates a file before writing it. A test reading while the other test's build was writing could see an empty or partial file, or one built for a different date.
+- The original failure (deploy 48393598011, attempt 1) shows exactly this: the second build's `discoveries.json` read was `''`.
+- Controlled reproduction on `main` (`6afea75`): 100 single paired runs passed (the race is rare at natural timing); six paired runs at once against one checkout, 15 rounds, failed 50 of 90 runs ("deterministic" with an empty read, "Unexpected end of JSON input", and output for the wrong date).
+
+**Decision:**
+- The builder gains an optional `--out-dir DIR`. The default stays `public/data`; inputs are unchanged.
+- Each build test uses its own `mkdtemp` directory, removed in `finally` (also on failure). Every existing assertion is kept. The records test no longer rebuilds `public/data` at its end, because it no longer writes there.
+- Considered and not chosen: atomic writes (temporary file and rename) would prevent empty reads but not reads of another date's output; serialising the two files or disabling concurrency is excluded by the brief.
+
+**Regression coverage** (`tests/discovery-build-isolation.test.ts`):
+- six concurrent builds across three dates, three rounds, each into its own directory, must equal sequential builds, and the real `public/data` files must be untouched;
+- the default output path and bytes are unchanged;
+- `--out-dir` without a directory is refused;
+- no test may run the discovery build from the repository without `--out-dir`.
+
+**Not changed:** production output (byte-identical to `main`'s builder on four dates), CI configuration, concurrency, retries, assertions. Engineering debt B is not started.
