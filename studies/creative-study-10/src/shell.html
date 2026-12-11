@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Playground study 10 {{VARIANT}}</title>
+<meta name="claude:search" content="Creative Study 10, version {{VARIANT}} ({{VARIANT_NAME}}): an integrated prototype of Personal Playground, a personal culture app, with three places: Home (a weekly drop of mixed-media invitations behind a living cover), Explore (a small interactive exhibition) and Pulse (a noticeboard and radar of things worth doing around St. Petersburg, Florida and beyond). A constellation of authored cultural connections runs between them.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE a private room you can choose to open: warm, direct, never pushy
+   IDEA one cultural world with three doors: a room of your own, an exhibition and a noticeboard, threaded by a quiet constellation
+   PICTURE Home's lamp-lit prints, Explore's lit gallery walls, Pulse's risograph flyers; the constellation as a night sky between them
+   COLOUR Ultraviolet ground shared by all; Home warmed by the newsstand mustard, Explore lit per room, Pulse in flyer papers, the sky in orchid
+   TYPE Newsreader for Home's writing and every caption, Red Hat Display 900 italic for Explore rooms and Pulse flyers, Unbounded for the wordmark and stamps, system sans for controls
+   LAYOUT phone first with three tabs along the bottom; desktop moves them to a slim rail and lets Home sit open in two columns */
+/*FONTS*/
+/*CSS*/
+</style>
+</head>
+<body data-variant="{{VARIANT}}">
+<a class="skip" href="#view">Skip to content</a>
+<div class="ribbon" role="region" aria-label="About this study">
+ <div class="ribbon-row"><p><b>Study 10 · {{VARIANT}}</b> <span>{{VARIANT_NAME}}</span></p><button type="button" id="about-open" aria-expanded="false" aria-controls="about">About this study</button></div>
+ <div class="about" id="about" hidden></div>
+</div>
+<header class="rail" aria-label="Playground">
+ <div class="rail-in"><a class="pp-word" href="#home"><i aria-hidden="true"></i>Personal Playground</a>
+ <nav aria-label="Places"><a href="#home" data-tab="home">Home</a><a href="#explore" data-tab="explore">Explore</a><a href="#pulse" data-tab="pulse">Pulse</a></nav>
+ <span class="rail-door" data-door></span></div>
+</header>
+<main id="view" tabindex="-1">
+ <section id="v-home" class="view" aria-label="Home" hidden></section>
+ <section id="v-explore" class="view" aria-label="Explore" hidden></section>
+ <section id="v-pulse" class="view" aria-label="Pulse" hidden></section>
+ <section id="v-thread" class="view sky-view" aria-label="Constellation" hidden></section>
+ <section id="v-wander" class="view sky-view" aria-label="The whole sky" hidden></section>
+</main>
+<nav class="tabs" aria-label="Places">
+ <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Home</span></a>
+ <a href="#explore" data-tab="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10a7 7 0 0 1 14 0v10M9 20v-8a3 3 0 0 1 6 0v8M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Explore</span></a>
+ <a href="#pulse" data-tab="pulse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><span>Pulse</span></a>
+</nav>
+<script>
+/*DATA*/
+/*JS*/
+</script>
+</body>
+</html>
