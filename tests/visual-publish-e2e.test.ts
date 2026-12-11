@@ -421,7 +421,7 @@ interface Spec {
   publishedAt: string;
   live?: boolean; // default true: the branch exists in origin
   variant?: boolean; // one screenshot differs (different evidence)
-  report?: (r: Record<string, any>) => void;
+  report?: Parameters<typeof sampleReport>[1]; // patches report.json, as sampleReport does
 }
 
 /** Write a crafted archive of valid folders; push it to `ref` (default: the results branch). */
