@@ -840,3 +840,19 @@ No remediation is authorised.
 - no test may run the discovery build from the repository without `--out-dir`.
 
 **Not changed:** production output (byte-identical to `main`'s builder on four dates), CI configuration, concurrency, retries, assertions. Engineering debt B is not started.
+
+## 2026-12-11 — Assignment 06 PR B: visual results retention and historical preservation (engineering debt B)
+
+**Root cause (established):** `publish.mjs` checked `maxFolders` only while importing the existing `visual-results` branch (more than 40 → refuse), never on the tree it wrote. The publish of 2026-12-09 02:57 UTC imported 40 and wrote 41; every later publish refused to import, before retention could run. Retention removed only folders of deleted branches, and all 41 branches exist, so the archive could not recover by itself.
+
+**Owner-approved design (2026-12-11):**
+- Output limits: 40 folders, 16,000 files, 1 GiB of logical bytes. Folders leave by replacement, deleted branch, non-standard capture, then deterministic oldest-first eviction. The default branch's and the publishing branch's folders are protected; if they alone exceed a limit, the publish fails closed.
+- Import ceilings: 41 folders (exactly the legacy one-folder overflow), 16,000 files, 1 GiB, all checked from the tree listing before content is loaded; each folder bounded by the per-artifact limits before its blobs are loaded.
+- Evidence lifecycle:
+  - historical evidence (the 41-folder archive at `104c17f`) is preserved by the annotated tag `visual-results-archive/2026-12-11`; it may leave the active archive, by any rule, only after the tag is verified to peel to exactly that commit and to hold identical evidence;
+  - routine captures (published later, including newer captures in historical folders' names) may expire;
+  - milestone evidence is preserved only by deliberate, owner-authorized annotated tags (`visual-results-archive/<date>-<label>`), never automatically;
+  - source code and development branches are untouched.
+- No workflow, permission, `HARNESS_PATHS`, ruleset or settings change.
+
+**Preservation tag:** authorized, but Claude's environment refused both a tag push and the REST ref API (network policy, not retried). The owner creates it before PR B merges; until then the fixed publisher fails closed for any historical departure.

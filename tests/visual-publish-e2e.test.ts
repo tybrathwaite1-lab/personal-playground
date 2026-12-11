@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { folderFor } from '../scripts/visual/publish/policy.mjs';
+import { folderFor, metaJson } from '../scripts/visual/publish/policy.mjs';
 import { goodArtifact, makeZip, fakeJpeg, sampleReport, artifactEntries } from './helpers/zipBuilder.ts';
 
 const PUBLISH = fileURLToPath(new URL('../scripts/visual/publish/publish.mjs', import.meta.url));
@@ -68,7 +68,7 @@ interface Mock {
   zip: Buffer;
 }
 
-async function publish(w: World, branch: string, mock: (sha: string, runId: number) => Mock, o: { runId?: number; sha?: string; trustedSha?: string } = {}) {
+async function publish(w: World, branch: string, mock: (sha: string, runId: number) => Mock, o: { runId?: number; sha?: string; trustedSha?: string; env?: Record<string, string> } = {}) {
   const sha = o.sha ?? w.sha[branch];
   const runId = o.runId ?? 77;
   const m = mock(sha, runId);
@@ -106,6 +106,7 @@ async function publish(w: World, branch: string, mock: (sha: string, runId: numb
           PUBLISH_GIT_URL: `file://${w.origin}`,
           PUBLISH_NO_AUTH: '1',
           GITHUB_STEP_SUMMARY: summaryFile,
+          ...(o.env ?? {}),
         },
       },
       (err, stdout, stderr) => ok({ code: err ? ((err as { code?: number }).code ?? 1) : 0, out: `${stdout}${stderr}` }),
@@ -398,6 +399,370 @@ test('existing results are untrusted: unexpected, non-regular or invalid content
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /cannot fetch visual-results/);
     assert.equal(resultsOid(w), '1'.repeat(40));
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+// ─── Rolling retention and historical preservation (Assignment 06 PR B) ──────
+// Archives are crafted directly (valid folders for live branches), so the real limits (40 / 41)
+// are exercised; tighter limits come from PUBLISH_TEST_LIMITS, which can only tighten and is
+// honoured only against a local file:// repository. Historical evidence is defined by a test
+// preservation ref (PUBLISH_TEST_PRESERVED) with the same rules as the approved one.
+
+const CUTOFF = '2026-12-01T00:00:00Z';
+const HIST = (i: number) => new Date(Date.parse('2026-11-01T00:00:00Z') + i * 3600_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+const ROUT = (i: number) => new Date(Date.parse('2026-12-05T00:00:00Z') + i * 3600_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+const TAG = 'refs/tags/test-archive';
+
+interface Spec {
+  branch: string;
+  runId: number;
+  publishedAt: string;
+  live?: boolean; // default true: the branch exists in origin
+  variant?: boolean; // one screenshot differs (different evidence)
+  report?: (r: Record<string, any>) => void;
+}
+
+/** Write a crafted archive of valid folders; push it to `ref` (default: the results branch). */
+function craftArchive(w: World, specs: Spec[], ref = 'refs/heads/visual-results') {
+  const scratch = mkdtempSync(join(w.dir, 'arch-'));
+  g(scratch, 'init', '--quiet');
+  const cache = new Map<string, string>();
+  const hash = (data: Buffer) => {
+    const k = data.toString('base64');
+    if (!cache.has(k)) cache.set(k, gIn(scratch, data, {}, 'hash-object', '-w', '--stdin'));
+    return cache.get(k)!;
+  };
+  const lines: string[] = [];
+  for (const sp of specs) {
+    const folder = folderFor(sp.branch);
+    const sha = w.sha.main;
+    for (const e of artifactEntries({ sha, branch: sp.branch })) {
+      if (!e.data || e.name === 'REPORT.md') continue;
+      let data = e.data;
+      if (e.name === 'report.json' && sp.report) {
+        const r = JSON.parse(data.toString());
+        sp.report(r);
+        data = Buffer.from(JSON.stringify(r));
+      }
+      if (sp.variant && e.name === '390/home.jpg') data = fakeJpeg(390, 601);
+      lines.push(`100644 ${hash(data)}\t${folder}/${e.name}`);
+    }
+    lines.push(`100644 ${hash(metaJson({ branch: sp.branch, folder, sha, runId: String(sp.runId), publishedAt: sp.publishedAt }))}\t${folder}/meta.json`);
+    if (sp.live !== false && !w.sha[sp.branch]) {
+      g(w.origin, 'update-ref', `refs/heads/${sp.branch}`, w.sha.main);
+      w.sha[sp.branch] = w.sha.main;
+    }
+  }
+  const idx = join(scratch, '.git', 'craft-index');
+  gIn(scratch, `${lines.join('\n')}\n`, { GIT_INDEX_FILE: idx }, 'update-index', '--add', '--index-info');
+  const t = gIn(scratch, '', { GIT_INDEX_FILE: idx }, 'write-tree');
+  const c = gIn(scratch, '', { GIT_AUTHOR_NAME: 'x', GIT_AUTHOR_EMAIL: 'x@example.org', GIT_COMMITTER_NAME: 'x', GIT_COMMITTER_EMAIL: 'x@example.org' }, 'commit-tree', t, '-m', 'crafted archive');
+  g(scratch, 'push', '--quiet', '--force', `file://${w.origin}`, `${c}:${ref}`);
+  return c;
+}
+const annotate = (w: World, commit: string, ref = TAG) => g(w.origin, '-c', 'user.name=T', '-c', 'user.email=t@example.org', 'tag', '-f', '-a', '-m', 'preserved', ref.replace('refs/tags/', ''), commit);
+const preservedEnv = (commit: string, extra: Record<string, string> = {}) => ({ PUBLISH_TEST_PRESERVED: JSON.stringify({ ref: TAG, commit, publishedThrough: CUTOFF }), ...extra });
+const folders = (w: World) => [...new Set(tree(w).filter((p) => p.includes('/')).map((p) => p.split('/')[0]))].sort();
+const dropLines = (summary: string) => summary.split('\n').filter((l) => l.startsWith('Dropped'));
+
+test('recovery of the 41-folder state: imports 41, writes 40 (oldest evicted, main replaced), both verified preserved under the annotated tag', async () => {
+  const w = makeWorld();
+  try {
+    const specs: Spec[] = [{ branch: 'main', runId: 120, publishedAt: HIST(20) }, ...Array.from({ length: 40 }, (_, i) => ({ branch: `b/${String(i).padStart(2, '0')}`, runId: 100 + i, publishedAt: HIST(i) }))];
+    const archive = craftArchive(w, specs);
+    annotate(w, archive);
+    assert.equal(folders(w).length, 41);
+    const r = await publish(w, 'main', good('main'), { runId: 900, env: preservedEnv(archive) });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.summary, /Published `main`/);
+    const now = folders(w);
+    assert.equal(now.length, 40);
+    assert.equal(now.includes(folderFor('b/00')), false, 'the oldest is evicted');
+    assert.equal(JSON.parse(show(w, `${FMAIN}/meta.json`)).runId, '900');
+    assert.equal(tree(w).length, 40 * 127 + 1, 'files: 40 folders of 127 plus README.md');
+    const drops = dropLines(r.summary);
+    assert.deepEqual(drops.map((l) => l.split('`')[1]), [folderFor('b/00'), FMAIN].sort());
+    assert.ok(drops.every((l) => l.includes('historical evidence, verified preserved in `test-archive`')), drops.join('\n'));
+    assert.match(r.summary, /oldest beyond the results limits \(rolling retention\) \(branch `b\/00`, run 100;/);
+    // The pre-recovery archive, including the evicted evidence, stays reachable through the tag.
+    assert.equal(g(w.origin, 'rev-parse', `${TAG}^{commit}`), archive);
+    // (Crafted folders have no REPORT.md: the publisher regenerates it.)
+    assert.equal(g(w.origin, 'ls-tree', '-r', '--name-only', `${TAG}^{commit}`, '--', folderFor('b/00')).split('\n').length, 126);
+    // Steady state: the next publish needs no further eviction beyond the limit.
+    const r2 = await publish(w, 'b/05', good('b/05'), { runId: 901, env: preservedEnv(archive) });
+    assert.equal(r2.code, 0, r2.out);
+    assert.equal(folders(w).length, 40);
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test('at the limit with routine captures: 40 + a new branch → 40, never 41; protected main kept although oldest; no preservation ref needed', async () => {
+  const w = makeWorld();
+  try {
+    craftArchive(w, [{ branch: 'main', runId: 1, publishedAt: ROUT(0) }, ...Array.from({ length: 39 }, (_, i) => ({ branch: `r/${String(i).padStart(2, '0')}`, runId: 10 + i, publishedAt: ROUT(i + 1) }))]);
+    const r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv('f'.repeat(40)) });
+    assert.equal(r.code, 0, r.out);
+    const now = folders(w);
+    assert.equal(now.length, 40);
+    assert.ok(now.includes(FMAIN), 'the default branch folder is protected');
+    assert.ok(now.includes(FX));
+    assert.equal(now.includes(folderFor('r/00')), false);
+    assert.deepEqual(dropLines(r.summary), [`Dropped \`${folderFor('r/00')}\`: oldest beyond the results limits (rolling retention) (branch \`r/00\`, run 10; routine capture).`]);
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test('oversized imports are rejected from the listing, before any content is loaded or validated, and leave the archive untouched', async () => {
+  const w = makeWorld();
+  try {
+    // The first folder's screenshot is not a JPEG: loading content first would report that instead.
+    const tamper = (specs: Spec[]) => {
+      const c = craftArchive(w, specs);
+      const entries = g(w.origin, 'ls-tree', '-r', c).split('\n').map((l) => {
+        const [meta, path] = l.split('\t');
+        const [mode, , oid] = meta.split(' ');
+        return { mode, oid, path };
+      });
+      g(w.origin, 'tag', '-f', 'valid-results', c);
+      const first = folderFor(specs[0].branch);
+      return craftResults(w, entries.map((e) => (e.path === `${first}/390/home.jpg` ? { mode: e.mode, path: e.path, data: 'not a jpeg'.padEnd(300) } : e)));
+    };
+    const cases: [string, Spec[], Record<string, string>, RegExp][] = [
+      ['42 folders', Array.from({ length: 42 }, (_, i) => ({ branch: `r/${i}`, runId: i + 1, publishedAt: ROUT(i) })), {}, /has too many folders/],
+      ['too many files', [{ branch: 'r/a', runId: 1, publishedAt: ROUT(0) }, { branch: 'r/b', runId: 2, publishedAt: ROUT(1) }], { PUBLISH_TEST_LIMITS: JSON.stringify({ maxResultFiles: 200 }) }, /has too many files/],
+      ['too many bytes', [{ branch: 'r/a', runId: 1, publishedAt: ROUT(0) }, { branch: 'r/b', runId: 2, publishedAt: ROUT(1) }], { PUBLISH_TEST_LIMITS: JSON.stringify({ maxResultBytes: 60_000 }) }, /is too large \(more than 60000 bytes\)/],
+    ];
+    for (const [label, specs, env, re] of cases) {
+      const crafted = tamper(specs);
+      const r = await publish(w, 'feature/x', good('feature/x'), { env: { ...preservedEnv('f'.repeat(40)), ...env } });
+      assert.equal(r.code, 1, `${label}: ${r.out}`);
+      assert.match(r.out, re, label);
+      assert.doesNotMatch(r.out, /not a JPEG/, `${label}: rejected before content was loaded`);
+      assert.equal(resultsOid(w), crafted, `${label}: untouched`);
+    }
+    // One folder larger than a published artifact can be (402 entries): refused before loading;
+    // loaded, its extra screenshots would fail as unreferenced instead.
+    const base = craftArchive(w, [{ branch: 'r/big', runId: 1, publishedAt: ROUT(0) }]);
+    const baseEntries = g(w.origin, 'ls-tree', '-r', base).split('\n').map((l) => {
+      const [meta, path] = l.split('\t');
+      const [mode, , oid] = meta.split(' ');
+      return { mode, oid, path };
+    });
+    g(w.origin, 'tag', '-f', 'valid-results', base);
+    const jpg = baseEntries.find((e) => e.path.endsWith('/390/home.jpg'))!.oid;
+    const big = craftResults(w, [...baseEntries, ...Array.from({ length: 402 - baseEntries.length }, (_, i) => ({ mode: '100644', oid: jpg, path: `${folderFor('r/big')}/states/extra-${i}-390.jpg` }))]);
+    const rb = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv('f'.repeat(40)) });
+    assert.equal(rb.code, 1, rb.out);
+    assert.match(rb.out, /visual-results\/r-big-[0-9a-f]{12} is too large/);
+    assert.doesNotMatch(rb.out, /not referenced/);
+    assert.equal(resultsOid(w), big);
+    // At exactly the import ceiling (41) the same archive would be loaded and fail on content.
+    const crafted = tamper(Array.from({ length: 41 }, (_, i) => ({ branch: `r/${i}`, runId: i + 1, publishedAt: ROUT(i) })));
+    const r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv('f'.repeat(40)) });
+    assert.equal(r.code, 1);
+    assert.match(r.out, /failed validation: not a JPEG/);
+    assert.equal(resultsOid(w), crafted);
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test('output limits drive deterministic eviction: file count and logical bytes, not just folders; protected folders alone over a limit fail closed', async () => {
+  const w = makeWorld();
+  try {
+    // The import fits each limit (3 folders); the import plus the new folder does not.
+    const specs: Spec[] = [{ branch: 'main', runId: 1, publishedAt: ROUT(0) }, ...['r/a', 'r/b'].map((b, i) => ({ branch: b, runId: 10 + i, publishedAt: ROUT(i + 1) }))];
+    // File-count driven: 4 folders × 127 + README > 3 × 127 + 1, while 40 folders and 1 GiB are far away.
+    craftArchive(w, specs);
+    let r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv('f'.repeat(40), { PUBLISH_TEST_LIMITS: JSON.stringify({ maxResultFiles: 3 * 127 + 1 }) }) });
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(folders(w), [FX, FMAIN, folderFor('r/b')].sort());
+    assert.equal(tree(w).length, 3 * 127 + 1);
+    assert.deepEqual(dropLines(r.summary).map((l) => l.split('`')[1]), [folderFor('r/a')]);
+    // Byte driven: room for three and a half folders as written (REPORT.md regenerated).
+    const folderBytes = g(w.origin, 'ls-tree', '-r', '-l', 'visual-results', '--', folderFor('r/b')).split('\n').reduce((a, l) => a + Number(l.split(/\s+/)[3]), 0);
+    craftArchive(w, specs);
+    const limit = Math.floor(3.5 * folderBytes);
+    r = await publish(w, 'feature/x', good('feature/x'), { runId: 78, env: preservedEnv('f'.repeat(40), { PUBLISH_TEST_LIMITS: JSON.stringify({ maxResultBytes: limit }) }) });
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(folders(w), [FX, FMAIN, folderFor('r/b')].sort());
+    const written = g(w.origin, 'ls-tree', '-r', '-l', 'visual-results').split('\n').reduce((a, l) => a + Number(l.split(/\s+/)[3]), 0);
+    assert.ok(written <= limit, `${written} ≤ ${limit}`);
+    assert.deepEqual(dropLines(r.summary).map((l) => l.split('`')[1]), [folderFor('r/a')]);
+    // Protected folders alone (main + the publishing branch) over the file limit: fail closed, untouched.
+    const before = craftArchive(w, [specs[0]]);
+    r = await publish(w, 'feature/x', good('feature/x'), { runId: 79, env: preservedEnv('f'.repeat(40), { PUBLISH_TEST_LIMITS: JSON.stringify({ maxResultFiles: 200 }) }) });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /protected folders alone exceed the results limits \(255 files > 200\); nothing was pushed/);
+    assert.equal(resultsOid(w), before);
+    assert.equal(dropLines(r.summary).length, 0, 'nothing reported as dropped when nothing was pushed');
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test('historical evidence replaced by a newer capture of the same branch requires verified preservation', async () => {
+  const w = makeWorld();
+  try {
+    const archive = craftArchive(w, [{ branch: 'main', runId: 1, publishedAt: ROUT(0) }, { branch: 'feature/x', runId: 70, publishedAt: HIST(0) }]);
+    let r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv(archive) });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /the preservation tag test-archive does not exist; historical evidence cannot leave the archive/);
+    assert.equal(resultsOid(w), archive);
+    annotate(w, archive);
+    r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv(archive) });
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(dropLines(r.summary), [`Dropped \`${FX}\`: replaced by run 77 (branch \`feature/x\`, run 70; historical evidence, verified preserved in \`test-archive\`).`]);
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test('routine replacement and eviction need no preservation ref, even in a historical folder\'s name (identity, not name)', async () => {
+  const w = makeWorld();
+  try {
+    // The snapshot holds feature/x run 70 (historical); the archive now holds a later routine capture (run 71) in the same folder.
+    const snapshot = craftArchive(w, [{ branch: 'main', runId: 1, publishedAt: HIST(0) }, { branch: 'feature/x', runId: 70, publishedAt: HIST(1) }], 'refs/snapshots/a');
+    const current = craftArchive(w, [{ branch: 'main', runId: 2, publishedAt: ROUT(0) }, { branch: 'feature/x', runId: 71, publishedAt: ROUT(1) }, { branch: 'r/a', runId: 72, publishedAt: ROUT(2) }]);
+    // No tag at all: replacing run 71 and evicting r/a (maxFolders 2) are routine.
+    const r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv(snapshot, { PUBLISH_TEST_LIMITS: JSON.stringify({ maxFolders: 2 }) }) });
+    assert.equal(r.code, 0, r.out);
+    assert.notEqual(resultsOid(w), current);
+    assert.deepEqual(dropLines(r.summary), [
+      `Dropped \`${FX}\`: replaced by run 77 (branch \`feature/x\`, run 71; routine capture).`,
+      `Dropped \`${folderFor('r/a')}\`: oldest beyond the results limits (rolling retention) (branch \`r/a\`, run 72; routine capture).`,
+    ].sort());
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test('preservation verification failures fail closed and leave the archive untouched (missing, lightweight or moved tag; folder absent; different screenshots, run or report)', async () => {
+  const w = makeWorld();
+  try {
+    const specs: Spec[] = [{ branch: 'main', runId: 1, publishedAt: ROUT(0) }, { branch: 'b/old', runId: 50, publishedAt: HIST(0) }];
+    const archive = craftArchive(w, specs);
+    const env = (commit: string) => preservedEnv(commit, { PUBLISH_TEST_LIMITS: JSON.stringify({ maxFolders: 2 }) }); // forces b/old out
+    const snap = (s: Spec[]) => craftArchive(w, s, `refs/snapshots/${Math.random().toString(36).slice(2)}`);
+    const deleteTag = () => {
+      try {
+        g(w.origin, 'tag', '-d', 'test-archive');
+      } catch {
+        /* absent */
+      }
+    };
+    const cases: [string, () => string, RegExp][] = [
+      ['tag missing', () => (deleteTag(), archive), /test-archive does not exist/],
+      ['lightweight tag', () => (deleteTag(), g(w.origin, 'tag', 'test-archive', archive), archive), /is not an annotated tag/],
+      ['tag at another commit', () => (annotate(w, w.sha.main), archive), /points at [0-9a-f]{12}, not the approved/],
+      ['folder absent from the snapshot', () => {
+        const s = snap([specs[0]]);
+        annotate(w, s);
+        return s;
+      }, /is missing from the snapshot/],
+      ['different screenshots', () => {
+        const s = snap([specs[0], { ...specs[1], variant: true }]);
+        annotate(w, s);
+        return s;
+      }, /different screenshots/],
+      ['a different run', () => {
+        const s = snap([specs[0], { ...specs[1], runId: 49 }]);
+        annotate(w, s);
+        return s;
+      }, /a different capture/],
+      ['a different report', () => {
+        const s = snap([specs[0], { ...specs[1], report: (j) => (j.shots[0].overflowPx = 5) }]);
+        annotate(w, s);
+        return s;
+      }, /a different report/],
+    ];
+    for (const [label, setup, re] of cases) {
+      const approved = setup();
+      const r = await publish(w, 'feature/x', good('feature/x'), { env: env(approved) });
+      assert.equal(r.code, 1, `${label}: ${r.out}`);
+      assert.match(r.out, re, label);
+      assert.equal(resultsOid(w), archive, `${label}: archive untouched`);
+      assert.equal(r.out.includes(TOKEN), false);
+    }
+    // And with the correct annotated tag, the same publish succeeds.
+    annotate(w, archive);
+    const ok = await publish(w, 'feature/x', good('feature/x'), { env: env(archive) });
+    assert.equal(ok.code, 0, ok.out);
+    assert.match(ok.summary, /Dropped `b-old-[0-9a-f]{12}`: oldest beyond the results limits .*historical evidence, verified preserved/);
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test('historical evidence leaving through deleted-branch or non-standard retention also requires verified preservation', async () => {
+  const w = makeWorld();
+  try {
+    const cases: [string, Spec, RegExp][] = [
+      ['deleted branch', { branch: 'gone/old', runId: 50, publishedAt: HIST(0), live: false }, /its branch no longer exists \(branch `gone\/old`, run 50; historical evidence, verified preserved/],
+      ['non-standard', { branch: 'r/ns', runId: 51, publishedAt: HIST(1), report: (j) => j.keyboard[0].checks.pop() }, /no longer a complete standard capture .*\(branch `r\/ns`, run 51; historical evidence, verified preserved/],
+    ];
+    for (const [label, spec, re] of cases) {
+      try {
+        g(w.origin, 'tag', '-d', 'test-archive');
+      } catch {
+        /* absent */
+      }
+      const archive = craftArchive(w, [{ branch: 'main', runId: 1, publishedAt: ROUT(0) }, spec]);
+      let r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv(archive) });
+      assert.equal(r.code, 1, `${label}: ${r.out}`);
+      assert.match(r.out, /does not exist/);
+      assert.equal(resultsOid(w), archive, `${label}: untouched`);
+      annotate(w, archive);
+      r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv(archive) });
+      assert.equal(r.code, 0, `${label}: ${r.out}`);
+      assert.match(r.summary, re, label);
+      assert.equal(folders(w).includes(folderFor(spec.branch)), false);
+    }
+  } finally {
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test('eviction and its report are deterministic for the same archive', async () => {
+  const runOnce = async () => {
+    const w = makeWorld();
+    try {
+      // Same publication instant for several folders: run id, then folder name decide.
+      craftArchive(w, [{ branch: 'main', runId: 1, publishedAt: ROUT(0) }, ...['r/c', 'r/a', 'r/b', 'r/d'].map((b, i) => ({ branch: b, runId: i < 2 ? 9 : 10, publishedAt: ROUT(1) }))]);
+      const r = await publish(w, 'feature/x', good('feature/x'), { env: preservedEnv('f'.repeat(40), { PUBLISH_TEST_LIMITS: JSON.stringify({ maxFolders: 3 }) }) });
+      assert.equal(r.code, 0, r.out);
+      return { drops: dropLines(r.summary), folders: folders(w) };
+    } finally {
+      rmSync(w.dir, { recursive: true, force: true });
+    }
+  };
+  const a = await runOnce();
+  const b = await runOnce();
+  assert.deepEqual(a, b);
+  // run 9 (r/a, r/c by name) goes first, then run 10 r/b; r/d (run 10, last by name) stays.
+  assert.deepEqual(a.drops.map((l) => l.split('`')[1]), [folderFor('r/a'), folderFor('r/b'), folderFor('r/c')].sort());
+  assert.deepEqual(a.folders, [FX, FMAIN, folderFor('r/d')].sort());
+});
+
+test('test-only overrides are refused outside a local repository and can never loosen a limit', async () => {
+  const w = makeWorld();
+  try {
+    let r = await publish(w, 'feature/x', good('feature/x'), { env: { PUBLISH_GIT_URL: 'https://github.com/o/r.git', PUBLISH_TEST_LIMITS: JSON.stringify({ maxFolders: 5 }) } });
+    assert.equal(r.code, 1);
+    assert.match(r.out, /test overrides are only allowed against a local file:\/\/ repository/);
+    assert.equal(r.seen.length, 0, 'refused before any request');
+    r = await publish(w, 'feature/x', good('feature/x'), { env: { PUBLISH_GIT_URL: 'https://github.com/o/r.git', PUBLISH_TEST_PRESERVED: JSON.stringify({ ref: TAG, commit: 'a'.repeat(40), publishedThrough: CUTOFF }) } });
+    assert.match(r.out, /only allowed against a local/);
+    for (const bad of [{ maxFolders: 41 }, { maxResultBytes: 1073741825 }, { maxImportFolders: 0 }, { maxPushes: 1 }]) {
+      r = await publish(w, 'feature/x', good('feature/x'), { env: { PUBLISH_TEST_LIMITS: JSON.stringify(bad) } });
+      assert.equal(r.code, 1);
+      assert.match(r.out, /bad test limit/);
+    }
+    assert.equal(resultsOid(w), null);
   } finally {
     rmSync(w.dir, { recursive: true, force: true });
   }

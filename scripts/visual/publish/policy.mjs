@@ -39,10 +39,37 @@ export const LIMITS = {
   maxFileBytes: 8 * 1024 * 1024,
   maxTotalBytes: 120 * 1024 * 1024,
   maxReportBytes: 2 * 1024 * 1024,
-  /** Results branch: at most this many branch folders, and this many files overall. */
+  /**
+   * Results branch (Assignment 06 PR B). The OUTPUT of every publish holds at most maxFolders
+   * folders, maxResultFiles files and maxResultBytes logical bytes (the sum of file sizes as
+   * written, before git's deduplication); routine folders are evicted oldest-first to stay
+   * within all three (planRetention). The IMPORT of the existing branch fails closed above
+   * maxImportFolders, maxResultFiles or maxResultBytes, checked from the tree listing before
+   * any content is loaded. maxImportFolders is one above maxFolders because the pre-PR-B
+   * publisher checked the limit only on import and could write exactly one folder too many
+   * (the 41-folder state of 2026-12-09); a publisher with this policy never writes more than
+   * maxFolders. maxResultBytes bounds what is read and validated; it is not a guarantee of
+   * process memory (blobs are loaded one folder at a time, bounded by maxTotalBytes).
+   */
   maxFolders: 40,
+  maxImportFolders: 41,
   maxResultFiles: 40 * 400,
+  maxResultBytes: 1024 * 1024 * 1024,
 };
+
+/**
+ * Historical visual evidence (Assignment 06 PR B, owner-authorized 2026-12-11): the
+ * visual-results archive as it stood before rolling retention, preserved by an annotated tag.
+ * A folder published at or before `publishedThrough` (the newest folder in that snapshot) may
+ * leave the active archive, by any rule, only after the publisher verifies that the tag peels
+ * to exactly `commit` and that the snapshot holds identical evidence for it (verifyPreserved in
+ * publish.mjs). Later captures are routine and may expire, even in a historical folder's name.
+ */
+export const PRESERVED_ARCHIVE = Object.freeze({
+  ref: 'refs/tags/visual-results-archive/2026-12-11',
+  commit: '104c17faea7c031680f46f26c65c87afb8a777e5',
+  publishedThrough: '2026-12-09T02:57:09Z',
+});
 
 /** The only artifact files accepted. REPORT.md from the artifact is never used (it's regenerated). */
 const SHOT_SRC = `(?:${WIDTHS.join('|')})/[a-z0-9-]{1,40}(?:-fold)?\\.jpg`;
@@ -436,6 +463,95 @@ export function runIdCompare(/** @type {string} */ a, /** @type {string} */ b) {
   const x = BigInt(a);
   const y = BigInt(b);
   return x < y ? -1 : x > y ? 1 : 0;
+}
+
+// ─── Retention (Assignment 06 PR B) ─────────────────────────────────────────
+/**
+ * @typedef {{ folder: string, publishedAt: string, runId: string, files: number, bytes: number, protected: boolean }} RetentionItem
+ * @typedef {{ folders: number, files: number, bytes: number }} Totals
+ * @typedef {{ maxFolders: number, maxResultFiles: number, maxResultBytes: number }} OutputLimits
+ */
+
+const instant = (/** @type {string} */ iso) => {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) throw new PolicyError(`unusable timestamp: ${JSON.stringify(String(iso).slice(0, 40))}`);
+  return t;
+};
+
+/** Oldest first: publishedAt (as an instant), then run id (numeric), then folder name (code-unit order). */
+export function retentionOrder(/** @type {RetentionItem} */ a, /** @type {RetentionItem} */ b) {
+  return instant(a.publishedAt) - instant(b.publishedAt) || runIdCompare(a.runId, b.runId) || (a.folder < b.folder ? -1 : a.folder > b.folder ? 1 : 0);
+}
+
+/** @param {Totals} t @param {OutputLimits} limits @returns {string[]} the limits exceeded */
+export function exceeded(t, limits) {
+  const out = [];
+  if (t.folders > limits.maxFolders) out.push(`${t.folders} folders > ${limits.maxFolders}`);
+  if (t.files > limits.maxResultFiles) out.push(`${t.files} files > ${limits.maxResultFiles}`);
+  if (t.bytes > limits.maxResultBytes) out.push(`${t.bytes} bytes > ${limits.maxResultBytes}`);
+  return out;
+}
+
+/** Throws unless the output (folder count, file count, logical bytes) is within every limit. */
+export function checkOutputLimits(/** @type {Totals} */ t, /** @type {OutputLimits} */ limits) {
+  const over = exceeded(t, limits);
+  if (over.length) throw new PolicyError(`output exceeds the results limits (${over.join(', ')}); nothing was pushed`);
+}
+
+/**
+ * Deterministic rolling retention. `items` are the folders that would be written (carried and
+ * new); `overhead` is what is written outside folders (README.md, sized as an upper bound).
+ * Unprotected folders are evicted oldest-first (retentionOrder) until the folder count, file
+ * count and logical bytes are all within limits. Protected folders (the default branch's and
+ * the publishing branch's) are never evicted: if they alone exceed a limit, this throws.
+ * @param {RetentionItem[]} items @param {{ files: number, bytes: number }} overhead @param {OutputLimits} limits
+ * @returns {{ keep: string[], evict: string[], totals: Totals }}
+ */
+export function planRetention(items, overhead, limits) {
+  const names = new Set(items.map((x) => x.folder));
+  if (names.size !== items.length) throw new PolicyError('retention: duplicate folder');
+  for (const x of items) if (!Number.isSafeInteger(x.files) || x.files < 0 || !Number.isSafeInteger(x.bytes) || x.bytes < 0) throw new PolicyError(`retention: bad size for ${x.folder}`);
+  const sum = (/** @type {RetentionItem[]} */ xs) => xs.reduce((t, x) => ({ folders: t.folders + 1, files: t.files + x.files, bytes: t.bytes + x.bytes }), { folders: 0, files: overhead.files, bytes: overhead.bytes });
+  const pinned = exceeded(sum(items.filter((x) => x.protected)), limits);
+  if (pinned.length) throw new PolicyError(`protected folders alone exceed the results limits (${pinned.join(', ')}); nothing was pushed`);
+  let t = sum(items);
+  const evict = [];
+  for (const x of items.filter((y) => !y.protected).sort(retentionOrder)) {
+    if (!exceeded(t, limits).length) break;
+    evict.push(x.folder);
+    t = { folders: t.folders - 1, files: t.files - x.files, bytes: t.bytes - x.bytes };
+  }
+  checkOutputLimits(t, limits);
+  const gone = new Set(evict);
+  return { keep: items.filter((x) => !gone.has(x.folder)).map((x) => x.folder), evict, totals: t };
+}
+
+/** True when a folder's capture falls within the preserved historical snapshot's period. */
+export function possiblyHistorical(/** @type {Meta} */ meta, preserved = PRESERVED_ARCHIVE) {
+  return instant(meta.publishedAt) <= instant(preserved.publishedThrough);
+}
+
+/**
+ * The peeled commit of an annotated tag from `git ls-remote <url> <ref> <ref>^{}` output.
+ * Returns null when the tag is absent. Throws on malformed output, on a lightweight tag (no
+ * peeled line: the approved preservation ref is annotated) or on unexpected refs.
+ * @param {string} out @param {string} ref
+ * @returns {{ tag: string, commit: string } | null}
+ */
+export function peeledTag(out, ref) {
+  /** @type {Map<string, string>} */
+  const seen = new Map();
+  for (const line of out.split('\n')) {
+    if (!line) continue;
+    const [oid, name] = line.split('\t');
+    if (!/^[0-9a-f]{40}$/.test(oid ?? '') || (name !== ref && name !== `${ref}^{}`) || seen.has(name)) throw new PolicyError('unexpected ls-remote output for the preservation tag');
+    seen.set(name, oid);
+  }
+  if (!seen.size) return null;
+  const tag = seen.get(ref);
+  const commit = seen.get(`${ref}^{}`);
+  if (!tag || !commit || tag === commit) throw new PolicyError(`${ref} is not an annotated tag`);
+  return { tag, commit };
 }
 
 // ─── Rendering ──────────────────────────────────────────────────────────────
