@@ -1,0 +1,14 @@
+/* Explore's new room, "Stir the water". Scoped to #v-explore at build; tank styles live in layers.css. */
+.r-glow{background:radial-gradient(90% 70% at 50% 100%,#032238 0,#01070d 70%);color:#d8f4ff}
+.r-glow .head h2{color:#bff0ff}
+.r-glow .invite{color:#9fd3ea}
+.glow-tank{position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #0f3a55,0 30px 80px rgb(0 40 80/.35)}
+.glow-tank .tank{position:absolute;inset:0}
+.glow-desc{font:400 14px/1.45 var(--ui);color:#8fc3da;margin:10px 0 0}
+.r-glow .caption p{color:#cfe9f5}
+.r-glow .prov a{color:#bff0ff}
+.glow-keep{border:1px solid #2b6a8a;background:none;border-radius:999px;padding:10px 16px;min-height:44px;font:600 14px/1 var(--ui);color:#d8f4ff}
+.glow-keep[aria-pressed=true]{background:#5fd8ff;border-color:#5fd8ff;color:#01070d}
+.glow-src{font:400 14px/1.45 var(--ui);color:#8fc3da;margin:8px 0 0}
+.glow-src a{color:#bff0ff}
+.r-glow .prov::before{background:#5fd8ff}
