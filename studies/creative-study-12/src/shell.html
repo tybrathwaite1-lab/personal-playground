@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personal Playground</title>
+<meta name="claude:search" content="Personal Playground, a private preview: a personal culture app with three places (Home, a weekly edition behind an illustrated cover; Explore, a small interactive exhibition; Pulse, a board of things worth doing around St. Petersburg and Tampa Bay) and a night sky of authored connections between them that remembers where you have been. A Shoebox keeps what you save.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE a private room you can choose to open: warm, direct, never pushy
+   IDEA one cultural world with three doors and a night sky between them that remembers your walks
+   PICTURE Home's illustrated buildings, Explore's lit rooms, Pulse's flyers; the sky as deep midnight with silver paths that turn gold once walked
+   COLOUR Ultraviolet ground; the sky in midnight, silver-blue and lamp gold; auroras tinted per region
+   TYPE Newsreader for writing, Red Hat Display 900 italic for rooms and flyers, Unbounded for the wordmark and stamps, system sans for controls
+   LAYOUT phone first with three tabs along the bottom and two small utilities (sky, shoebox) at the top; desktop moves everything to a slim rail */
+/*FONTS*/
+/*CSS*/
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div class="tools" role="region" aria-label="Preview tools">
+ <div class="tools-row"><button type="button" id="tools-open" aria-expanded="false" aria-controls="tools-panel">Preview tools</button><span id="tools-state"></span></div>
+ <div class="tools-panel" id="tools-panel" hidden></div>
+</div>
+<header class="rail" aria-label="Personal Playground">
+ <div class="rail-in"><a class="pp-word" href="#home"><i aria-hidden="true"></i><span>Personal Playground</span></a>
+ <nav class="rail-nav" aria-label="Places"><a href="#home" data-tab="home">Home</a><a href="#explore" data-tab="explore">Explore</a><a href="#pulse" data-tab="pulse">Pulse</a></nav>
+ <div class="utils"><a class="util sky-door" href="#sky" data-tab="sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.6 4.9 4.9 1.6-4.9 1.6L12 16.5l-1.6-4.9L5.5 10l4.9-1.6z" fill="currentColor"/><circle cx="19" cy="18" r="1.4" fill="currentColor"/><circle cx="5" cy="19" r="1" fill="currentColor"/></svg><span>Sky</span></a>
+ <button class="util box-door" type="button" id="box-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v11h-17zM2.5 5h19v3.5h-19zM9.5 12h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Shoebox</span><b id="box-count" aria-hidden="true"></b></button></div></div>
+</header>
+<main id="view" tabindex="-1">
+ <section id="v-home" class="view" aria-label="Home" hidden></section>
+ <section id="v-explore" class="view" aria-label="Explore" hidden></section>
+ <section id="v-pulse" class="view" aria-label="Pulse" hidden></section>
+ <section id="v-sky" class="view" aria-label="Sky" hidden></section>
+</main>
+<nav class="tabs" aria-label="Places">
+ <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Home</span></a>
+ <a href="#explore" data-tab="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10a7 7 0 0 1 14 0v10M9 20v-8a3 3 0 0 1 6 0v8M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Explore</span></a>
+ <a href="#pulse" data-tab="pulse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><span>Pulse</span></a>
+</nav>
+<div id="layer"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/*DATA*/
+/*JS*/
+</script>
+</body>
+</html>
